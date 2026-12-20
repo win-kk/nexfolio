@@ -1,0 +1,143 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
+  Info, Save, Sparkles, Trash2, UserRound,
+} from "lucide-react";
+
+type Experience = { id: number; role: string; company: string; location: string; start: string; end: string; description: string };
+type Education = { id: number; school: string; degree: string; field: string; start: string; end: string };
+
+const fieldClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50";
+const labelClass = "text-[11px] font-semibold text-slate-600";
+
+export default function ProfileEditor() {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [headline, setHeadline] = useState("");
+  const [email, setEmail] = useState("");
+  const [location, setLocation] = useState("");
+  const [website, setWebsite] = useState("");
+  const [summary, setSummary] = useState("");
+  const [skills, setSkills] = useState("");
+  const [experiences, setExperiences] = useState<Experience[]>([]);
+  const [education, setEducation] = useState<Education[]>([]);
+  const [saved, setSaved] = useState(false);
+
+  const completion = useMemo(() => {
+    const checks = [firstName, lastName, headline, email, location, summary, skills, experiences.length ? "yes" : "", education.length ? "yes" : ""];
+    return Math.round((checks.filter((value) => value.trim().length > 0).length / checks.length) * 100);
+  }, [firstName, lastName, headline, email, location, summary, skills, experiences, education]);
+
+  function changed<T>(setter: (value: T) => void, value: T) {
+    setter(value);
+    setSaved(false);
+  }
+
+  function updateExperience(id: number, key: keyof Experience, value: string) {
+    setExperiences((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
+    setSaved(false);
+  }
+
+  function updateEducation(id: number, key: keyof Education, value: string) {
+    setEducation((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
+    setSaved(false);
+  }
+
+  function addExperience() {
+    setExperiences((items) => [...items, { id: Date.now(), role: "", company: "", location: "", start: "", end: "", description: "" }]);
+    setSaved(false);
+  }
+
+  function addEducation() {
+    setEducation((items) => [...items, { id: Date.now(), school: "", degree: "", field: "", start: "", end: "" }]);
+    setSaved(false);
+  }
+
+  return (
+    <div className="space-y-7">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Master career profile</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] text-[#142D52]">Your story, all in one place.</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Add your career information once. You’ll be able to reuse selected details across resumes and your website.</p>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500"><span className="h-2 w-2 rounded-full bg-amber-400" /> Private by default</div>
+      </div>
+
+      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+        <Info size={17} className="mt-0.5 shrink-0 text-amber-700" />
+        <div><p className="text-xs font-bold text-amber-900">Preview editor</p><p className="mt-1 text-[11px] leading-5 text-amber-800">This profile form is interactive, but account storage is not connected yet. Changes are temporary and will not persist after you leave or refresh this page.</p></div>
+      </div>
+
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <form onSubmit={(event) => { event.preventDefault(); setSaved(true); }} className="space-y-5">
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3 border-b border-slate-100 pb-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><UserRound size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Personal information</h2><p className="mt-0.5 text-[10px] text-slate-500">How people can identify and contact you.</p></div></div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>First name<input className={fieldClass} value={firstName} onChange={(e) => changed(setFirstName,e.target.value)} placeholder="e.g. Jordan" /></label>
+              <label className={labelClass}>Last name<input className={fieldClass} value={lastName} onChange={(e) => changed(setLastName,e.target.value)} placeholder="e.g. Lee" /></label>
+              <label className={labelClass + " sm:col-span-2"}>Professional headline<input className={fieldClass} value={headline} onChange={(e) => changed(setHeadline,e.target.value)} placeholder="e.g. Software Engineering Student | Frontend Developer" /></label>
+              <label className={labelClass}>Email address<input type="email" className={fieldClass} value={email} onChange={(e) => changed(setEmail,e.target.value)} placeholder="you@example.com" /></label>
+              <label className={labelClass}>Location<input className={fieldClass} value={location} onChange={(e) => changed(setLocation,e.target.value)} placeholder="City, Country" /></label>
+              <label className={labelClass + " sm:col-span-2"}>Website or LinkedIn URL <span className="font-normal text-slate-400">(optional)</span><input type="url" className={fieldClass} value={website} onChange={(e) => changed(setWebsite,e.target.value)} placeholder="https://..." /></label>
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700"><Sparkles size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Professional summary</h2><p className="mt-0.5 text-[10px] text-slate-500">A short introduction to your experience and direction.</p></div></div>
+            <textarea className={fieldClass + " mt-5 min-h-32 resize-y leading-6"} value={summary} onChange={(e) => changed(setSummary,e.target.value)} placeholder="Write a concise introduction about your background, strengths, and the work you want to do..." />
+            <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>Tip: focus on what you do, what you know, and what you want to contribute.</span><span>{summary.length}/600</span></div>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Work experience</h2><p className="mt-0.5 text-[10px] text-slate-500">Your roles, responsibilities, and achievements.</p></div></div><button type="button" onClick={addExperience} className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 hover:border-blue-200 hover:text-blue-700"><CirclePlus size={13} className="mr-1.5"/> Add role</button></div>
+            {experiences.length === 0 ? <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-7 text-center"><p className="text-xs font-semibold text-slate-600">No experience added yet</p><p className="mt-1 text-[10px] text-slate-400">Include internships, part-time work, freelance projects, or relevant roles.</p></div> : <div className="mt-5 space-y-5">{experiences.map((item,index)=><div key={item.id} className="rounded-xl border border-slate-100 p-4"><div className="mb-4 flex items-center justify-between"><p className="text-[11px] font-bold text-slate-700">Position {index+1}</p><button type="button" aria-label="Remove experience" onClick={()=>{setExperiences((items)=>items.filter((entry)=>entry.id!==item.id));setSaved(false);}} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14}/></button></div><div className="grid gap-3 sm:grid-cols-2"><label className={labelClass}>Job title<input className={fieldClass} value={item.role} onChange={(e)=>updateExperience(item.id,"role",e.target.value)} placeholder="Job title"/></label><label className={labelClass}>Company<input className={fieldClass} value={item.company} onChange={(e)=>updateExperience(item.id,"company",e.target.value)} placeholder="Company name"/></label><label className={labelClass}>Location<input className={fieldClass} value={item.location} onChange={(e)=>updateExperience(item.id,"location",e.target.value)} placeholder="City or Remote"/></label><div className="grid grid-cols-2 gap-2"><label className={labelClass}>Start date<input className={fieldClass} value={item.start} onChange={(e)=>updateExperience(item.id,"start",e.target.value)} placeholder="MM/YYYY"/></label><label className={labelClass}>End date<input className={fieldClass} value={item.end} onChange={(e)=>updateExperience(item.id,"end",e.target.value)} placeholder="Present"/></label></div><label className={labelClass + " sm:col-span-2"}>Description and achievements<textarea className={fieldClass+" min-h-24 resize-y"} value={item.description} onChange={(e)=>updateExperience(item.id,"description",e.target.value)} placeholder="Describe your responsibilities and measurable impact..."/></label></div></div>)}</div>}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3"><div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-violet-50 text-violet-700"><GraduationCap size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Education</h2><p className="mt-0.5 text-[10px] text-slate-500">Degrees, institutions, and academic achievements.</p></div></div><button type="button" onClick={addEducation} className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 hover:border-blue-200 hover:text-blue-700"><CirclePlus size={13} className="mr-1.5"/> Add education</button></div>
+            {education.length === 0 ? <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-7 text-center"><p className="text-xs font-semibold text-slate-600">No education added yet</p><p className="mt-1 text-[10px] text-slate-400">Add your university, college, training, or relevant education.</p></div> : <div className="mt-5 space-y-4">{education.map((item,index)=><div key={item.id} className="rounded-xl border border-slate-100 p-4"><div className="mb-4 flex items-center justify-between"><p className="text-[11px] font-bold text-slate-700">Education {index+1}</p><button type="button" aria-label="Remove education" onClick={()=>{setEducation((items)=>items.filter((entry)=>entry.id!==item.id));setSaved(false);}} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14}/></button></div><div className="grid gap-3 sm:grid-cols-2"><label className={labelClass}>Institution<input className={fieldClass} value={item.school} onChange={(e)=>updateEducation(item.id,"school",e.target.value)} placeholder="University or school"/></label><label className={labelClass}>Degree or qualification<input className={fieldClass} value={item.degree} onChange={(e)=>updateEducation(item.id,"degree",e.target.value)} placeholder="Bachelor's degree"/></label><label className={labelClass}>Field of study<input className={fieldClass} value={item.field} onChange={(e)=>updateEducation(item.id,"field",e.target.value)} placeholder="Software Engineering"/></label><div className="grid grid-cols-2 gap-2"><label className={labelClass}>Start year<input className={fieldClass} value={item.start} onChange={(e)=>updateEducation(item.id,"start",e.target.value)} placeholder="2023"/></label><label className={labelClass}>End year<input className={fieldClass} value={item.end} onChange={(e)=>updateEducation(item.id,"end",e.target.value)} placeholder="2027"/></label></div></div></div>)}</div>}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700"><Sparkles size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Skills</h2><p className="mt-0.5 text-[10px] text-slate-500">Add technical and professional skills, separated by commas.</p></div></div>
+            <textarea className={fieldClass+" mt-5 min-h-24 resize-y"} value={skills} onChange={(e)=>changed(setSkills,e.target.value)} placeholder="JavaScript, React, communication, project management..." />
+            <p className="mt-2 text-[10px] text-slate-400">You’ll be able to organize skills into groups and select which ones appear on each resume.</p>
+          </section>
+
+          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Preview updated. This is not saved to an account.</span> : "Your profile is private until you choose to publish it."}</div>
+            <button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> Save preview changes</button>
+          </div>
+        </form>
+
+        <aside className="space-y-4 xl:sticky xl:top-28">
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+            <div className="flex items-center justify-between"><h2 className="text-xs font-bold text-[#142D52]">Profile completeness</h2><span className="text-sm font-bold text-blue-700">{completion}%</span></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600 transition-all" style={{width: completion+"%"}}/></div>
+            <p className="mt-3 text-[10px] leading-5 text-slate-500">A complete profile gives you more useful content to choose from when creating resumes.</p>
+            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+              {[["Personal details",Boolean(firstName&&lastName&&headline)],["Contact information",Boolean(email&&location)],["Professional summary",Boolean(summary)],["Work experience",experiences.length>0],["Education",education.length>0],["Skills",Boolean(skills)]].map(([label,done])=><div key={String(label)} className="flex items-center gap-2 text-[10px]"><CheckCircle2 size={14} className={done?"text-emerald-500":"text-slate-300"}/><span className={done?"font-semibold text-slate-700":"text-slate-500"}>{String(label)}</span></div>)}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5">
+            <div className="flex items-center gap-2 text-blue-700"><Sparkles size={15}/><p className="text-xs font-bold">Make every detail count</p></div>
+            <p className="mt-3 text-[11px] leading-5 text-slate-600">Use clear role titles and describe outcomes, not only responsibilities. Add numbers only when they reflect your real results.</p>
+            <LinkHint />
+          </div>
+          <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
+            <p className="text-xs font-bold text-[#142D52]">Your information stays yours</p>
+            <p className="mt-2 text-[10px] leading-5 text-slate-500">When privacy controls are connected, you’ll choose what stays private and what appears on each resume or public page.</p>
+            <span className="mt-3 inline-flex items-center text-[10px] font-bold text-slate-400">Privacy controls · Planned</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function LinkHint() {
+  return <div className="mt-4 flex items-center gap-1 text-[10px] font-bold text-blue-700">AI writing assistance <ArrowUpRight size={12}/><span className="ml-1 font-medium text-blue-500">Coming later</span></div>;
+}
