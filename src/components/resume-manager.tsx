@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDemoState } from "@/hooks/use-demo-state";
 import Link from "next/link";
 import {
   ArrowRight, Copy, FileText, FolderPlus, Pencil,
@@ -22,7 +23,10 @@ const inputClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px
 const labelClass = "text-[11px] font-semibold text-slate-600";
 
 export default function ResumeManager() {
-  const [resumes, setResumes] = useState<Resume[]>([]);
+  const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
+    { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary", "Work experience", "Education", "Skills", "Projects"], updated: "Sample" },
+    { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary", "Education", "Skills", "Projects"], updated: "Sample" },
+  ]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draft, setDraft] = useState<Resume | null>(null);
   const [notice, setNotice] = useState("");
@@ -57,7 +61,7 @@ export default function ResumeManager() {
     setResumes((items) => items.map((item) => item.id === draft.id ? { ...draft, updated: "Just now" } : item));
     setEditingId(null);
     setDraft(null);
-    setNotice("Your changes are updated in this preview. They are not stored in an account yet.");
+    setNotice("Your resume changes are saved in this browser.");
   }
 
   function duplicateResume(resume: Resume) {
@@ -67,7 +71,7 @@ export default function ResumeManager() {
     }
     const copy = { ...resume, id: Date.now(), name: resume.name + " copy", updated: "Just now", sections: [...resume.sections] };
     setResumes((items) => [...items, copy]);
-    setNotice("Resume duplicated in this preview.");
+    setNotice("Resume duplicated in this browser.");
   }
 
   function deleteResume(id: number) {
@@ -76,7 +80,7 @@ export default function ResumeManager() {
       setEditingId(null);
       setDraft(null);
     }
-    setNotice("Resume removed from this preview.");
+    setNotice("Resume removed from this browser.");
   }
 
   function toggleSection(section: string) {
@@ -93,7 +97,7 @@ export default function ResumeManager() {
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3"><Sparkles size={17} className="mt-0.5 shrink-0 text-amber-700"/><div><p className="text-xs font-bold text-amber-900">Preview builder</p><p className="mt-1 text-[11px] leading-5 text-amber-800">You can create and configure sample resumes here. Account storage, live profile data, template rendering, and PDF export are not connected yet.</p></div></div>
+        <div className="flex items-start gap-3"><Sparkles size={17} className="mt-0.5 shrink-0 text-amber-700"/><div><p className="text-xs font-bold text-amber-900">Preview builder</p><p className="mt-1 text-[11px] leading-5 text-amber-800">Try editing, duplicating, and deleting sample resumes. Changes are saved in this browser only; account sync, live profile data, template rendering, and PDF export are still in development.</p></div></div>
         <span className="shrink-0 rounded-full bg-white px-3 py-1.5 text-[10px] font-bold text-amber-800">Free plan · {resumes.length}/3</span>
       </div>
 
