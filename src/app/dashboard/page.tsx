@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, FileText, Globe2, Plus, Sparkles,
-  UserRound, WandSparkles, Layers3, Target,
+  UserRound, Layers3, Target,
 } from "lucide-react";
 
 const shortcuts = [
