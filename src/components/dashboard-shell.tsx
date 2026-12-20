@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleHelp,
+  BriefcaseBusiness, ChevronDown, CircleHelp,
   FileText, Globe2, LayoutDashboard, MoreHorizontal, Settings2,
-  Sparkles, UserRound, WandSparkles,
+  UserRound, WandSparkles,
 } from "lucide-react";
 
 const primaryNavigation = [
