@@ -27,7 +27,7 @@ export default function Home() {
         <div className="hidden items-center gap-9 text-sm font-medium text-slate-600 md:flex">
           <a className="transition hover:text-blue-700" href="#product">Product</a>
           <a className="transition hover:text-blue-700" href="#how-it-works">How it works</a>
-          <a className="transition hover:text-blue-700" href="#pricing">Pricing</a>
+          <a className="transition hover:text-blue-700" href="#demo">Live demo</a>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="hidden text-sm font-semibold text-slate-700 hover:text-blue-700 sm:inline">Workspace preview</Link>
@@ -40,7 +40,7 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-48 -top-24 h-[520px] w-[520px] rounded-full bg-blue-50 blur-3xl" />
         <div className="relative grid items-center gap-14 lg:grid-cols-[1.02fr_.98fr]">
           <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3.5 py-1.5 text-xs font-semibold text-blue-800"><Sparkles size={14} /> Your next chapter starts here</div>
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3.5 py-1.5 text-xs font-semibold text-blue-800"><Sparkles size={14} /> Open interactive demo · No sign-in required</div>
             <h1 className="text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#142D52] sm:text-6xl lg:text-[68px]">Your career,<br /> beautifully <span className="text-[#4778E8]">connected.</span></h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Build your career profile once. Create tailored resumes, showcase your work, and bring every opportunity into focus.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -109,8 +109,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="pricing" className="border-t border-slate-100 bg-[#F8FAFD] py-16">
-        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Start free. Grow when you’re ready.</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Your next step shouldn’t feel complicated.</h2><p className="mt-4 leading-7 text-slate-600">The workspace preview shows how your career profile, resumes, and portfolio will come together. Account creation and plan upgrades will be connected in a later stage.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Explore the workspace <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
+      <section id="demo" className="border-t border-slate-100 bg-[#F8FAFD] py-16">
+        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Built to explore</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Try the Nexfolio workspace.</h2><p className="mt-4 leading-7 text-slate-600">Nexfolio is an open portfolio project. Explore the interactive workspace, edit sample content, compare resume layouts, and try the job-description analyzer — no account, payment, or sign-up required.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Try the live demo <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
       </section>
       <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10"><a href="#" className="text-base font-bold tracking-tight text-[#142D52]">nexfolio<span className="text-blue-600">.</span></a><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
     </main>
