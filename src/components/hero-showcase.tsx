@@ -20,7 +20,7 @@ export default function HeroShowcase() {
           type="button"
           onClick={() => setActive("resume")}
           aria-pressed={resumeActive}
-          className={`absolute left-[2%] top-[3%] z-[${resumeActive ? "20" : "10"}] block h-[490px] w-[72%] origin-bottom-left rounded-[5px] border-2 border-[#171717] bg-[#8cc9f5] p-4 text-left shadow-[8px_8px_0_#171717] transition-all duration-300 sm:h-[535px] sm:p-6 ${resumeActive ? "-translate-x-2 -translate-y-3 -rotate-2 shadow-[12px_12px_0_#171717]" : "rotate-[-7deg]"} hover:-translate-y-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#171717]`}
+          className={`absolute left-[2%] top-[3%] ${resumeActive ? "z-20" : "z-10"} block h-[490px] w-[72%] origin-bottom-left rounded-[5px] border-2 border-[#171717] bg-[#8cc9f5] p-4 text-left shadow-[8px_8px_0_#171717] transition-all duration-300 sm:h-[535px] sm:p-6 ${resumeActive ? "-translate-x-2 -translate-y-3 -rotate-2 shadow-[12px_12px_0_#171717]" : "rotate-[-7deg]"} hover:-translate-y-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#171717]`}
         >
           <div className="flex h-full flex-col border-2 border-[#171717] bg-[#fffdf8] p-4 sm:p-5">
             <div className="flex items-center justify-between border-b-2 border-[#171717] pb-3">
@@ -47,7 +47,7 @@ export default function HeroShowcase() {
           type="button"
           onClick={() => setActive("portfolio")}
           aria-pressed={!resumeActive}
-          className={`absolute right-[1%] top-[17%] z-[${resumeActive ? "10" : "20"}] block h-[490px] w-[72%] origin-bottom-right rounded-[5px] border-2 border-[#171717] bg-[#f47bb5] p-3 text-left shadow-[8px_8px_0_#171717] transition-all duration-300 sm:h-[535px] sm:p-4 ${resumeActive ? "rotate-[7deg]" : "translate-x-1 -translate-y-2 rotate-[2deg] shadow-[12px_12px_0_#171717]"} hover:-translate-y-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#171717]`}
+          className={`absolute right-[1%] top-[17%] ${resumeActive ? "z-10" : "z-20"} block h-[490px] w-[72%] origin-bottom-right rounded-[5px] border-2 border-[#171717] bg-[#f47bb5] p-3 text-left shadow-[8px_8px_0_#171717] transition-all duration-300 sm:h-[535px] sm:p-4 ${resumeActive ? "rotate-[7deg]" : "translate-x-1 -translate-y-2 rotate-[2deg] shadow-[12px_12px_0_#171717]"} hover:-translate-y-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-[#171717]`}
         >
           <div className="flex h-full flex-col border-2 border-[#171717] bg-[#fffdf8] p-3 sm:p-4">
             <div className="flex items-center justify-between border-b-2 border-[#171717] pb-2.5">
