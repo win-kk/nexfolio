@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useDemoState } from "@/hooks/use-demo-state";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
   Info, Save, Sparkles, Trash2, UserRound,
@@ -13,16 +14,16 @@ const fieldClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px
 const labelClass = "text-[11px] font-semibold text-slate-600";
 
 export default function ProfileEditor() {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [headline, setHeadline] = useState("");
-  const [email, setEmail] = useState("");
-  const [location, setLocation] = useState("");
-  const [website, setWebsite] = useState("");
-  const [summary, setSummary] = useState("");
-  const [skills, setSkills] = useState("");
-  const [experiences, setExperiences] = useState<Experience[]>([]);
-  const [education, setEducation] = useState<Education[]>([]);
+  const [firstName, setFirstName] = useDemoState("nexfolio-demo-first-name", "Alex");
+  const [lastName, setLastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
+  const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
+  const [email, setEmail] = useDemoState("nexfolio-demo-email", "alex.morgan@example.com");
+  const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand");
+  const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com");
+  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.");
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");
+  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
+  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
   const [saved, setSaved] = useState(false);
 
   const completion = useMemo(() => {
@@ -68,7 +69,7 @@ export default function ProfileEditor() {
 
       <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
         <Info size={17} className="mt-0.5 shrink-0 text-amber-700" />
-        <div><p className="text-xs font-bold text-amber-900">Preview editor</p><p className="mt-1 text-[11px] leading-5 text-amber-800">This profile form is interactive, but account storage is not connected yet. Changes are temporary and will not persist after you leave or refresh this page.</p></div>
+        <div><p className="text-xs font-bold text-amber-900">Preview editor</p><p className="mt-1 text-[11px] leading-5 text-amber-800">This is a sample profile for the public demo. Your edits are saved only in this browser using local storage; no account or shared database is involved.</p></div>
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
@@ -108,8 +109,8 @@ export default function ProfileEditor() {
           </section>
 
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Preview updated. This is not saved to an account.</span> : "Your profile is private until you choose to publish it."}</div>
-            <button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> Save preview changes</button>
+            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Preview saved in this browser.</span> : "Your profile is private until you choose to publish it."}</div>
+            <button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> Save demo profile</button>
           </div>
         </form>
 
