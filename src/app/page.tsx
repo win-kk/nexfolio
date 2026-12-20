@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Check, FileText, FolderKanban, Globe2,
-  Layers3, Sparkles, WandSparkles, Target, Star, BriefcaseBusiness,
+  Layers3, Sparkles, WandSparkles, Star, BriefcaseBusiness,
 } from "lucide-react";
 
 const features = [
