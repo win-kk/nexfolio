@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity, ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleHelp,
-  FileText, FolderKanban, Globe2, LayoutDashboard, Settings2, Sparkles,
-  UserRound, WandSparkles,
+  FileText, Globe2, LayoutDashboard, Settings2, Sparkles, UserRound, WandSparkles,
 } from "lucide-react";
 
 const navigation = [
@@ -15,6 +14,7 @@ const navigation = [
   { label: "Templates", href: "/dashboard/templates", icon: BriefcaseBusiness },
   { label: "My website", href: "/dashboard/website", icon: Globe2 },
   { label: "AI assistant", href: "/dashboard/assistant", icon: WandSparkles },
+  { label: "Settings", href: "/dashboard/settings", icon: Settings2 },
 ];
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -49,7 +49,6 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             <p className="mt-1 text-xs leading-5 text-slate-500">Your career profile is the starting point for everything you build.</p>
             <Link href="/dashboard/profile" className="mt-3 inline-flex items-center text-xs font-bold text-blue-700 hover:text-blue-900">Complete your profile <ArrowUpRight size={13} className="ml-1" /></Link>
           </div>
-          <Link href="/dashboard/settings" className="mt-5 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-600 hover:bg-slate-50"><Settings2 size={18} /> Settings</Link>
           <Link href="/dashboard/help" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-600 hover:bg-slate-50"><CircleHelp size={18} /> Help center</Link>
           <div className="mt-4 flex items-center gap-3 border-t border-slate-100 px-2 pt-5">
             <div className="grid h-9 w-9 place-items-center rounded-full bg-[#E7EDFA] text-xs font-bold text-[#244574]">WK</div>
