@@ -7,3 +7,18 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; background: #fff; color: #101828; font-family: Arial, Helvetica, sans-serif; }
 ::selection { background: #dbe7ff; color: #142d52; }
+
+.template-navy { border-top: 7px solid #142D52; }
+.template-serif { font-family: Georgia, "Times New Roman", serif; border-top: 4px solid #64748b; }
+.template-minimal { border-top: 2px solid #0f172a; }
+.template-modern { border-top: 7px solid #4778E8; background: linear-gradient(180deg, #f8fbff 0%, #fff 32%); }
+.template-clean { border-top: 4px solid #cbd5e1; }
+.template-creative { border-left: 7px solid #8b5cf6; }
+.template-bold { border-top: 9px solid #1e293b; }
+.template-academic { border-top: 3px double #64748b; font-family: Georgia, "Times New Roman", serif; }
+.template-research { border-top: 4px solid #0f766e; }
+.template-developer { border-top: 6px solid #0f172a; background: #fbfdff; }
+.template-editorial { border-left: 8px solid #be8a52; font-family: Georgia, "Times New Roman", serif; }
+.template-studio { border-top: 8px solid #a78bfa; }
+.template-impact { border-top: 9px solid #142D52; background: linear-gradient(180deg, #f1f5f9 0%, #fff 30%); }
+.template-research-pro { border-top: 4px solid #0f766e; border-right: 3px solid #ccfbf1; }
