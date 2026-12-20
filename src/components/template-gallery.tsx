@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowRight, Check, Crown, Eye, FileText, LayoutTemplate, LockKeyhole,
+  ArrowRight, Check, Crown, Eye, LayoutTemplate, LockKeyhole,
   Sparkles,
 } from "lucide-react";
 
