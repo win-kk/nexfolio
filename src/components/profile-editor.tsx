@@ -35,12 +35,12 @@ export default function ProfileEditor() {
     setSaved(false);
   }
 
-  function updateExperience(id: number, key: keyof Experience, value: string) {
+  function updateExperience(id: number, key: Exclude<keyof Experience, "id">, value: string) {
     setExperiences((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
 
-  function updateEducation(id: number, key: keyof Education, value: string) {
+  function updateEducation(id: number, key: Exclude<keyof Education, "id">, value: string) {
     setEducation((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
@@ -87,7 +87,7 @@ export default function ProfileEditor() {
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-50 text-indigo-700"><Sparkles size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Professional summary</h2><p className="mt-0.5 text-[10px] text-slate-500">A short introduction to your experience and direction.</p></div></div>
-            <textarea className={fieldClass + " mt-5 min-h-32 resize-y leading-6"} value={summary} onChange={(e) => changed(setSummary,e.target.value)} placeholder="Write a concise introduction about your background, strengths, and the work you want to do..." />
+            <textarea className={fieldClass + " mt-5 min-h-32 resize-y leading-6"} value={summary} maxLength={600} onChange={(e) => changed(setSummary,e.target.value)} placeholder="Write a concise introduction about your background, strengths, and the work you want to do..." />
             <div className="mt-2 flex justify-between text-[10px] text-slate-400"><span>Tip: focus on what you do, what you know, and what you want to contribute.</span><span>{summary.length}/600</span></div>
           </section>
 
