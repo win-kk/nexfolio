@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeroShowcase from "@/components/hero-showcase";
 import {
   ArrowRight, ArrowUpRight, Check, FileText, FolderKanban, Globe2,
   Layers3, Sparkles, WandSparkles, Star, BriefcaseBusiness,
@@ -43,31 +44,7 @@ export default function Home() {
             <div className="absolute -bottom-20 -left-2 hidden rotate-[-8deg] rounded-xl border-2 border-[#171717] bg-[#a9d7a2] px-4 py-2 text-xs font-black shadow-[3px_3px_0_#171717] xl:block">MAKE YOUR NEXT MOVE ↗</div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[620px]">
-            <div className="absolute -right-5 -top-8 z-20 hidden rotate-12 rounded-full border-2 border-[#171717] bg-[#c7b2ef] px-4 py-3 text-xs font-black shadow-[3px_3px_0_#171717] sm:block">YOUR STORY, CONNECTED ✳</div>
-            <div className="nx-card relative rotate-[1deg] p-3 sm:p-5">
-              <div className="flex items-center justify-between border-b-2 border-[#171717] pb-3"><span className="nx-display text-sm">NEXFOLIO / CAREER KIT</span><span className="nx-chip !bg-[#a9d7a2]">LIVE PREVIEW <span className="ml-1.5 h-2 w-2 rounded-full bg-[#171717]"/></span></div>
-              <div className="grid gap-3 pt-4 sm:grid-cols-[.82fr_1.18fr]">
-                <div className="nx-card nx-card-pink flex min-h-[205px] flex-col justify-between p-4">
-                  <div className="flex items-start justify-between"><span className="text-[10px] font-black uppercase tracking-wider">Your profile</span><div className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#171717] bg-[#fffdf8] text-sm font-black">AK</div></div>
-                  <div><p className="nx-display text-3xl leading-none">Alex<br/>Kim.</p><p className="mt-2 text-[11px] font-bold">Product-minded developer</p><div className="mt-4 flex flex-wrap gap-1.5"><span className="nx-chip !bg-white">React</span><span className="nx-chip !bg-white">Design</span><span className="nx-chip !bg-white">Build</span></div></div>
-                </div>
-                <div className="nx-card nx-card-blue p-4">
-                  <div className="flex items-center justify-between"><span className="text-[10px] font-black uppercase tracking-wider">Your career assets</span><Layers3 size={17}/></div>
-                  <div className="mt-4 space-y-2">
-                    {resumeRows.map((row)=><div key={row.title} className="flex items-center gap-3 rounded-xl border-2 border-[#171717] bg-[#fffdf8] p-2.5 shadow-[2px_2px_0_#171717]"><span className={`grid h-8 w-8 place-items-center rounded-lg border-2 border-[#171717] text-[10px] font-black ${row.tone}`}>{row.tag}</span><span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-black">{row.title}</span><span className="block text-[9px] font-semibold text-[#625d55]">{row.detail}</span></span><ArrowUpRight size={14}/></div>)}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl border-2 border-[#171717] bg-[#f7d96b] px-3 py-2"><span className="text-[10px] font-black">PORTFOLIO WEBSITE</span><Globe2 size={16}/></div>
-                </div>
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                <div className="nx-card nx-card-yellow p-3"><FileText size={18}/><p className="mt-3 text-[10px] font-black">Tailored CVs</p></div>
-                <div className="nx-card nx-card-green p-3"><FolderKanban size={18}/><p className="mt-3 text-[10px] font-black">Project stories</p></div>
-                <div className="nx-card nx-card-purple p-3"><WandSparkles size={18}/><p className="mt-3 text-[10px] font-black">Career insights</p></div>
-              </div>
-            </div>
-            <div className="nx-float absolute -bottom-8 -left-5 hidden rounded-xl border-2 border-[#171717] bg-[#fffdf8] px-4 py-3 shadow-[4px_4px_0_#171717] sm:block"><div className="flex items-center gap-2"><Star size={15} fill="#f7d96b"/><span className="text-xs font-black">One source of truth.</span></div></div>
-          </div>
+          <HeroShowcase/>
         </div>
       </section>
 
