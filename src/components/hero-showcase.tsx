@@ -1,81 +1,103 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, ArrowRight, FileText, Globe2, Sparkles, Code2, ExternalLink, Menu } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, FileText, Globe2, Menu, ExternalLink } from "lucide-react";
+
+type Page = "resume" | "portfolio";
 
 export default function HeroShowcase() {
+  const [front, setFront] = useState<Page>("portfolio");
+
   return (
-    <div className="relative mx-auto w-full max-w-[620px] px-2 pb-8 pt-8 sm:px-4 sm:pt-10">
-      <div className="absolute right-1 top-0 z-30 rotate-6 rounded-full border-2 border-[#171717] bg-[#c7b2ef] px-4 py-2.5 text-[10px] font-black shadow-[3px_3px_0_#171717] sm:right-5">YOUR STORY, TWO WAYS ✳</div>
-
-      <div className="relative mx-auto h-[500px] w-full max-w-[570px] sm:h-[590px]">
-        {/* Back layer: a real-looking A4 resume cover, partially tucked behind the website. */}
-        <div aria-label="Resume document preview" className="absolute left-[3%] top-[4%] z-10 h-[420px] w-[66%] -rotate-[7deg] rounded-[3px] border-2 border-[#171717] bg-[#8cc9f5] p-3 shadow-[7px_7px_0_#171717] sm:h-[500px] sm:p-4">
-          <div className="flex h-full flex-col border border-[#171717] bg-[#fffdf8] p-3 sm:p-5">
-            <div className="flex items-center justify-between border-b-2 border-[#171717] pb-2">
-              <span className="text-[8px] font-black tracking-[.18em] sm:text-[10px]">CURRICULUM VITAE</span><FileText size={15}/>
-            </div>
-            <div className="mt-5 flex items-start justify-between gap-2 sm:mt-8">
-              <div><p className="text-[8px] font-bold uppercase tracking-widest text-[#756d63]">Software Engineer</p><p className="nx-display mt-1 text-2xl leading-none sm:text-4xl">Alex Kim.</p><p className="mt-2 max-w-[160px] text-[8px] leading-3 text-[#625d55] sm:text-[10px] sm:leading-4">Building thoughtful digital products through code and creativity.</p></div>
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 border-[#171717] bg-[#f47bb5] text-[10px] font-black sm:h-12 sm:w-12 sm:text-xs">AK</div>
-            </div>
-            <div className="mt-5 space-y-4 sm:mt-7 sm:space-y-5">
-              <div><p className="border-b border-[#171717] pb-1 text-[8px] font-black tracking-widest">EXPERIENCE</p><p className="mt-2 text-[8px] font-bold">Frontend Developer</p><div className="mt-1 h-1 w-[92%] rounded-full bg-[#d9d2c7]"/><div className="mt-1 h-1 w-[75%] rounded-full bg-[#d9d2c7]"/></div>
-              <div><p className="border-b border-[#171717] pb-1 text-[8px] font-black tracking-widest">EDUCATION</p><p className="mt-2 text-[8px] font-bold">B.Sc. Computer Science</p><div className="mt-1 h-1 w-[80%] rounded-full bg-[#d9d2c7]"/></div>
-              <div><p className="border-b border-[#171717] pb-1 text-[8px] font-black tracking-widest">SELECTED PROJECTS</p><p className="mt-2 text-[8px] font-bold">Product dashboard</p><div className="mt-1 h-1 w-[88%] rounded-full bg-[#d9d2c7]"/><p className="mt-2 text-[8px] font-bold">Developer tools</p><div className="mt-1 h-1 w-[68%] rounded-full bg-[#d9d2c7]"/></div>
-              <div><p className="border-b border-[#171717] pb-1 text-[8px] font-black tracking-widest">SKILLS</p><div className="mt-2 flex flex-wrap gap-1"><span className="rounded-full border border-[#171717] px-2 py-1 text-[7px] font-bold">React</span><span className="rounded-full border border-[#171717] px-2 py-1 text-[7px] font-bold">TypeScript</span><span className="rounded-full border border-[#171717] px-2 py-1 text-[7px] font-bold">Python</span></div></div>
-            </div>
-            <div className="mt-auto border-t border-[#171717] pt-2 text-[7px] font-black tracking-widest">ALEX KIM · RESUME 2026</div>
-          </div>
-        </div>
-
-        {/* Front layer: browser chrome and a miniature, believable personal portfolio website. */}
-        <div className="absolute right-[1%] top-[19%] z-20 h-[420px] w-[83%] overflow-hidden rounded-[18px] border-[2.5px] border-[#171717] bg-[#edf2f4] shadow-[8px_8px_0_#171717] transition-transform duration-300 hover:-translate-y-1 sm:h-[500px] sm:rounded-[22px] sm:border-[3px] sm:shadow-[11px_11px_0_#171717]">
-          <div className="flex h-10 items-center justify-between border-b-[2.5px] border-[#171717] bg-[#45afe0] px-3 sm:h-12 sm:px-4">
-            <div className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full border border-[#171717] bg-[#f47b72]"/><span className="h-2.5 w-2.5 rounded-full border border-[#171717] bg-[#f7d96b]"/><span className="h-2.5 w-2.5 rounded-full border border-[#171717] bg-[#a9d7a2]"/></div>
-            <div className="mx-3 flex h-5 min-w-0 flex-1 items-center justify-center rounded-full border border-[#171717]/50 bg-white/75 px-3 text-[7px] font-bold text-[#353535] sm:h-6 sm:text-[9px]">alexkim.dev</div>
-            <ExternalLink size={13}/>
-          </div>
-          <div className="flex h-[calc(100%-40px)] flex-col bg-[#fffdf8] p-3 sm:h-[calc(100%-48px)] sm:p-5">
-            <div className="flex items-center justify-between border-b border-[#171717]/25 pb-2.5">
-              <span className="nx-display text-[11px] sm:text-sm">ALEX KIM<span className="text-[#e85e9e]">.</span></span>
-              <div className="hidden items-center gap-3 text-[8px] font-bold sm:flex"><span>WORK</span><span>ABOUT</span><span>CONTACT</span></div>
-              <Menu className="sm:hidden" size={15}/>
-            </div>
-            <div className="grid flex-1 grid-cols-[1.15fr_.85fr] items-center gap-2 py-4 sm:gap-4 sm:py-5">
-              <div className="min-w-0">
-                <span className="inline-flex rounded-full border border-[#171717] bg-[#a9d7a2] px-2 py-1 text-[7px] font-black sm:text-[8px]">AVAILABLE FOR OPPORTUNITIES</span>
-                <p className="nx-display mt-3 text-[1.65rem] leading-[.9] sm:mt-4 sm:text-[2.7rem]">I make<br/>ideas <span className="text-[#e85e9e]">work.</span></p>
-                <p className="mt-2 max-w-[190px] text-[8px] font-medium leading-3 text-[#625d55] sm:mt-3 sm:text-[10px] sm:leading-4">Developer crafting thoughtful digital experiences from bold ideas.</p>
-                <span className="mt-3 inline-flex items-center gap-1 rounded-full border-2 border-[#171717] bg-[#f7d96b] px-2.5 py-1.5 text-[7px] font-black sm:mt-4 sm:px-3 sm:text-[8px]">EXPLORE MY WORK <ArrowUpRight size={10}/></span>
+    <div className="relative mx-auto w-full max-w-[650px] px-1 pb-8 pt-5 sm:px-3 sm:pt-8">
+      <div className="relative mx-auto h-[535px] w-full max-w-[590px] sm:h-[650px]">
+        {/* Resume: a clean, realistic A4 document cover behind the portfolio. */}
+        <button
+          type="button"
+          onClick={() => setFront("resume")}
+          aria-label="Bring resume preview to the front"
+          aria-pressed={front === "resume"}
+          className={`absolute left-[1%] top-[5%] z-10 h-[440px] w-[72%] cursor-pointer overflow-hidden border border-[#b9b9b9] bg-white p-0 text-left shadow-[0_5px_18px_rgba(0,0,0,.12)] transition-all duration-500 ease-out sm:h-[555px] sm:w-[70%] ${front === "resume" ? "z-30 translate-x-[10%] translate-y-[2%] rotate-0 shadow-[0_14px_34px_rgba(0,0,0,.18)]" : "-rotate-[6deg]"}`}
+        >
+          <div className="flex h-full flex-col px-4 py-4 text-[#252525] sm:px-7 sm:py-7">
+            <div className="flex items-start justify-between border-b border-[#d9d9d9] pb-3 sm:pb-5">
+              <div>
+                <p className="text-[7px] font-semibold uppercase tracking-[.2em] text-[#777] sm:text-[9px]">Curriculum vitae</p>
+                <h2 className="mt-2 text-[20px] font-bold leading-none tracking-[-.05em] sm:text-[32px]">Alex Kim</h2>
+                <p className="mt-1 text-[8px] text-[#666] sm:text-[11px]">Software Engineer</p>
               </div>
-              <div className="relative flex h-[145px] items-center justify-center sm:h-[205px]">
-                <div className="absolute inset-2 rotate-[-8deg] rounded-[45%] border-2 border-[#171717] bg-[#8cc9f5]"/>
-                <div className="relative grid h-[112px] w-[88px] place-items-center rounded-[42%] border-2 border-[#171717] bg-[#f47bb5] shadow-[4px_4px_0_#171717] sm:h-[155px] sm:w-[122px]"><span className="nx-display text-3xl sm:text-5xl">AK</span></div>
-                <span className="absolute bottom-2 right-0 rotate-6 rounded-lg border-2 border-[#171717] bg-[#f7d96b] px-2 py-1 text-[7px] font-black shadow-[2px_2px_0_#171717] sm:text-[8px]">DESIGN × CODE</span>
-              </div>
+              <div className="grid h-9 w-9 place-items-center rounded-full bg-[#eceff2] text-[10px] font-semibold sm:h-12 sm:w-12 sm:text-sm">AK</div>
             </div>
-            <div className="border-t-2 border-[#171717] pt-2.5">
-              <div className="mb-2 flex items-center justify-between"><span className="nx-display text-[11px] sm:text-sm">Selected work<span className="text-[#e85e9e]">.</span></span><span className="text-[7px] font-bold sm:text-[8px]">VIEW ALL ↗</span></div>
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                <div className="flex h-[58px] flex-col justify-between rounded-md border-2 border-[#171717] bg-[#8cc9f5] p-1.5 sm:h-[76px] sm:p-2"><Code2 size={13}/><span className="text-[7px] font-black sm:text-[8px]">DEV TOOLS</span></div>
-                <div className="flex h-[58px] flex-col justify-between rounded-md border-2 border-[#171717] bg-[#f7d96b] p-1.5 sm:h-[76px] sm:p-2"><Sparkles size={13}/><span className="text-[7px] font-black sm:text-[8px]">PRODUCT UI</span></div>
-                <div className="flex h-[58px] flex-col justify-between rounded-md border-2 border-[#171717] bg-[#a9d7a2] p-1.5 sm:h-[76px] sm:p-2"><Globe2 size={13}/><span className="text-[7px] font-black sm:text-[8px]">WEB APPS</span></div>
-              </div>
+            <div className="mt-4 grid grid-cols-[1fr_auto] gap-2 sm:mt-6">
+              <div><p className="text-[8px] font-semibold text-[#444] sm:text-[10px]">Chiang Mai, Thailand</p><p className="mt-1 text-[7px] text-[#777] sm:text-[9px]">alex.kim@email.com · alexkim.dev</p></div>
+              <p className="text-[7px] text-[#777] sm:text-[9px]">LinkedIn ↗</p>
             </div>
-            <div className="mt-2 flex items-center justify-between text-[7px] font-bold text-[#625d55]"><span>BASED IN CHIANG MAI</span><span>© 2026 ALEX KIM</span></div>
+            <section className="mt-5 sm:mt-7">
+              <h3 className="border-b border-[#d9d9d9] pb-1 text-[8px] font-bold uppercase tracking-[.14em] sm:text-[10px]">Profile</h3>
+              <p className="mt-2 text-[7px] leading-[1.55] text-[#555] sm:text-[9px]">Product-minded software engineer focused on building accessible, reliable digital experiences. Enjoys turning complex problems into clear, useful products.</p>
+            </section>
+            <section className="mt-4 sm:mt-5">
+              <h3 className="border-b border-[#d9d9d9] pb-1 text-[8px] font-bold uppercase tracking-[.14em] sm:text-[10px]">Experience</h3>
+              <div className="mt-2 flex justify-between gap-2"><p className="text-[7px] font-semibold sm:text-[9px]">Frontend Developer · Studio North</p><p className="shrink-0 text-[6px] text-[#777] sm:text-[8px]">2024—2026</p></div>
+              <p className="mt-1 text-[7px] leading-[1.5] text-[#555] sm:text-[9px]">Built responsive product interfaces, improved performance, and worked closely with design and engineering teams.</p>
+              <div className="mt-3 flex justify-between gap-2"><p className="text-[7px] font-semibold sm:text-[9px]">Software Engineering Intern</p><p className="shrink-0 text-[6px] text-[#777] sm:text-[8px]">2023—2024</p></div>
+              <p className="mt-1 text-[7px] leading-[1.5] text-[#555] sm:text-[9px]">Contributed to web applications and internal tools across the product lifecycle.</p>
+            </section>
+            <section className="mt-4 sm:mt-5">
+              <h3 className="border-b border-[#d9d9d9] pb-1 text-[8px] font-bold uppercase tracking-[.14em] sm:text-[10px]">Education</h3>
+              <p className="mt-2 text-[7px] font-semibold sm:text-[9px]">B.Sc. Computer Science</p><p className="mt-1 text-[7px] text-[#666] sm:text-[9px]">University of Technology · 2020—2024</p>
+            </section>
+            <section className="mt-4 sm:mt-5">
+              <h3 className="border-b border-[#d9d9d9] pb-1 text-[8px] font-bold uppercase tracking-[.14em] sm:text-[10px]">Skills</h3>
+              <p className="mt-2 text-[7px] leading-[1.6] text-[#555] sm:text-[9px]">React · TypeScript · JavaScript · Python · Node.js · SQL · UI Engineering</p>
+            </section>
+            <div className="mt-auto flex justify-between border-t border-[#e1e1e1] pt-2 text-[6px] text-[#999] sm:text-[8px]"><span>ALEX KIM</span><span>1 / 2</span></div>
           </div>
-        </div>
-      </div>
+        </button>
 
-      <div className="relative z-30 mx-auto mt-2 flex max-w-[430px] items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-[#8cc9f5] px-4 py-2.5 text-xs font-black shadow-[3px_3px_0_#171717]"><FileText size={14}/> Resume <span className="text-[9px] opacity-60">BACK</span></span>
-        <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-[#f47bb5] px-4 py-2.5 text-xs font-black shadow-[3px_3px_0_#171717]"><Globe2 size={14}/> Portfolio <span className="text-[9px] opacity-60">FRONT</span></span>
+        {/* Portfolio: a polished personal website shown inside a browser frame. */}
+        <button
+          type="button"
+          onClick={() => setFront("portfolio")}
+          aria-label="Bring portfolio website preview to the front"
+          aria-pressed={front === "portfolio"}
+          className={`absolute right-[1%] top-[16%] z-20 h-[440px] w-[82%] cursor-pointer overflow-hidden rounded-[10px] border border-[#b9b9b9] bg-white p-0 text-left shadow-[0_8px_24px_rgba(0,0,0,.14)] transition-all duration-500 ease-out sm:h-[555px] sm:w-[80%] sm:rounded-[12px] ${front === "portfolio" ? "z-30 translate-x-0 translate-y-0 rotate-0 shadow-[0_16px_38px_rgba(0,0,0,.2)]" : "z-10 translate-x-[-7%] translate-y-[3%] rotate-[5deg]"}`}
+        >
+          <div className="flex h-8 items-center gap-1.5 border-b border-[#dedede] bg-[#f5f5f5] px-3 sm:h-10 sm:px-4">
+            <span className="h-2 w-2 rounded-full bg-[#e9a39b] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 rounded-full bg-[#e8d18a] sm:h-2.5 sm:w-2.5"/><span className="h-2 w-2 rounded-full bg-[#a9c9a9] sm:h-2.5 sm:w-2.5"/>
+            <div className="mx-auto flex h-5 w-[62%] items-center justify-center rounded bg-white text-[7px] text-[#777] sm:h-6 sm:text-[9px]">alexkim.dev</div><ExternalLink size={11} className="text-[#777]"/>
+          </div>
+          <div className="flex h-[calc(100%-32px)] flex-col bg-white px-4 py-3 text-[#202124] sm:h-[calc(100%-40px)] sm:px-7 sm:py-5">
+            <div className="flex items-center justify-between border-b border-[#ededed] pb-3 sm:pb-4">
+              <span className="text-[11px] font-bold tracking-[-.04em] sm:text-[15px]">alexkim<span className="text-[#5c77a8]">.</span></span>
+              <div className="hidden items-center gap-4 text-[8px] font-medium text-[#555] sm:flex"><span>Work</span><span>About</span><span>Writing</span><span>Contact</span></div>
+              <Menu size={15} className="text-[#444] sm:hidden"/>
+            </div>
+            <div className="grid flex-1 grid-cols-[1.15fr_.85fr] items-center gap-2 sm:gap-4">
+              <div>
+                <p className="text-[7px] font-semibold uppercase tracking-[.16em] text-[#75829a] sm:text-[9px]">Software engineer · Product thinker</p>
+                <h2 className="mt-3 text-[27px] font-semibold leading-[.98] tracking-[-.065em] sm:mt-4 sm:text-[43px]">Hello, I’m<br/>Alex Kim<span className="text-[#5c77a8]">.</span></h2>
+                <p className="mt-3 max-w-[190px] text-[8px] leading-[1.6] text-[#686868] sm:mt-4 sm:text-[10px]">I design and build thoughtful digital products that make everyday work feel simpler.</p>
+                <span className="mt-4 inline-flex items-center gap-1 border-b border-[#252525] pb-1 text-[7px] font-semibold sm:text-[9px]">Explore selected work <ArrowUpRight size={11}/></span>
+              </div>
+              <div className="relative mx-auto flex h-[132px] w-full max-w-[150px] items-center justify-center bg-[#e8edf2] sm:h-[190px] sm:max-w-[190px]">
+                <div className="absolute inset-[12%] rounded-full bg-[#c5d2df]"/>
+                <div className="relative flex h-[90px] w-[72px] items-center justify-center rounded-t-[48%] rounded-b-[8px] bg-[#d4a18c] text-[22px] font-medium text-white sm:h-[128px] sm:w-[100px] sm:text-[30px]">AK</div>
+              </div>
+            </div>
+            <div className="border-t border-[#e5e5e5] pt-3 sm:pt-4">
+              <div className="mb-2.5 flex items-end justify-between sm:mb-3"><div><p className="text-[7px] font-semibold uppercase tracking-[.14em] text-[#888] sm:text-[8px]">A selection of recent work</p><h3 className="mt-1 text-[14px] font-semibold tracking-[-.04em] sm:text-[18px]">Selected projects</h3></div><span className="text-[7px] text-[#777] sm:text-[8px]">2024 — 2026</span></div>
+              <div className="grid grid-cols-3 gap-2">
+                <div><div className="flex h-[58px] items-end bg-[#dce5ee] p-1.5 sm:h-[78px] sm:p-2"><span className="text-[7px] font-semibold text-[#526174] sm:text-[9px]">01 / DIGITAL</span></div><p className="mt-1 text-[7px] font-semibold sm:text-[9px]">Product platform</p></div>
+                <div><div className="flex h-[58px] items-end bg-[#e9e5dc] p-1.5 sm:h-[78px] sm:p-2"><span className="text-[7px] font-semibold text-[#766d5e] sm:text-[9px]">02 / BRAND</span></div><p className="mt-1 text-[7px] font-semibold sm:text-[9px]">Design system</p></div>
+                <div><div className="flex h-[58px] items-end bg-[#dfe9df] p-1.5 sm:h-[78px] sm:p-2"><span className="text-[7px] font-semibold text-[#607561] sm:text-[9px]">03 / WEB</span></div><p className="mt-1 text-[7px] font-semibold sm:text-[9px]">Web experience</p></div>
+              </div>
+            </div>
+            <div className="mt-auto flex justify-between pt-3 text-[7px] text-[#888] sm:text-[8px]"><span>Based in Chiang Mai</span><span>© 2026 Alex Kim</span></div>
+          </div>
+        </button>
       </div>
-      <div className="relative z-30 mt-4 flex justify-center">
-        <Link href="/dashboard/website" className="nx-button !px-5 !py-3 text-xs">Explore portfolio builder <ArrowRight size={15}/></Link>
-      </div>
-      <p className="relative z-30 mt-3 text-center text-[10px] font-bold text-[#625d55]">One career profile. A resume and a portfolio, ready to share.</p>
+      <p className="mt-1 text-center text-[10px] font-medium text-[#777]">Select either page to bring it forward.</p>
     </div>
   );
 }
