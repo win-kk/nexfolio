@@ -78,3 +78,25 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .template-studio { border-top:8px solid #c7b2ef; }
 .template-impact { border-top:9px solid #171717; background:linear-gradient(180deg,#f2ecdf 0%,#fffdf8 30%); }
 .template-research-pro { border-top:4px solid #a9d7a2; border-right:3px solid #dcebd8; }
+
+/* Editorial hierarchy and component-level consistency across every workspace tool. */
+.nex-app h1, .nex-app h2 { color:var(--nx-ink); font-weight:900; letter-spacing:-.055em; }
+.nex-app h3 { color:var(--nx-ink); font-weight:850; letter-spacing:-.025em; }
+.nex-app .rounded-2xl.border, .nex-app .rounded-xl.border { border:1.5px solid var(--nx-ink) !important; }
+.nex-app button.bg-blue-600, .nex-app button.bg-blue-700, .nex-app button.bg-\[\#356AE6\],
+.nex-app a.bg-blue-600, .nex-app a.bg-blue-700, .nex-app a.bg-\[\#356AE6\] {
+  background:var(--nx-pink) !important; color:var(--nx-ink) !important; border:2px solid var(--nx-ink) !important;
+  border-radius:999px !important; box-shadow:3px 3px 0 var(--nx-ink) !important; font-weight:850 !important;
+}
+.nex-app button.bg-blue-600:hover, .nex-app button.bg-blue-700:hover, .nex-app a.bg-blue-600:hover, .nex-app a.bg-blue-700:hover {
+  transform:translate(2px,2px); box-shadow:1px 1px 0 var(--nx-ink) !important;
+}
+.nex-app .bg-indigo-50 { background:#eee7fa !important; }
+.nex-app .bg-amber-50, .nex-app .bg-amber-50\/80 { background:#fbf0c8 !important; }
+.nex-app .bg-emerald-50\/80 { background:#e7f3e4 !important; }
+.nex-app .border-blue-100, .nex-app .border-blue-200 { border-color:#171717 !important; }
+.nex-app .text-amber-900 { color:#55451c !important; }
+.nex-app .text-amber-800 { color:#6b5929 !important; }
+.nex-app .text-emerald-700 { color:#35613a !important; }
+.nex-app .focus\:border-blue-400:focus { border-color:#171717 !important; box-shadow:0 0 0 3px rgba(140,201,245,.45) !important; }
+.nex-app ::placeholder { color:#9b9488 !important; }
