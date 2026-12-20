@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, FileText, FolderKanban,
   Globe2, Layers3, Menu, Sparkles, WandSparkles, ShieldCheck, Zap,
@@ -29,8 +30,8 @@ export default function Home() {
           <a className="transition hover:text-blue-700" href="#pricing">Pricing</a>
         </div>
         <div className="flex items-center gap-3">
-          <a href="/dashboard" className="hidden text-sm font-semibold text-slate-700 hover:text-blue-700 sm:inline">Workspace preview</a>
-          <a href="/dashboard" className="rounded-full bg-[#142D52] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">Explore workspace <ArrowUpRight className="ml-1 inline h-4 w-4" /></a>
+          <Link href="/dashboard" className="hidden text-sm font-semibold text-slate-700 hover:text-blue-700 sm:inline">Workspace preview</Link>
+          <Link href="/dashboard" className="rounded-full bg-[#142D52] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">Explore workspace <ArrowUpRight className="ml-1 inline h-4 w-4" /></Link>
           <button aria-label="Open menu" className="rounded-lg p-2 text-slate-600 md:hidden"><Menu size={21} /></button>
         </div>
       </nav>
@@ -43,7 +44,7 @@ export default function Home() {
             <h1 className="text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#142D52] sm:text-6xl lg:text-[68px]">Your career,<br /> beautifully <span className="text-[#4778E8]">connected.</span></h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Build your career profile once. Create tailored resumes, showcase your work, and bring every opportunity into focus.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a id="get-started" href="/dashboard" className="group rounded-full bg-[#356AE6] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700">Explore the workspace <ArrowRight className="ml-2 inline h-4 w-4 transition group-hover:translate-x-1" /></a>
+              <Link id="get-started" href="/dashboard" className="group rounded-full bg-[#356AE6] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700">Explore the workspace <ArrowRight className="ml-2 inline h-4 w-4 transition group-hover:translate-x-1" /></Link>
               <a href="#product" className="rounded-full px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Explore Nexfolio <ArrowUpRight className="ml-1 inline h-4 w-4" /></a>
             </div>
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
@@ -109,7 +110,7 @@ export default function Home() {
       </section>
 
       <section id="pricing" className="border-t border-slate-100 bg-[#F8FAFD] py-16">
-        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Start free. Grow when you’re ready.</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Your next step shouldn’t feel complicated.</h2><p className="mt-4 leading-7 text-slate-600">The workspace preview shows how your career profile, resumes, and portfolio will come together. Account creation and plan upgrades will be connected in a later stage.</p><a href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Explore the workspace <ArrowRight className="ml-2 h-4 w-4" /></a></div>
+        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Start free. Grow when you’re ready.</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Your next step shouldn’t feel complicated.</h2><p className="mt-4 leading-7 text-slate-600">The workspace preview shows how your career profile, resumes, and portfolio will come together. Account creation and plan upgrades will be connected in a later stage.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Explore the workspace <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
       </section>
       <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10"><a href="#" className="text-base font-bold tracking-tight text-[#142D52]">nexfolio<span className="text-blue-600">.</span></a><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
     </main>
