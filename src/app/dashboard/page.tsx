@@ -32,14 +32,14 @@ export default function DashboardPage() {
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Profile completeness</span><span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-blue-700"><UserRound size={16} /></span></div>
-          <div className="mt-4 flex items-end justify-between"><span className="text-3xl font-semibold tracking-tight text-[#142D52]">35%</span><span className="text-[10px] font-semibold text-blue-700">Getting started</span></div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-[35%] rounded-full bg-blue-600" /></div>
+          <div className="mt-4 flex items-end justify-between"><span className="text-3xl font-semibold tracking-tight text-[#142D52]">100%</span><span className="text-[10px] font-semibold text-blue-700">Sample profile complete</span></div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-full rounded-full bg-blue-600" /></div>
           <Link href="/dashboard/profile" className="mt-3 inline-flex items-center text-[11px] font-bold text-blue-700">Complete profile <ArrowRight size={12} className="ml-1" /></Link>
         </div>
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-500">Resumes created</span><span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-700"><FileText size={16} /></span></div>
-          <div className="mt-4 flex items-end justify-between"><span className="text-3xl font-semibold tracking-tight text-[#142D52]">3 <span className="text-base font-medium text-slate-400">/ 3</span></span><span className="text-[10px] font-semibold text-slate-500">Free plan limit</span></div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-full rounded-full bg-indigo-500" /></div>
+          <div className="mt-4 flex items-end justify-between"><span className="text-3xl font-semibold tracking-tight text-[#142D52]">2 <span className="text-base font-medium text-slate-400">/ 3</span></span><span className="text-[10px] font-semibold text-slate-500">Free plan limit</span></div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-2/3 rounded-full bg-indigo-500" /></div>
           <Link href="/dashboard/resumes" className="mt-3 inline-flex items-center text-[11px] font-bold text-blue-700">Manage resumes <ArrowRight size={12} className="ml-1" /></Link>
         </div>
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
