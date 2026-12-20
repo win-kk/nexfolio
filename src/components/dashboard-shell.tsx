@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "@/app/auth/actions";
 import {
   Activity, ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleHelp,
   FileText, Globe2, LayoutDashboard, Settings2, Sparkles, UserRound, WandSparkles,
@@ -50,6 +51,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             <Link href="/dashboard/profile" className="mt-3 inline-flex items-center text-xs font-bold text-blue-700 hover:text-blue-900">Complete your profile <ArrowUpRight size={13} className="ml-1" /></Link>
           </div>
           <Link href="/dashboard/help" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-slate-600 hover:bg-slate-50"><CircleHelp size={18} /> Help center</Link>
+          {process.env.NEXT_PUBLIC_SUPABASE_URL && <form action={signOut} className="mt-3"><button className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900">Sign out</button></form>}
           <div className="mt-4 flex items-center gap-3 border-t border-slate-100 px-2 pt-5">
             <div className="grid h-9 w-9 place-items-center rounded-full bg-[#E7EDFA] text-xs font-bold text-[#244574]">WK</div>
             <div className="min-w-0 flex-1"><p className="truncate text-xs font-bold text-slate-800">Your workspace</p><p className="mt-0.5 text-[10px] text-slate-500">Free plan · Demo</p></div>
