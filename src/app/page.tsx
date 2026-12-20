@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, FileText, FolderKanban,
-  Globe2, Layers3, Menu, Sparkles, WandSparkles, ShieldCheck, Zap,
+  Globe2, Layers3, Sparkles, WandSparkles, ShieldCheck, Zap,
 } from "lucide-react";
 
 const features = [
@@ -32,7 +32,7 @@ export default function Home() {
         <div className="flex items-center gap-3">
           <Link href="/dashboard" className="hidden text-sm font-semibold text-slate-700 hover:text-blue-700 sm:inline">Workspace preview</Link>
           <Link href="/dashboard" className="rounded-full bg-[#142D52] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">Explore workspace <ArrowUpRight className="ml-1 inline h-4 w-4" /></Link>
-          <button aria-label="Open menu" className="rounded-lg p-2 text-slate-600 md:hidden"><Menu size={21} /></button>
+
         </div>
       </nav>
 
@@ -42,7 +42,7 @@ export default function Home() {
           <div className="max-w-2xl">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3.5 py-1.5 text-xs font-semibold text-blue-800"><Sparkles size={14} /> Open interactive demo · No sign-in required</div>
             <h1 className="text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#142D52] sm:text-6xl lg:text-[68px]">Your career,<br /> beautifully <span className="text-[#4778E8]">connected.</span></h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">Build your career profile once. Create tailored resumes, showcase your work, and bring every opportunity into focus.</p>
+            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">One profile. Tailored resumes. A portfolio that grows with you.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link id="get-started" href="/dashboard" className="group rounded-full bg-[#356AE6] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700">Explore the workspace <ArrowRight className="ml-2 inline h-4 w-4 transition group-hover:translate-x-1" /></Link>
               <a href="#product" className="rounded-full px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Explore Nexfolio <ArrowUpRight className="ml-1 inline h-4 w-4" /></a>
@@ -92,7 +92,7 @@ export default function Home() {
 
       <section id="product" className="border-y border-slate-100 bg-[#F8FAFD] py-20 lg:py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Everything works together</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#142D52] sm:text-4xl">Your career toolkit, in one place.</h2><p className="mt-4 leading-7 text-slate-600">Stop rebuilding your story for every application. Keep your career information connected and make it work harder for you.</p></div>
+          <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected career workspace</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#142D52] sm:text-4xl">Everything starts with your profile.</h2><p className="mt-4 leading-7 text-slate-600">One place for the information behind your career.</p></div>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {features.map(({icon: Icon,title,body},index) => <article key={title} className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-soft"><div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21} /></div><p className="mt-7 text-xs font-semibold text-blue-700">0{index+1}</p><h3 className="mt-2 text-xl font-semibold tracking-tight text-[#142D52]">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{body}</p></article>)}
           </div>
@@ -100,7 +100,7 @@ export default function Home() {
       </section>
 
       <section id="how-it-works" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:px-10 lg:py-24">
-        <div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">A simpler way forward</p><h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#142D52] sm:text-4xl">One source of truth.<br />More ways to move forward.</h2><p className="mt-5 leading-7 text-slate-600">Your master profile keeps the details. Your resumes choose what to highlight. Your portfolio brings your best work to life. Update once, then shape your story for what comes next.</p><div className="mt-8 space-y-4">{["Build your career profile","Create resumes for different goals","Publish your work when you’re ready"].map((item,i)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{i+1}</span><span className="text-sm font-semibold text-slate-700">{item}</span></div>)}</div></div>
+        <div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">How it works</p><h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#142D52] sm:text-4xl">One source of truth.<br />More ways to move forward.</h2><p className="mt-5 leading-7 text-slate-600">Keep your details in one profile. Choose what each resume highlights. Show your best work in your portfolio.</p><div className="mt-8 space-y-4">{["Build your career profile","Create resumes for different goals","Publish your work when you’re ready"].map((item,i)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{i+1}</span><span className="text-sm font-semibold text-slate-700">{item}</span></div>)}</div></div>
         <div className="rounded-[26px] bg-[#142D52] p-7 text-white shadow-[0_25px_70px_rgba(20,45,82,0.18)] sm:p-10">
           <div className="flex items-center justify-between"><span className="text-sm font-semibold text-blue-100">Your career profile</span><span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-semibold text-blue-100">SOURCE OF TRUTH</span></div>
           <div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.06] p-5"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-full bg-blue-300/20 text-sm font-bold text-blue-100">AK</div><div><p className="font-semibold">Alex Kim</p><p className="mt-0.5 text-xs text-blue-200/70">Product-minded software engineer</p></div></div><div className="mt-5 flex flex-wrap gap-2">{["Experience","Education","Skills","Projects","Achievements"].map(x=><span key={x} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-blue-100">{x}</span>)}</div></div>
@@ -110,7 +110,7 @@ export default function Home() {
       </section>
 
       <section id="demo" className="border-t border-slate-100 bg-[#F8FAFD] py-16">
-        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Built to explore</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Try the Nexfolio workspace.</h2><p className="mt-4 leading-7 text-slate-600">Nexfolio is an open portfolio project. Explore the interactive workspace, edit sample content, compare resume layouts, and try the job-description analyzer — no account, payment, or sign-up required.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Try the live demo <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
+        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Built to explore</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Try the Nexfolio workspace.</h2><p className="mt-4 leading-7 text-slate-600">Explore the workspace and try the features. No account needed.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Try the live demo <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
       </section>
       <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10"><a href="#" className="text-base font-bold tracking-tight text-[#142D52]">nexfolio<span className="text-blue-600">.</span></a><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
     </main>
