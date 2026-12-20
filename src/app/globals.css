@@ -100,3 +100,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nex-app .text-emerald-700 { color:#35613a !important; }
 .nex-app .focus\:border-blue-400:focus { border-color:#171717 !important; box-shadow:0 0 0 3px rgba(140,201,245,.45) !important; }
 .nex-app ::placeholder { color:#9b9488 !important; }
+
+.nx-card.bg-\[\#171717\] { background:#171717 !important; color:#fff !important; }
+.nex-app .nx-card { border:2px solid var(--nx-ink) !important; box-shadow:3px 3px 0 var(--nx-ink) !important; }
+.nex-app .nx-card-pink { background:var(--nx-pink) !important; }
+.nex-app .nx-card-blue { background:var(--nx-blue) !important; }
+.nex-app .nx-card-yellow { background:var(--nx-yellow) !important; }
+.nex-app .nx-card-green { background:var(--nx-green) !important; }
+.nex-app .nx-card-purple { background:var(--nx-purple) !important; }
