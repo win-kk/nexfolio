@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, BriefcaseBusiness, Check, ChevronRight,
   CirclePlus, FileText, FolderKanban, Globe2, MoreHorizontal,
-  Sparkles, Target, UserRound, WandSparkles,
+  Sparkles, Target, UserRound,
 } from "lucide-react";
 
 const resumes = [
