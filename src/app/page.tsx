@@ -1,118 +1,99 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, Check, ChevronDown, FileText, FolderKanban,
-  Globe2, Layers3, Sparkles, WandSparkles, ShieldCheck, Zap,
+  ArrowRight, ArrowUpRight, Check, FileText, FolderKanban, Globe2,
+  Layers3, Sparkles, WandSparkles, Target, Star, BriefcaseBusiness,
 } from "lucide-react";
 
 const features = [
-  { icon: Layers3, title: "One profile. Every version.", body: "Keep your experience, education, skills, and projects in one living career profile. Reuse the details wherever you need them." },
-  { icon: FileText, title: "Resumes for every opportunity.", body: "Create focused versions for internships, roles, and academic applications without starting from scratch." },
-  { icon: Globe2, title: "A portfolio that moves with you.", body: "Turn your work into a polished online presence with project pages, galleries, and a link you can share anywhere." },
+  { icon: Layers3, number: "01", title: "One profile. Every version.", body: "Keep your experience, education, skills, and projects in one living career profile.", tone: "nx-card-pink" },
+  { icon: FileText, number: "02", title: "Resumes with a purpose.", body: "Shape focused versions for internships, roles, and academic applications.", tone: "nx-card-blue" },
+  { icon: Globe2, number: "03", title: "A portfolio that moves.", body: "Turn your best work into a personal website you can share anywhere.", tone: "nx-card-yellow" },
 ];
 
 const resumeRows = [
-  { title: "Software Engineer", meta: "Updated today · 1 page", tag: "Job application", tone: "blue" },
-  { title: "Product Design Intern", meta: "Updated 2 days ago · 1 page", tag: "Internship", tone: "purple" },
-  { title: "Academic CV", meta: "Updated last week · 2 pages", tag: "Academic", tone: "green" },
+  { title: "Software Engineer", detail: "Role-ready · 1 page", tag: "01", tone: "bg-[#F47BB5]" },
+  { title: "Product Design Intern", detail: "Internship · 1 page", tag: "02", tone: "bg-[#8CC9F5]" },
+  { title: "Academic CV", detail: "Research · 2 pages", tag: "03", tone: "bg-[#A9D7A2]" },
 ];
 
 export default function Home() {
   return (
-    <main className="overflow-hidden">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
-        <a href="#" className="flex items-center gap-2.5" aria-label="Nexfolio home">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#142D52] text-white"><span className="text-lg font-bold">n.</span></span>
-          <span className="text-xl font-bold tracking-tight text-[#142D52]">nexfolio</span>
-        </a>
-        <div className="hidden items-center gap-9 text-sm font-medium text-slate-600 md:flex">
-          <a className="transition hover:text-blue-700" href="#product">Product</a>
-          <a className="transition hover:text-blue-700" href="#how-it-works">How it works</a>
-          <a className="transition hover:text-blue-700" href="#demo">Live demo</a>
+    <main className="overflow-hidden bg-[#FBF7EE] text-[#171717]">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
+        <Link href="/" className="nx-display text-[1.65rem] tracking-[-.08em]" aria-label="Nexfolio home">NEXFOLIO<span className="text-[#ef6fae]">.</span></Link>
+        <div className="nx-pill-nav hidden items-center gap-1 px-2 py-1.5 text-xs font-bold md:flex">
+          <a className="rounded-full px-4 py-2 transition hover:bg-[#f4eede]" href="#product">Product</a>
+          <a className="rounded-full px-4 py-2 transition hover:bg-[#f4eede]" href="#how-it-works">How it works</a>
+          <a className="rounded-full px-4 py-2 transition hover:bg-[#f4eede]" href="#demo">Live demo</a>
         </div>
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="hidden text-sm font-semibold text-slate-700 hover:text-blue-700 sm:inline">Workspace preview</Link>
-          <Link href="/dashboard" className="rounded-full bg-[#142D52] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">Explore workspace <ArrowUpRight className="ml-1 inline h-4 w-4" /></Link>
-
-        </div>
+        <Link href="/dashboard" className="nx-button !px-4 !py-2.5 text-xs">Explore workspace <ArrowUpRight size={15}/></Link>
       </nav>
 
-      <section className="relative mx-auto max-w-7xl px-6 pb-20 pt-14 lg:px-10 lg:pb-28 lg:pt-20">
-        <div className="pointer-events-none absolute -right-48 -top-24 h-[520px] w-[520px] rounded-full bg-blue-50 blur-3xl" />
-        <div className="relative grid items-center gap-14 lg:grid-cols-[1.02fr_.98fr]">
-          <div className="max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3.5 py-1.5 text-xs font-semibold text-blue-800"><Sparkles size={14} /> Open interactive demo · No sign-in required</div>
-            <h1 className="text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-[#142D52] sm:text-6xl lg:text-[68px]">Your career,<br /> beautifully <span className="text-[#4778E8]">connected.</span></h1>
-            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">One profile. Tailored resumes. A portfolio that grows with you.</p>
+      <section className="mx-auto max-w-7xl px-5 pb-20 pt-12 sm:px-8 lg:pb-28 lg:pt-20">
+        <div className="grid items-center gap-14 lg:grid-cols-[.95fr_1.05fr]">
+          <div className="relative z-10 max-w-2xl">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-[#f7d96b] px-4 py-2 text-[11px] font-black shadow-[3px_3px_0_#171717]"><Sparkles size={14}/> OPEN DEMO · NO SIGN-IN NEEDED</div>
+            <h1 className="nx-display text-[3.5rem] leading-[.98] sm:text-7xl lg:text-[5.6rem]">YOUR CAREER.<br/>YOUR <span className="relative inline-block text-[#e85e9e]">NEXT.<span className="absolute -bottom-1 left-0 h-2 w-full -rotate-2 bg-[#f7d96b] -z-10"/></span></h1>
+            <p className="mt-7 max-w-lg text-lg font-medium leading-8 text-[#625d55] sm:text-xl">One career profile. Tailored resumes. A portfolio that grows with you.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <Link id="get-started" href="/dashboard" className="group rounded-full bg-[#356AE6] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition hover:-translate-y-0.5 hover:bg-blue-700">Explore the workspace <ArrowRight className="ml-2 inline h-4 w-4 transition group-hover:translate-x-1" /></Link>
-              <a href="#product" className="rounded-full px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">Explore Nexfolio <ArrowUpRight className="ml-1 inline h-4 w-4" /></a>
+              <Link href="/dashboard" className="nx-button">Build your next <ArrowRight size={17}/></Link>
+              <a href="#product" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black underline decoration-2 underline-offset-4 transition hover:bg-white">See how it works <ArrowUpRight size={15}/></a>
             </div>
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-              <span className="flex items-center gap-1.5"><Check size={14} className="text-emerald-600" /> Free to get started</span>
-              <span className="flex items-center gap-1.5"><Check size={14} className="text-emerald-600" /> No credit card required</span>
-            </div>
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-[#625d55]"><span className="flex items-center gap-1.5"><Check size={14}/> Free interactive demo</span><span className="flex items-center gap-1.5"><Check size={14}/> No account required</span></div>
+            <div className="absolute -bottom-20 -left-2 hidden rotate-[-8deg] rounded-xl border-2 border-[#171717] bg-[#a9d7a2] px-4 py-2 text-xs font-black shadow-[3px_3px_0_#171717] xl:block">MAKE YOUR NEXT MOVE ↗</div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[570px]">
-            <div className="absolute -left-7 top-14 h-28 w-28 rounded-full bg-blue-100/70 blur-2xl" />
-            <div className="relative rounded-[28px] border border-slate-200/80 bg-white p-3 shadow-[0_28px_90px_rgba(31,56,100,0.15)] sm:p-4">
-              <div className="flex items-center justify-between border-b border-slate-100 px-3 pb-4 pt-2">
-                <div className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-lg bg-[#142D52] text-xs font-bold text-white">n.</span><span className="text-sm font-bold text-slate-800">My workspace</span></div>
-                <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span className="text-[11px] font-medium text-slate-500">All changes saved</span></div>
-              </div>
-              <div className="p-3 sm:p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div><p className="text-xs font-medium text-slate-500">MONDAY, DECEMBER 20</p><h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#142D52]">Good morning, Alex <span>✦</span></h2><p className="mt-1 text-xs text-slate-500">Your career story is coming together.</p></div>
-                  <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-100 to-indigo-200 text-sm font-bold text-blue-900">A</div>
+          <div className="relative mx-auto w-full max-w-[620px]">
+            <div className="absolute -right-5 -top-8 z-20 hidden rotate-12 rounded-full border-2 border-[#171717] bg-[#c7b2ef] px-4 py-3 text-xs font-black shadow-[3px_3px_0_#171717] sm:block">YOUR STORY, CONNECTED ✳</div>
+            <div className="nx-card relative rotate-[1deg] p-3 sm:p-5">
+              <div className="flex items-center justify-between border-b-2 border-[#171717] pb-3"><span className="nx-display text-sm">NEXFOLIO / CAREER KIT</span><span className="nx-chip !bg-[#a9d7a2]">LIVE PREVIEW <span className="ml-1.5 h-2 w-2 rounded-full bg-[#171717]"/></span></div>
+              <div className="grid gap-3 pt-4 sm:grid-cols-[.82fr_1.18fr]">
+                <div className="nx-card nx-card-pink flex min-h-[205px] flex-col justify-between p-4">
+                  <div className="flex items-start justify-between"><span className="text-[10px] font-black uppercase tracking-wider">Your profile</span><div className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#171717] bg-[#fffdf8] text-sm font-black">AK</div></div>
+                  <div><p className="nx-display text-3xl leading-none">Alex<br/>Kim.</p><p className="mt-2 text-[11px] font-bold">Product-minded developer</p><div className="mt-4 flex flex-wrap gap-1.5"><span className="nx-chip !bg-white">React</span><span className="nx-chip !bg-white">Design</span><span className="nx-chip !bg-white">Build</span></div></div>
                 </div>
-                <div className="mt-6 grid grid-cols-3 gap-2.5">
-                  {[["Profile","85%"],["Resumes","3"],["Portfolio","Live"]].map(([label,value]) => <div key={label} className="rounded-xl bg-[#F5F7FB] p-3"><p className="text-[10px] font-medium text-slate-500">{label}</p><p className="mt-1 text-xl font-semibold text-[#142D52]">{value}</p></div>)}
-                </div>
-                <div className="mt-6 flex items-center justify-between"><h3 className="text-sm font-semibold text-slate-800">Your resumes</h3><span className="text-xs font-semibold text-blue-700">View all <ArrowRight className="ml-1 inline h-3 w-3" /></span></div>
-                <div className="mt-3 space-y-2.5">
-                  {resumeRows.map((resume) => <div key={resume.title} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                    <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-700"><FileText size={17} /></div>
-                    <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold text-slate-800">{resume.title}</p><p className="mt-0.5 text-[10px] text-slate-500">{resume.meta}</p></div>
-                    <span className="hidden rounded-full bg-slate-50 px-2 py-1 text-[9px] font-medium text-slate-500 sm:inline">{resume.tag}</span>
-                    <ArrowUpRight size={15} className="text-slate-400" />
-                  </div>)}
-                </div>
-                <div className="mt-4 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
-                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-blue-700 shadow-sm"><WandSparkles size={17} /></div>
-                  <div className="flex-1"><p className="text-xs font-semibold text-[#142D52]">Make your experience stand out</p><p className="mt-0.5 text-[10px] text-slate-500">AI suggestions are ready for your profile.</p></div>
-                  <ArrowRight size={15} className="text-blue-700" />
+                <div className="nx-card nx-card-blue p-4">
+                  <div className="flex items-center justify-between"><span className="text-[10px] font-black uppercase tracking-wider">Your career assets</span><Layers3 size={17}/></div>
+                  <div className="mt-4 space-y-2">
+                    {resumeRows.map((row)=><div key={row.title} className="flex items-center gap-3 rounded-xl border-2 border-[#171717] bg-[#fffdf8] p-2.5 shadow-[2px_2px_0_#171717]"><span className={`grid h-8 w-8 place-items-center rounded-lg border-2 border-[#171717] text-[10px] font-black ${row.tone}`}>{row.tag}</span><span className="min-w-0 flex-1"><span className="block truncate text-[11px] font-black">{row.title}</span><span className="block text-[9px] font-semibold text-[#625d55]">{row.detail}</span></span><ArrowUpRight size={14}/></div>)}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between rounded-xl border-2 border-[#171717] bg-[#f7d96b] px-3 py-2"><span className="text-[10px] font-black">PORTFOLIO WEBSITE</span><Globe2 size={16}/></div>
                 </div>
               </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <div className="nx-card nx-card-yellow p-3"><FileText size={18}/><p className="mt-3 text-[10px] font-black">Tailored CVs</p></div>
+                <div className="nx-card nx-card-green p-3"><FolderKanban size={18}/><p className="mt-3 text-[10px] font-black">Project stories</p></div>
+                <div className="nx-card nx-card-purple p-3"><WandSparkles size={18}/><p className="mt-3 text-[10px] font-black">Career insights</p></div>
+              </div>
             </div>
-            <div className="absolute -right-4 -top-5 hidden items-center gap-2 rounded-xl border border-slate-100 bg-white px-3.5 py-2.5 shadow-soft sm:flex"><span className="grid h-7 w-7 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><ShieldCheck size={16} /></span><span className="text-xs font-semibold text-slate-700">Your data, in your control</span></div>
-            <div className="absolute -bottom-5 -left-5 hidden items-center gap-2 rounded-xl border border-slate-100 bg-white px-3.5 py-2.5 shadow-soft sm:flex"><span className="grid h-7 w-7 place-items-center rounded-lg bg-indigo-50 text-indigo-600"><Zap size={16} /></span><span className="text-xs font-semibold text-slate-700">Built for what’s next</span></div>
+            <div className="nx-float absolute -bottom-8 -left-5 hidden rounded-xl border-2 border-[#171717] bg-[#fffdf8] px-4 py-3 shadow-[4px_4px_0_#171717] sm:block"><div className="flex items-center gap-2"><Star size={15} fill="#f7d96b"/><span className="text-xs font-black">One source of truth.</span></div></div>
           </div>
         </div>
       </section>
 
-      <section id="product" className="border-y border-slate-100 bg-[#F8FAFD] py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10">
-          <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">One connected career workspace</p><h2 className="mt-4 text-3xl font-semibold tracking-[-0.04em] text-[#142D52] sm:text-4xl">Everything starts with your profile.</h2><p className="mt-4 leading-7 text-slate-600">One place for the information behind your career.</p></div>
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {features.map(({icon: Icon,title,body},index) => <article key={title} className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-soft"><div className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700"><Icon size={21} /></div><p className="mt-7 text-xs font-semibold text-blue-700">0{index+1}</p><h3 className="mt-2 text-xl font-semibold tracking-tight text-[#142D52]">{title}</h3><p className="mt-3 text-sm leading-6 text-slate-600">{body}</p></article>)}
+      <section id="product" className="border-y-2 border-[#171717] bg-[#fffdf8] py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-xs font-black uppercase tracking-[.2em] text-[#8a5d8f]">THE CONNECTED CAREER WORKSPACE</p><h2 className="nx-display mt-3 max-w-2xl text-4xl leading-[1.02] sm:text-5xl">Everything starts<br/>with <span className="text-[#e85e9e]">your profile.</span></h2></div><p className="max-w-sm text-sm font-medium leading-6 text-[#625d55]">One home for the details behind your career. Reuse them wherever your next opportunity takes you.</p></div>
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
+            {features.map(({icon:Icon,number,title,body,tone})=><article key={title} className={`nx-card nx-hover ${tone} flex min-h-[250px] flex-col p-6 sm:p-7`}><div className="flex items-center justify-between"><span className="nx-chip">{number} / 03</span><Icon size={25}/></div><div className="mt-auto pt-10"><h3 className="nx-display text-2xl leading-tight">{title}</h3><p className="mt-3 max-w-xs text-sm font-medium leading-6 text-[#3f3b36]">{body}</p></div></article>)}
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-2 lg:px-10 lg:py-24">
-        <div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">How it works</p><h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.04em] text-[#142D52] sm:text-4xl">One source of truth.<br />More ways to move forward.</h2><p className="mt-5 leading-7 text-slate-600">Keep your details in one profile. Choose what each resume highlights. Show your best work in your portfolio.</p><div className="mt-8 space-y-4">{["Build your career profile","Create resumes for different goals","Publish your work when you’re ready"].map((item,i)=><div key={item} className="flex items-center gap-3"><span className="grid h-7 w-7 place-items-center rounded-full bg-blue-50 text-xs font-bold text-blue-700">{i+1}</span><span className="text-sm font-semibold text-slate-700">{item}</span></div>)}</div></div>
-        <div className="rounded-[26px] bg-[#142D52] p-7 text-white shadow-[0_25px_70px_rgba(20,45,82,0.18)] sm:p-10">
-          <div className="flex items-center justify-between"><span className="text-sm font-semibold text-blue-100">Your career profile</span><span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-semibold text-blue-100">SOURCE OF TRUTH</span></div>
-          <div className="mt-7 rounded-2xl border border-white/10 bg-white/[0.06] p-5"><div className="flex items-center gap-3"><div className="grid h-11 w-11 place-items-center rounded-full bg-blue-300/20 text-sm font-bold text-blue-100">AK</div><div><p className="font-semibold">Alex Kim</p><p className="mt-0.5 text-xs text-blue-200/70">Product-minded software engineer</p></div></div><div className="mt-5 flex flex-wrap gap-2">{["Experience","Education","Skills","Projects","Achievements"].map(x=><span key={x} className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-blue-100">{x}</span>)}</div></div>
-          <div className="my-4 flex justify-center"><ChevronDown className="text-blue-300" size={20} /></div>
-          <div className="grid grid-cols-2 gap-3"><div className="rounded-xl bg-white p-4 text-[#142D52]"><FileText className="text-blue-700" size={19}/><p className="mt-3 text-sm font-semibold">Tailored resumes</p><p className="mt-1 text-[10px] text-slate-500">Different goals, one profile</p></div><div className="rounded-xl bg-blue-500 p-4 text-white"><FolderKanban size={19}/><p className="mt-3 text-sm font-semibold">Portfolio website</p><p className="mt-1 text-[10px] text-blue-100">Showcase your best work</p></div></div>
+      <section id="how-it-works" className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:py-24">
+        <div><p className="text-xs font-black uppercase tracking-[.2em] text-[#8a5d8f]">HOW NEXFOLIO WORKS</p><h2 className="nx-display mt-4 text-4xl leading-[1.02] sm:text-5xl">Write your story<br/>once. <span className="text-[#e85e9e]">Take it anywhere.</span></h2><p className="mt-5 max-w-lg text-base font-medium leading-7 text-[#625d55]">Keep your career details in one place. Choose what each resume highlights. Show your best work in a portfolio that feels like you.</p><div className="mt-8 space-y-4">{["Build your career profile","Create resumes for different goals","Publish your work when you’re ready"].map((item,i)=><div key={item} className="flex items-center gap-3"><span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#171717] bg-[#f7d96b] text-xs font-black shadow-[2px_2px_0_#171717]">{i+1}</span><span className="text-sm font-black">{item}</span></div>)}</div></div>
+        <div className="nx-card bg-[#171717] p-5 text-white sm:p-7">
+          <div className="flex items-center justify-between"><span className="text-sm font-black">YOUR MASTER PROFILE</span><span className="nx-chip !bg-[#a9d7a2]">SOURCE OF TRUTH</span></div>
+          <div className="mt-5 rounded-2xl border-2 border-white/30 bg-white/10 p-5"><div className="flex items-center gap-3"><div className="grid h-12 w-12 place-items-center rounded-full border-2 border-[#171717] bg-[#f47bb5] text-sm font-black text-[#171717]">AK</div><div><p className="font-black">Alex Kim</p><p className="mt-0.5 text-xs text-white/65">Product-minded software engineer</p></div></div><div className="mt-5 flex flex-wrap gap-2">{["Experience","Education","Skills","Projects","Achievements"].map(x=><span key={x} className="rounded-full border border-white/30 px-3 py-1.5 text-[10px] font-bold">{x}</span>)}</div></div>
+          <div className="my-4 flex justify-center"><ArrowRight className="rotate-90 text-[#f7d96b]" size={22}/></div>
+          <div className="grid grid-cols-2 gap-3"><div className="rounded-xl border-2 border-[#171717] bg-[#8cc9f5] p-4 text-[#171717]"><FileText size={20}/><p className="mt-3 text-sm font-black">Tailored resumes</p><p className="mt-1 text-[10px] font-semibold">Different goals, one profile</p></div><div className="rounded-xl border-2 border-[#171717] bg-[#a9d7a2] p-4 text-[#171717]"><Globe2 size={20}/><p className="mt-3 text-sm font-black">Portfolio website</p><p className="mt-1 text-[10px] font-semibold">Showcase your best work</p></div></div>
         </div>
       </section>
 
-      <section id="demo" className="border-t border-slate-100 bg-[#F8FAFD] py-16">
-        <div className="mx-auto max-w-3xl px-6 text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Built to explore</p><h2 className="mt-4 text-3xl font-semibold tracking-tight text-[#142D52]">Try the Nexfolio workspace.</h2><p className="mt-4 leading-7 text-slate-600">Explore the workspace and try the features. No account needed.</p><Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#142D52] px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-800">Try the live demo <ArrowRight className="ml-2 h-4 w-4" /></Link></div>
+      <section id="demo" className="border-y-2 border-[#171717] bg-[#f7d96b] py-16">
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full border-2 border-[#171717] bg-[#fffdf8] shadow-[3px_3px_0_#171717]"><BriefcaseBusiness size={21}/></div><p className="mt-5 text-xs font-black uppercase tracking-[.2em]">YOUR NEXT CHAPTER STARTS HERE</p><h2 className="nx-display mt-3 text-4xl leading-none sm:text-6xl">Make your next move.</h2><p className="mx-auto mt-4 max-w-lg text-sm font-semibold leading-6 text-[#514a3b]">Try the Nexfolio workspace. Explore the tools with sample data, no account or payment required.</p><Link href="/dashboard" className="nx-button mt-7 !bg-[#f47bb5]">Explore the free demo <ArrowRight size={16}/></Link></div>
       </section>
-      <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-10"><a href="#" className="text-base font-bold tracking-tight text-[#142D52]">nexfolio<span className="text-blue-600">.</span></a><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
+      <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs font-semibold text-[#625d55] sm:flex-row sm:items-center sm:justify-between sm:px-8"><Link href="/" className="nx-display text-xl text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></Link><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
     </main>
   );
 }
