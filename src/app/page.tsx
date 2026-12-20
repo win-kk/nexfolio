@@ -33,14 +33,14 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-12 sm:px-8 lg:pb-28 lg:pt-20">
         <div className="grid items-center gap-14 lg:grid-cols-[.95fr_1.05fr]">
           <div className="relative z-10 max-w-2xl">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-[#f7d96b] px-4 py-2 text-[11px] font-black shadow-[3px_3px_0_#171717]"><Sparkles size={14}/> OPEN DEMO · NO SIGN-IN NEEDED</div>
+            
             <h1 className="nx-display text-[3.5rem] leading-[.98] sm:text-7xl lg:text-[5.6rem]">YOUR CAREER.<br/>YOUR <span className="relative inline-block text-[#e85e9e]">NEXT.<span className="absolute -bottom-1 left-0 h-2 w-full -rotate-2 bg-[#f7d96b] -z-10"/></span></h1>
             <p className="mt-7 max-w-lg text-lg font-medium leading-8 text-[#625d55] sm:text-xl">One career profile. Tailored resumes. A portfolio that grows with you.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/dashboard" className="nx-button">Build your next <ArrowRight size={17}/></Link>
               <a href="#product" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black underline decoration-2 underline-offset-4 transition hover:bg-white">See how it works <ArrowUpRight size={15}/></a>
             </div>
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-xs font-bold text-[#625d55]"><span className="flex items-center gap-1.5"><Check size={14}/> Free interactive demo</span><span className="flex items-center gap-1.5"><Check size={14}/> No account required</span></div>
+            
             <div className="absolute -bottom-20 -left-2 hidden rotate-[-8deg] rounded-xl border-2 border-[#171717] bg-[#a9d7a2] px-4 py-2 text-xs font-black shadow-[3px_3px_0_#171717] xl:block">MAKE YOUR NEXT MOVE ↗</div>
           </div>
 
@@ -68,7 +68,7 @@ export default function Home() {
       </section>
 
       <section id="demo" className="border-y-2 border-[#171717] bg-[#f7d96b] py-16">
-        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full border-2 border-[#171717] bg-[#fffdf8] shadow-[3px_3px_0_#171717]"><BriefcaseBusiness size={21}/></div><p className="mt-5 text-xs font-black uppercase tracking-[.2em]">YOUR NEXT CHAPTER STARTS HERE</p><h2 className="nx-display mt-3 text-4xl leading-none sm:text-6xl">Make your next move.</h2><p className="mx-auto mt-4 max-w-lg text-sm font-semibold leading-6 text-[#514a3b]">Try the Nexfolio workspace. Explore the tools with sample data, no account or payment required.</p><Link href="/dashboard" className="nx-button mt-7 !bg-[#f47bb5]">Explore the free demo <ArrowRight size={16}/></Link></div>
+        <div className="mx-auto max-w-4xl px-5 text-center sm:px-8"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full border-2 border-[#171717] bg-[#fffdf8] shadow-[3px_3px_0_#171717]"><BriefcaseBusiness size={21}/></div><p className="mt-5 text-xs font-black uppercase tracking-[.2em]">YOUR NEXT CHAPTER STARTS HERE</p><h2 className="nx-display mt-3 text-4xl leading-none sm:text-6xl">Make your next move.</h2><p className="mx-auto mt-4 max-w-lg text-sm font-semibold leading-6 text-[#514a3b]">Your next chapter starts with one profile.</p><Link href="/dashboard" className="nx-button mt-7 !bg-[#f47bb5]">Open your workspace <ArrowRight size={16}/></Link></div>
       </section>
       <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-8 text-xs font-semibold text-[#625d55] sm:flex-row sm:items-center sm:justify-between sm:px-8"><Link href="/" className="nx-display text-xl text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></Link><span>Your Career. Your Next.</span><span>© 2026 Nexfolio. All rights reserved.</span></footer>
     </main>
