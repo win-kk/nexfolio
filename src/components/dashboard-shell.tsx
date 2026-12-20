@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleHelp,
+  ArrowUpRight, BriefcaseBusiness, ChevronDown, CircleHelp,
   FileText, Globe2, LayoutDashboard, MoreHorizontal, Settings2,
   Sparkles, UserRound, WandSparkles,
 } from "lucide-react";
