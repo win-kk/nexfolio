@@ -24,7 +24,7 @@ returns trigger
 language plpgsql
 as $$
 begin
-  new.updated_at = timezone('utc', now());
+  new.updated_at = now();
   return new;
 end;
 $$;
@@ -40,8 +40,8 @@ create table if not exists public.profiles (
   summary text,
   avatar_path text,
   public_slug text unique,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.experiences (
@@ -56,8 +56,8 @@ create table if not exists public.experiences (
   is_current boolean not null default false,
   description text,
   sort_order integer not null default 0,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint experiences_valid_dates check (end_date is null or start_date is null or end_date >= start_date)
 );
 
@@ -72,8 +72,8 @@ create table if not exists public.educations (
   end_date date,
   description text,
   sort_order integer not null default 0,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint educations_valid_dates check (end_date is null or start_date is null or end_date >= start_date)
 );
 
@@ -84,8 +84,8 @@ create table if not exists public.skills (
   category text,
   proficiency text,
   sort_order integer not null default 0,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint skills_unique_per_user unique (user_id, name)
 );
 
@@ -101,8 +101,8 @@ create table if not exists public.projects (
   end_date date,
   is_featured boolean not null default false,
   sort_order integer not null default 0,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.certifications (
@@ -116,8 +116,8 @@ create table if not exists public.certifications (
   expiry_date date,
   does_not_expire boolean not null default false,
   sort_order integer not null default 0,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.template_catalog (
@@ -129,8 +129,8 @@ create table if not exists public.template_catalog (
   definition jsonb not null default '{}'::jsonb,
   version integer not null default 1,
   is_active boolean not null default true,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.resumes (
@@ -146,8 +146,8 @@ create table if not exists public.resumes (
   public_slug text unique,
   published_at timestamptz,
   published_snapshot jsonb,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.resume_sections (
@@ -157,8 +157,8 @@ create table if not exists public.resume_sections (
   sort_order integer not null default 0,
   is_visible boolean not null default true,
   content_overrides jsonb not null default '{}'::jsonb,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint resume_sections_unique unique (resume_id, section_key)
 );
 
@@ -173,8 +173,8 @@ create table if not exists public.website_publications (
   selected_sections jsonb not null default '[]'::jsonb,
   published_snapshot jsonb,
   published_at timestamptz,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now()),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   constraint website_password_required check (visibility <> 'password_protected' or password_hash is not null)
 );
 
@@ -186,7 +186,7 @@ create table if not exists public.media_assets (
   mime_type text not null,
   size_bytes bigint not null check (size_bytes >= 0),
   category text not null default 'other',
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create table if not exists public.subscription_accounts (
@@ -198,8 +198,8 @@ create table if not exists public.subscription_accounts (
   provider_subscription_id text unique,
   current_period_end timestamptz,
   cancel_at_period_end boolean not null default false,
-  created_at timestamptz not null default timezone('utc', now()),
-  updated_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.ai_generation_logs (
@@ -210,7 +210,7 @@ create table if not exists public.ai_generation_logs (
   input_tokens integer not null default 0,
   output_tokens integer not null default 0,
   status text not null default 'completed',
-  created_at timestamptz not null default timezone('utc', now())
+  created_at timestamptz not null default now()
 );
 
 create index if not exists experiences_user_order_idx on public.experiences(user_id, sort_order);
@@ -289,7 +289,7 @@ on conflict (id) do update set
   tier = excluded.tier,
   description = excluded.description,
   definition = excluded.definition,
-  updated_at = timezone('utc', now());
+  updated_at = now();
 
 -- Enable row-level security for all user-owned data.
 alter table public.profiles enable row level security;
