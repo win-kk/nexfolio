@@ -302,10 +302,28 @@ export default function WebsiteBuilder() {
       const publicEducation = (study ?? []).map((item: EducationRow) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" }));
       const publicProjects = (profileProjects ?? []).map((item: ProfileProjectRow) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" }));
       const content = { profile: publicProfile, experiences: publicExperiences, education: publicEducation, profileProjects: publicProjects, title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: enabledSections, projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
-      const { error } = await supabase.from("websites").upsert({
-        user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
-      }, { onConflict: "user_id" });
-      if (error) throw error;
+      // Changing a design must not recreate the portfolio: preserve custom content,
+      // its slug, and its current publication state.
+      const { data: existingWebsite, error: existingError } = await supabase
+        .from("websites")
+        .select("content")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (existingError) throw existingError;
+
+      if (existingWebsite) {
+        const { error } = await supabase.from("websites").update({
+          template,
+          theme: template,
+          content: { ...(existingWebsite.content ?? {}), theme: template },
+        }).eq("user_id", user.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("websites").insert({
+          user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
+        });
+        if (error) throw error;
+      }
       setSelectedTemplate(template); setTheme(template); setWebsiteCreated(true); setShowTemplates(false); setEditing(true);
     } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not create your portfolio."); }
   }
