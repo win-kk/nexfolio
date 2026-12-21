@@ -20,7 +20,7 @@ export default async function PublicPortfolioPage({ params }: PageProps) {
       .maybeSingle();
 
     if (!website) notFound();
-    const content = website.content ?? {};
+    const content: Record<string, any> = website.content ?? {};
     const accent = themes[website.theme ?? content.theme] ?? themes.navy;
     const projects = Array.isArray(content.projects) ? content.projects : [];
     const enabled = Array.isArray(content.enabled) ? content.enabled : ["About me","Selected projects"];
