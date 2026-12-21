@@ -8,7 +8,7 @@ Nexfolio is a career workspace for building a master profile, tailoring multiple
 
 - **Public demo:** explore the workspace without signing in. Demo edits are stored in this browser only.
 - **Master profile:** manage personal details, summary, skills, experience, education, projects, certifications, languages, and links.
-- **Resume studio:** create independent resumes from four supported layouts (Professional, Modern, Minimal, and Executive), tailor content and section visibility, change layouts without losing content, and refresh from the master profile. With Supabase configured, resumes can also be published/unpublished and printed/exported to PDF.
+- **Resume studio:** create and duplicate independent resumes from four supported layouts (Professional, Modern, Minimal, and Executive), tailor content and section visibility, change layouts without losing content, and refresh from the master profile. With Supabase configured, resumes can also be published/unpublished and printed/exported to PDF.
 - **Template gallery:** select a supported resume layout and open the resume studio with that template preselected.
 - **Portfolio website:** edit a one-page portfolio, choose a theme, save it, and preview it. With Supabase configured, you can publish or unpublish a public link.
 - **Career assistant prototype:** compare a job description with known skills using transparent local keyword matching. It is not an AI model and does not make hiring predictions.
