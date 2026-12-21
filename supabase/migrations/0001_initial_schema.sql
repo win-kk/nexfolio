@@ -121,8 +121,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.profiles (id, email)
-  values (new.id, coalesce(new.email, ''))
+  insert into public.profiles (id, first_name, last_name, email)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'first_name', ''),
+    coalesce(new.raw_user_meta_data ->> 'last_name', ''),
+    coalesce(new.email, '')
+  )
   on conflict (id) do nothing;
   return new;
 end;
