@@ -2,41 +2,54 @@
 
 **Your Career. Your Next.**
 
-Nexfolio is an open, interactive career-management portfolio project. Visitors can explore the product and try its demo workspace without creating an account or paying.
+Nexfolio is a career workspace for building a master profile, tailoring multiple resumes, and publishing a one-page portfolio.
 
-## Public demo goals
+## What works today
 
-- Public landing page and workspace; no login wall.
-- Interactive master career profile editor.
-- Multiple resume versions and template selection.
-- Portfolio website editor and visitor preview.
-- AI-assistant prototype with transparent limitations until a protected provider is configured.
-- Sample data only; never enter sensitive personal information in the public demo.
+- **Public demo:** explore the workspace without signing in. Demo edits are stored in this browser only.
+- **Master profile:** manage personal details, summary, skills, experience, education, projects, certifications, languages, and links.
+- **Resume studio:** create independent resumes from four supported layouts (Professional, Modern, Minimal, and Executive), tailor content, refresh from the master profile, publish or unpublish a public snapshot, and print/export to PDF.
+- **Template gallery:** select a supported resume layout and open the resume studio with that template preselected.
+- **Portfolio website:** edit a one-page portfolio, choose a theme, save it, preview it, and publish or unpublish a public link.
+- **Career assistant prototype:** compare a job description with known skills using transparent local keyword matching. It is not an AI model and does not make hiring predictions.
 
-## Product principles
+## Requires a configured Supabase project
 
-- One master career profile as the source of truth.
-- Resume versions select and tailor information from that profile.
-- Content and visual templates remain separate.
-- Platform-provided templates only; no community marketplace.
-- No custom domains or payment processing in the portfolio demo.
+The public demo works without credentials. To enable account-backed features, configure Supabase and apply the database migrations. Authenticated users can then save their profile, resumes, and portfolio across sessions and devices.
+
+See [Supabase setup](docs/supabase-setup.md) for environment variables, migrations, authentication redirect URLs, and privacy details.
+
+## Not implemented yet
+
+- AI-provider integration and generated career recommendations
+- Media uploads, portfolio analytics, and multi-page websites
+- Advanced resume design controls and a template marketplace
+- Payments and subscription processing
+
+Do not treat prototype features as production services.
 
 ## Stack
 
-- Next.js App Router + TypeScript
-- Tailwind CSS
+- Next.js App Router and TypeScript
+- React and Tailwind CSS
 - Lucide icons
-- Supabase packages are retained for future backend work, but the public demo does not require Supabase credentials.
+- Supabase Auth, Postgres, and Row Level Security (optional)
 
 ## Run locally
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. Leave the Supabase variables blank to use the browser-only demo.
 
-## Current status
+## Quality checks
 
-The public marketing site and workspace UI are deployed on Vercel. Some workspace tools are interactive prototypes and currently use browser state or preview-only behavior. Durable cross-device storage, real publishing, authenticated accounts, PDF rendering, and live AI provider integration are not yet complete. Do not treat preview controls as production services.
+```bash
+npm run lint
+npm run build
+```
+
+GitHub Actions runs both checks for pull requests and pushes to `main`. The repository does not currently include automated browser tests, so real authentication, database publishing, and device-specific behavior still require end-to-end verification against a configured Supabase project.
