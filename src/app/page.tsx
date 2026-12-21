@@ -1,20 +1,13 @@
 import Link from "next/link";
 import HeroShowcase from "@/components/hero-showcase";
 import {
-  ArrowRight, ArrowUpRight, Check, FileText, FolderKanban, Globe2,
-  Layers3, Sparkles, WandSparkles, Star, BriefcaseBusiness,
+  ArrowRight, ArrowUpRight, FileText, Globe2, Layers3,
 } from "lucide-react";
 
 const features = [
   { icon: Layers3, number: "01", title: "One profile. Every version.", body: "Keep your experience, education, skills, and projects in one living career profile.", tone: "nx-card-pink" },
   { icon: FileText, number: "02", title: "Resumes with a purpose.", body: "Shape focused versions for internships, roles, and academic applications.", tone: "nx-card-blue" },
   { icon: Globe2, number: "03", title: "A portfolio that moves.", body: "Turn your best work into a personal website you can share anywhere.", tone: "nx-card-yellow" },
-];
-
-const resumeRows = [
-  { title: "Software Engineer", detail: "Role-ready · 1 page", tag: "01", tone: "bg-[#F47BB5]" },
-  { title: "Product Design Intern", detail: "Internship · 1 page", tag: "02", tone: "bg-[#8CC9F5]" },
-  { title: "Academic CV", detail: "Research · 2 pages", tag: "03", tone: "bg-[#A9D7A2]" },
 ];
 
 export default function Home() {
