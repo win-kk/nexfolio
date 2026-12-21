@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { ArrowUpRight, Check, Eye, FileText, Plus, Trash2, X, LockKeyhole } from "lucide-react";
 
-type Resume = { id: number; name: string; role: string; purpose: string; template: string; sections: string[]; updated: string; profileSnapshot?: { name: string; headline: string; summary: string; skills: string } };
+type Resume = { id: string | number; name: string; role: string; purpose: string; template: string; sections: string[]; updated: string; profileSnapshot?: { name: string; headline: string; summary: string; skills: string } };
 const templates = [
   { name: "Professional", desc: "A trusted, structured format for any career stage.", accent: "#243b53", style: "classic" },
   { name: "Modern", desc: "A contemporary layout with clear visual hierarchy.", accent: "#527b9b", style: "modern" },
@@ -34,30 +35,135 @@ export default function ResumeManager() {
     { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample" },
     { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample" },
   ]);
+  const [accountMode, setAccountMode] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountError, setAccountError] = useState("");
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    let active = true;
+    async function loadSavedResumes() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!user) { setAccountLoading(false); return; }
+        setAccountMode(true);
+        setResumes([]);
+        const { data, error } = await supabase.from("resumes").select("*").eq("user_id", user.id).order("updated_at", { ascending: false });
+        if (error) throw error;
+        if (!active) return;
+        setResumes((data ?? []).map((row: any) => ({
+          id: row.id, name: row.name, role: row.target_role ?? "", purpose: row.purpose ?? "",
+          template: row.template ?? "Professional", sections: row.content?.sections ?? [],
+          updated: row.updated_at ? new Date(row.updated_at).toLocaleDateString() : "Saved",
+          profileSnapshot: row.content?.profileSnapshot,
+        })));
+      } catch (cause) {
+        if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your saved resumes.");
+      } finally { if (active) setAccountLoading(false); }
+    }
+    loadSavedResumes();
+    return () => { active = false; };
+  }, []);
 
-  function createResume(template: string) {
+
+
+  async function createResume(template: string) {
     const role = headline || "New role";
-    const resume: Resume = { id: Date.now(), name: `${firstName} ${lastName} — ${template}`, role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now", profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills } };
+    const snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
+    const resume: Resume = { id: Date.now(), name: (firstName + " " + lastName + " — " + template).trim(), role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now", profileSnapshot: snapshot };
+    if (accountMode) {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("Your session expired. Sign in again.");
+        const [{ data: profile }, { data: work }, { data: study }, { data: projects }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
+        ]);
+        const content = { sections: resume.sections, profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
+        const { data, error } = await supabase.from("resumes").insert({
+          user_id: user.id, name: resume.name, target_role: role, purpose: resume.purpose,
+          template, content, is_public: false,
+        }).select("*").single();
+        if (error) throw error;
+        resume.id = data.id;
+        resume.updated = new Date(data.updated_at).toLocaleDateString();
+      } catch (cause) {
+        setAccountError(cause instanceof Error ? cause.message : "Could not save this resume.");
+        return;
+      }
+    }
     setResumes((items) => [resume, ...items]);
-    setCreating(false);
-    setPreview(null);
-    setNotice("Your new resume has been created from your master profile. You can customize it independently.");
+    setCreating(false); setPreview(null);
+    setNotice(accountMode ? "Resume saved to your account as an independent profile snapshot." : "Your demo resume has been created in this browser.");
   }
 
-  function updateFromProfile(id: number) {
-    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills }, updated: "Profile updated just now" } : item));
-    setNotice("Selected resume refreshed from your master profile. Your template and other resume settings were preserved.");
+  async function updateFromProfile(id: string | number) {
+    const snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
+    if (accountMode) {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error("Your session expired. Sign in again.");
+        const [{ data: profile }, { data: work }, { data: study }, { data: projects }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
+        ]);
+        const current = resumes.find((item) => item.id === id);
+        const content = { sections: current?.sections ?? [], profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
+        const { error } = await supabase.from("resumes").update({ content }).eq("id", id).eq("user_id", user.id);
+        if (error) throw error;
+      } catch (cause) {
+        setAccountError(cause instanceof Error ? cause.message : "Could not update this resume.");
+        return;
+      }
+    }
+    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: snapshot, updated: "Profile updated just now" } : item));
+    setNotice("Selected resume refreshed from your master profile. Its template and independent settings were preserved.");
   }
 
+  async function updateResume(id: string | number, changes: Partial<Resume>) {
+    setResumes((items) => items.map((item) => item.id === id ? { ...item, ...changes, updated: "Just now" } : item));
+    if (!accountMode) return;
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session expired. Sign in again.");
+      const update: Record<string, string> = {};
+      if (changes.name !== undefined) update.name = changes.name;
+      if (changes.role !== undefined) update.target_role = changes.role;
+      const { error } = await supabase.from("resumes").update(update).eq("id", id).eq("user_id", user.id);
+      if (error) throw error;
+    } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not save this change."); }
+  }
+
+  async function deleteResume(id: string | number) {
+    setResumes((items) => items.filter((item) => item.id !== id));
+    if (!accountMode) return;
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session expired. Sign in again.");
+      const { error } = await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id);
+      if (error) throw error;
+    } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not delete this resume."); }
+  }
+
+  if (accountLoading) return <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800">Loading your saved resumes…</div>;
   if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><Link href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></Link></div>;
 
   return <div className="space-y-7">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Resume studio</p><h1 className="nx-display mt-2 text-4xl">Your resumes<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><Link href="/dashboard/assistant?from=resumes" className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-white px-4 py-2.5 text-xs font-black"><Eye size={14}/> AI career assistant</Link><button onClick={()=>{setCreating(true);setNotice("");}} className="nx-button shrink-0"><Plus size={15}/> Create a resume</button></div></header>
+    {accountError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">{accountError}</p>}
     {notice && <p role="status" className="rounded-xl border-2 border-[#171717] bg-[#E7F3E4] px-4 py-3 text-xs font-semibold">{notice}</p>}
-    <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-2xl">Saved resumes</h2><span className="text-xs font-semibold text-slate-500">{resumes.length} saved</span></div>{resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><article key={resume.id} className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717]"><button onClick={()=>setPreview(resume.template)} className="block w-full bg-[#f2ecdf] p-5"><ResumeSheet template={resume.template}/><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-black"><Eye size={12}/> Preview {resume.template}</span></button><div className="space-y-2 p-4"><label className="block text-[10px] font-bold text-slate-500">Resume name<input aria-label="Resume name" value={resume.name} onChange={(event)=>setResumes((items)=>items.map((item)=>item.id===resume.id?{...item,name:event.target.value,updated:"Just now"}:item))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold"/></label><label className="block text-[10px] font-bold text-slate-500">Target role<input aria-label="Target role" value={resume.role} onChange={(event)=>setResumes((items)=>items.map((item)=>item.id===resume.id?{...item,role:event.target.value,updated:"Just now"}:item))} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"/></label><p className="text-[10px] text-slate-400">Updated {resume.updated || "recently"}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><div className="flex gap-3"><button onClick={()=>setPreview(resume.template)} className="inline-flex items-center gap-1 text-xs font-black"><Eye size={13}/> Preview</button><button onClick={()=>updateFromProfile(resume.id)} className="text-[10px] font-black text-blue-700">Update from Profile</button></div><button onClick={()=>setResumes((items)=>items.filter((item)=>item.id!==resume.id))} aria-label={`Delete ${resume.name}`} className="text-slate-400 hover:text-red-600"><Trash2 size={14}/></button></div></div></article>)}</div> : <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-10 text-center"><FileText size={26} className="mx-auto text-slate-400"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-xs text-slate-500">Create your first tailored resume from a template.</p></div>}</section>
+    <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-2xl">Saved resumes</h2><span className="text-xs font-semibold text-slate-500">{resumes.length} saved</span></div>{resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><article key={resume.id} className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717]"><button onClick={()=>setPreview(resume.template)} className="block w-full bg-[#f2ecdf] p-5"><ResumeSheet template={resume.template}/><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-black"><Eye size={12}/> Preview {resume.template}</span></button><div className="space-y-2 p-4"><label className="block text-[10px] font-bold text-slate-500">Resume name<input aria-label="Resume name" value={resume.name} onChange={(event)=>updateResume(resume.id,{name:event.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold"/></label><label className="block text-[10px] font-bold text-slate-500">Target role<input aria-label="Target role" value={resume.role} onChange={(event)=>updateResume(resume.id,{role:event.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"/></label><p className="text-[10px] text-slate-400">Updated {resume.updated || "recently"}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><div className="flex gap-3"><button onClick={()=>setPreview(resume.template)} className="inline-flex items-center gap-1 text-xs font-black"><Eye size={13}/> Preview</button><button onClick={()=>updateFromProfile(resume.id)} className="text-[10px] font-black text-blue-700">Update from Profile</button></div><button onClick={()=>deleteResume(resume.id)} aria-label={`Delete ${resume.name}`} className="text-slate-400 hover:text-red-600"><Trash2 size={14}/></button></div></div></article>)}</div> : <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-10 text-center"><FileText size={26} className="mx-auto text-slate-400"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-xs text-slate-500">Create your first tailored resume from a template.</p></div>}</section>
     {creating && <section className="rounded-2xl border-2 border-[#171717] bg-[#fffdf8] p-5 shadow-[4px_4px_0_#171717] sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.14em] text-[#8a5d8f]">New resume</p><h2 className="nx-display mt-1 text-2xl">Choose a template first.</h2><p className="mt-1 text-xs text-slate-600">Preview a design, then create a resume seeded with your master profile.</p></div><button onClick={()=>setCreating(false)} aria-label="Close template selection" className="rounded-full p-2 hover:bg-slate-100"><X size={18}/></button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>setPreview(template.name)} className="rounded-xl border-2 border-[#171717] bg-white p-3 text-left transition hover:-translate-y-1 hover:shadow-[3px_3px_0_#171717]"><div className="rounded-lg bg-[#f2ecdf] p-3"><ResumeSheet template={template.name}/></div><p className="mt-3 text-xs font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold"><Eye size={11}/> Preview</span></button>)}</div></section>}
     <section className="flex items-start gap-3 rounded-2xl border-2 border-[#171717] bg-[#E5F2FB] p-4"><FileText size={17} className="mt-0.5 shrink-0"/><div><p className="text-xs font-black">Your master profile stays separate</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume; existing versions remain yours to tailor.</p></div></section>
     {preview && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-label={preview+" resume template preview"}><div className="my-auto w-full max-w-lg rounded-2xl border-2 border-[#171717] bg-white p-5 shadow-[5px_5px_0_#171717]"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-black">{preview} template</h2><p className="text-xs text-slate-500">A4 resume preview</p></div><button onClick={()=>setPreview(null)} aria-label="Close preview"><X size={20}/></button></div><div className="max-h-[65vh] overflow-y-auto rounded-xl bg-[#f2ecdf] p-4"><ResumeSheet template={preview} large/></div><div className="mt-4 flex justify-end gap-2"><button onClick={()=>setPreview(null)} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">Close</button>{creating && <button onClick={()=>createResume(preview)} className="nx-button !px-4 !py-2 text-xs">Use this template <Check size={13}/></button>}</div></div></div>}
