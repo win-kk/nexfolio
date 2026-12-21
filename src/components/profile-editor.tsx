@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";\nimport { useMemo, useState } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import { useDemoState } from "@/hooks/use-demo-state";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
@@ -21,10 +22,16 @@ export default function ProfileEditor() {
   const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand");
   const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com");
   const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.");
-  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");\n  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "");\n  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "");\n  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "");\n  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "");
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");
+  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "");
+  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "");
+  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "");
+  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "");
   const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
   const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
-  const [saved, setSaved] = useState(false);\n  const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);\n  const [validationMessage, setValidationMessage] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [validationMessage, setValidationMessage] = useState("");
 
   const completion = useMemo(() => {
     const checks = [firstName, lastName, headline, email, location, summary, skills, experiences.length ? "yes" : "", education.length ? "yes" : ""];
@@ -150,5 +157,5 @@ export default function ProfileEditor() {
 }
 
 function LinkHint() {
-  return <div className="mt-4 flex items-center gap-1 text-[10px] font-bold text-blue-700">AI writing assistance <ArrowUpRight size={12}/><span className="ml-1 font-medium text-blue-500">Coming later</span></div>;
+  return <Link href="/dashboard/assistant?from=profile" className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold text-blue-700">Open AI career assistant <ArrowUpRight size={12}/></Link>;
 }
