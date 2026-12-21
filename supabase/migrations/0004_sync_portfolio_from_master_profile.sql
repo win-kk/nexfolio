@@ -26,12 +26,18 @@ begin
 
   select * into master from public.profiles where id = owner_id;
   if not found then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
   end if;
 
   select * into website_row from public.websites where user_id = owner_id;
   if not found then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
   end if;
 
   public_profile := jsonb_build_object(
@@ -86,9 +92,12 @@ begin
       content = next_content
   where user_id = owner_id;
 
-  return case when tg_op = 'DELETE' then old else new end;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
 end;
-$$;
+$;
 
 drop trigger if exists sync_website_after_profile_change on public.profiles;
 create trigger sync_website_after_profile_change
