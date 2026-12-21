@@ -117,7 +117,7 @@ export default function ProfileEditor() {
           </section>
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pink-50 text-pink-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">More about you</h2><p className="mt-0.5 text-[10px] text-slate-500">Optional details you can complete whenever you're ready.</p></div></div>
+            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pink-50 text-pink-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">More about you</h2><p className="mt-0.5 text-[10px] text-slate-500">Optional details you can complete whenever you are ready.</p></div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className={labelClass}>Projects<input className={fieldClass} value={projects} onChange={(e)=>changed(setProjects,e.target.value)} placeholder="Project names or links"/></label>
               <label className={labelClass}>Certifications<input className={fieldClass} value={certifications} onChange={(e)=>changed(setCertifications,e.target.value)} placeholder="Certificates and credentials"/></label>
