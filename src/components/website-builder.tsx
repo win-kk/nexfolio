@@ -284,7 +284,7 @@ export default function WebsiteBuilder() {
       if (workError) throw workError;
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
-      const enabledSections = ["About me","Experience","Education","Skills","Selected projects","Contact"];
+      const enabledSections = ["About me","Experience","Education","Skills","Selected projects"];
       const publicProfile = {
         first_name: profile?.first_name ?? "",
         last_name: profile?.last_name ?? "",
