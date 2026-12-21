@@ -285,7 +285,16 @@ export default function WebsiteBuilder() {
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
       const enabledSections = ["About me","Experience","Education","Skills","Selected projects","Contact"];
-      const publicProfile = { first_name: profile?.first_name ?? "", last_name: profile?.last_name ?? "", headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: profile?.skills ?? [], certifications: profile?.certifications ?? [], email: enabledSections.includes("Contact") ? profile?.email ?? "" : "", website_url: enabledSections.includes("Contact") ? profile?.website_url ?? "" : "" };
+      const publicProfile = {
+        first_name: profile?.first_name ?? "",
+        last_name: profile?.last_name ?? "",
+        headline: profile?.headline ?? "",
+        summary: enabledSections.includes("About me") ? profile?.summary ?? "" : "",
+        skills: enabledSections.includes("Skills") ? profile?.skills ?? [] : [],
+        certifications: enabledSections.includes("Certifications") ? profile?.certifications ?? [] : [],
+        email: enabledSections.includes("Contact") ? profile?.email ?? "" : "",
+        website_url: enabledSections.includes("Contact") ? profile?.website_url ?? "" : "",
+      };
       const publicExperiences = (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" }));
       const publicEducation = (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" }));
       const publicProjects = (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" }));
