@@ -25,7 +25,7 @@ In **Authentication → URL Configuration**, set the Site URL to the deployed Ne
 
 ## Implementation boundary
 
-Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. Profile CRUD integration, authenticated workspace data loading, and public publishing routes are not complete yet. Those are subsequent implementation tasks and must be tested before production use.
+Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. The master Profile editor now loads and saves the authenticated user’s profile, experience, and education records through Supabase. Resume and portfolio persistence, atomic multi-section profile saves, and public publishing routes remain subsequent implementation tasks and must be tested before production use.
 
 ## Privacy model
 
