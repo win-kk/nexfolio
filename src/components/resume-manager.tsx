@@ -128,6 +128,13 @@ export default function ResumeManager() {
   const [draftProjects, setDraftProjects] = useState<any[]>([]);
   const [notice, setNotice] = useState("");
   useEffect(() => {
+    const requestedTemplate = new URLSearchParams(window.location.search).get("template");
+    const requested = templates.find((item) => item.name.toLowerCase() === requestedTemplate?.toLowerCase());
+    if (requested) {
+      setCreating(true);
+      setPreview(requested.name);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     let active = true;
     async function loadSavedResumes() {
       if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) { setAccountLoading(false); return; }
