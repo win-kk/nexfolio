@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FileText, Globe2, Menu, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Menu, ExternalLink } from "lucide-react";
 
 type Page = "resume" | "portfolio";
 
