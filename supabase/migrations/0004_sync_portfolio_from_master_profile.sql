@@ -44,9 +44,9 @@ begin
     'first_name', coalesce(master.first_name, ''),
     'last_name', coalesce(master.last_name, ''),
     'headline', coalesce(master.headline, ''),
-    'summary', coalesce(master.summary, ''),
-    'skills', to_jsonb(coalesce(master.skills, '{}'::text[])),
-    'certifications', coalesce(master.certifications, '[]'::jsonb),
+    'summary', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'About me' then coalesce(master.summary, '') else '' end,
+    'skills', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Skills' then to_jsonb(coalesce(master.skills, '{}'::text[])) else '[]'::jsonb end,
+    'certifications', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Certifications' then coalesce(master.certifications, '[]'::jsonb) else '[]'::jsonb end,
     'email', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Contact' then coalesce(master.email,'') else '' end,
     'website_url', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Contact' then coalesce(master.website_url,'') else '' end
   );
@@ -55,18 +55,24 @@ begin
     'role', role, 'company', company, 'location', location,
     'start_date', start_date, 'end_date', end_date, 'description', description
   ) order by sort_order, created_at), '[]'::jsonb)
-  into public_experiences from public.experiences where user_id = owner_id;
+  into public_experiences from public.experiences
+  where user_id = owner_id
+    and coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Experience';
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'school', school, 'degree', degree, 'field', field,
     'start_date', start_date, 'end_date', end_date, 'description', description
   ) order by sort_order, created_at), '[]'::jsonb)
-  into public_education from public.educations where user_id = owner_id;
+  into public_education from public.educations
+  where user_id = owner_id
+    and coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Education';
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'title', title, 'description', description, 'project_url', project_url
   ) order by sort_order, created_at), '[]'::jsonb)
-  into public_projects from public.projects where user_id = owner_id;
+  into public_projects from public.projects
+  where user_id = owner_id
+    and coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Selected projects';
 
   next_title := case when coalesce((website_row.content->>'titleLinked')::boolean, false)
     then trim(concat_ws(' ', master.first_name, master.last_name))
