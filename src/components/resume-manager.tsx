@@ -1,41 +1,57 @@
 "use client";
-import {useState} from "react";
-import {useDemoState} from "@/hooks/use-demo-state";
-import {ArrowUpRight,Check,Eye,FileText,Plus,Trash2,X} from "lucide-react";
 
-type Resume={id:number;name:string;role:string;purpose:string;template:string;sections:string[];updated:string};
-const templates=[
- {name:"Professional",desc:"Classic single-column",accent:"#243b53",style:"classic"},
- {name:"Modern",desc:"Bold header and clean grid",accent:"#527b9b",style:"modern"},
- {name:"Minimal",desc:"Quiet, typography-led",accent:"#777777",style:"minimal"},
- {name:"Executive",desc:"Refined two-column layout",accent:"#8b6b45",style:"executive"}
+import { useState } from "react";
+import { useDemoState } from "@/hooks/use-demo-state";
+import { ArrowUpRight, Check, Eye, FileText, Plus, Trash2, X, LockKeyhole } from "lucide-react";
+
+type Resume = { id: number; name: string; role: string; purpose: string; template: string; sections: string[]; updated: string };
+const templates = [
+  { name: "Professional", desc: "A trusted, structured format for any career stage.", accent: "#243b53", style: "classic" },
+  { name: "Modern", desc: "A contemporary layout with clear visual hierarchy.", accent: "#527b9b", style: "modern" },
+  { name: "Minimal", desc: "Quiet typography and generous whitespace.", accent: "#777777", style: "minimal" },
+  { name: "Executive", desc: "A refined two-column design for experienced roles.", accent: "#8b6b45", style: "executive" },
 ];
-function ResumeSheet({template="Professional",large=false}:{template?:string;large?:boolean}){
- const t=templates.find(x=>x.name===template)||templates[0];const two=t.style==="executive";
- return <div className={"mx-auto aspect-[.707] w-full max-w-[230px] overflow-hidden border border-[#d7d7d7] bg-white text-left text-[#252525] shadow-sm "+(large?"max-w-[340px]":"")}>
-  <div className={"h-full p-[9%] "+(two?"grid grid-cols-[34%_1fr] gap-[7%]":"")}>
-   {two&&<div className="bg-[#f1f0ed] -m-[18%] mr-0 p-[12%]"><div className="h-3 w-3 rounded-full" style={{background:t.accent}}/><div className="mt-5 h-1.5 w-full bg-[#aaa]"/><div className="mt-2 h-1 w-4/5 bg-[#ccc]"/><div className="mt-7 h-1.5 w-full bg-[#aaa]"/><div className="mt-2 h-1 w-full bg-[#ccc]"/><div className="mt-2 h-1 w-4/5 bg-[#ccc]"/></div>}
-   <div className={two?"":"col-span-2"}>
-    <div className="flex items-start justify-between"><div><div className="h-3 w-24 sm:w-28" style={{background:t.style==="minimal"?"#333":t.accent}}/><div className="mt-2 h-1 w-16 bg-[#aaa]"/></div>{!two&&t.style==="modern"&&<div className="h-7 w-7 rounded-full" style={{background:t.accent,opacity:.18}}/>}</div>
-    <div className="mt-5 h-px w-full" style={{background:t.accent}}/>
-    {["PROFILE","EXPERIENCE","EDUCATION","SKILLS","PROJECTS"].map((s,i)=><div key={s} className="mt-4"><div className="text-[5px] font-bold tracking-[.16em]" style={{color:t.accent}}>{s}</div>{i===1&&<div className="mt-2 h-1.5 w-3/4 bg-[#555]"/>}<div className="mt-1.5 h-1 w-full bg-[#dedede]"/><div className="mt-1 h-1 w-11/12 bg-[#e7e7e7]"/><div className="mt-1 h-1 w-3/4 bg-[#e7e7e7]"/></div>)}
-   </div>
-  </div>
- </div>;
+function ResumeSheet({ template = "Professional", large = false }: { template?: string; large?: boolean }) {
+  const t = templates.find((item) => item.name === template) ?? templates[0];
+  const two = t.style === "executive";
+  return <div className={`mx-auto aspect-[.707] w-full overflow-hidden border border-[#d7d7d7] bg-white p-[8%] text-left text-[#252525] shadow-sm ${large ? "max-w-[340px]" : "max-w-[190px]"}`}>
+    <div className={two ? "grid h-full grid-cols-[32%_1fr] gap-[7%]" : "h-full"}>
+      {two && <div className="bg-[#f1f0ed] p-2"><div className="h-2 w-2 rounded-full" style={{background:t.accent}}/><div className="mt-5 h-1 w-full bg-[#aaa]"/><div className="mt-2 h-1 w-4/5 bg-[#ccc]"/><div className="mt-7 h-1 w-full bg-[#aaa]"/></div>}
+      <div><div className="h-3 w-24" style={{background:t.accent}}/><div className="mt-2 h-1 w-16 bg-[#aaa]"/><div className="mt-5 h-px w-full" style={{background:t.accent}}/>{["PROFILE","EXPERIENCE","EDUCATION","SKILLS","PROJECTS"].map((section)=><div key={section} className="mt-4"><div className="text-[5px] font-bold tracking-[.16em]" style={{color:t.accent}}>{section}</div><div className="mt-1.5 h-1 w-full bg-[#dedede]"/><div className="mt-1 h-1 w-11/12 bg-[#e7e7e7]"/><div className="mt-1 h-1 w-3/4 bg-[#e7e7e7]"/></div>)}</div>
+    </div>
+  </div>;
 }
-export default function ResumeManager(){
- const [resumes,setResumes]=useDemoState<Resume[]>("nexfolio-demo-resumes",[
-  {id:101,name:"Software Engineer",role:"Junior Software Engineer",purpose:"Job application",template:"Professional",sections:["Professional summary","Work experience","Education","Skills","Projects"],updated:""},
-  {id:102,name:"Internship Resume",role:"Software Engineering Intern",purpose:"Internship",template:"Modern",sections:["Professional summary","Education","Skills","Projects"],updated:""}
- ]);
- const [chosen,setChosen]=useState("Professional");const [preview,setPreview]=useState<string|null>(null);const [notice,setNotice]=useState("");
- function createResume(){const r:Resume={id:Date.now(),name:"Untitled resume",role:"",purpose:"General",template:chosen,sections:["Professional summary","Work experience","Education","Skills","Projects"],updated:"Just now"};setResumes(v=>[...v,r]);setNotice("Resume created.");}
- function setTemplate(id:number,template:string){setResumes(v=>v.map(r=>r.id===id?{...r,template,updated:"Just now"}:r));}
- return <div className="space-y-7">
-  <header className="flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#8a5d8f]">Resume builder</p><h1 className="nx-display mt-2 text-3xl sm:text-4xl">Choose your resume style<span className="text-[#e85e9e]">.</span></h1></div><button onClick={createResume} className="nx-button shrink-0 !px-3 !py-2.5 text-xs"><Plus size={14}/> Create</button></header>
-  <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-xl">Templates</h2><span className="text-xs text-slate-500">Select to preview</span></div><div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map(t=><button key={t.name} onClick={()=>{setChosen(t.name);setPreview(t.name)}} className={"rounded-xl border-2 bg-white p-3 text-left transition hover:-translate-y-0.5 "+(chosen===t.name?"border-[#171717] shadow-[3px_3px_0_#171717]":"border-slate-200")}><div className="rounded-lg bg-[#f5f4f0] p-3"><ResumeSheet template={t.name}/></div><div className="mt-3 flex items-center justify-between"><span className="text-sm font-bold">{t.name}</span>{chosen===t.name&&<Check size={15}/>}</div><p className="mt-1 text-[10px] text-slate-500">{t.desc}</p></button>)}</div></section>
-  <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-xl">Your resumes</h2><span className="text-xs text-slate-500">{resumes.length} saved</span></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map(r=><article key={r.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white"><button onClick={()=>setPreview(r.template)} className="block w-full bg-[#f5f4f0] p-5"><ResumeSheet template={r.template}/><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold text-slate-600"><Eye size={12}/> Preview {r.template}</span></button><div className="p-4"><h3 className="text-sm font-bold">{r.name}</h3><p className="mt-1 text-xs text-slate-500">{r.role||r.purpose}</p><label className="mt-3 block text-[10px] font-semibold text-slate-500">Template<select value={r.template} onChange={e=>setTemplate(r.id,e.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{templates.map(t=><option key={t.name}>{t.name}</option>)}</select></label><div className="mt-3 flex justify-between"><button onClick={()=>setPreview(r.template)} className="inline-flex items-center gap-1 text-xs font-bold"><Eye size={13}/> Preview</button><button onClick={()=>setResumes(v=>v.filter(x=>x.id!==r.id))} aria-label="Delete resume" className="text-slate-400 hover:text-red-600"><Trash2 size={14}/></button></div></div></article>)}</div></section>
-  {notice&&<p role="status" className="text-xs text-emerald-700">{notice}</p>}
-  {preview&&<div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-label={preview+" resume preview"}><div className="my-auto w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-bold">{preview} template</h2><p className="text-xs text-slate-500">A4 resume preview</p></div><button onClick={()=>setPreview(null)} aria-label="Close preview"><X size={20}/></button></div><div className="max-h-[65vh] overflow-y-auto rounded-xl bg-[#f4f3ef] p-4"><ResumeSheet template={preview} large/></div><div className="mt-4 flex justify-end gap-2"><button onClick={()=>setPreview(null)} className="rounded-full border border-slate-200 px-4 py-2 text-xs font-bold">Close</button><button onClick={()=>{setChosen(preview);setPreview(null)}} className="nx-button !px-4 !py-2 text-xs">Choose this style</button></div></div></div>}
- </div>;
+
+export default function ResumeManager() {
+  const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
+  const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
+  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
+  const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
+    { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample" },
+    { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample" },
+  ]);
+  const [creating, setCreating] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+
+  function createResume(template: string) {
+    const role = headline || "New role";
+    const resume: Resume = { id: Date.now(), name: `${firstName} ${lastName} — ${template}`, role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now" };
+    setResumes((items) => [resume, ...items]);
+    setCreating(false);
+    setPreview(null);
+    setNotice("Your new resume has been created from your master profile. You can customize it independently.");
+  }
+
+  if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><a href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></a></div>;
+
+  return <div className="space-y-7">
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Resume studio</p><h1 className="nx-display mt-2 text-4xl">Your resumes<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><button onClick={()=>{setCreating(true);setNotice("");}} className="nx-button shrink-0"><Plus size={15}/> Create a resume</button></header>
+    {notice && <p role="status" className="rounded-xl border-2 border-[#171717] bg-[#E7F3E4] px-4 py-3 text-xs font-semibold">{notice}</p>}
+    <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-2xl">Saved resumes</h2><span className="text-xs font-semibold text-slate-500">{resumes.length} saved</span></div>{resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><article key={resume.id} className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717]"><button onClick={()=>setPreview(resume.template)} className="block w-full bg-[#f2ecdf] p-5"><ResumeSheet template={resume.template}/><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-black"><Eye size={12}/> Preview {resume.template}</span></button><div className="p-4"><h3 className="text-sm font-black">{resume.name}</h3><p className="mt-1 text-xs text-slate-500">{resume.role || resume.purpose}</p><p className="mt-3 text-[10px] text-slate-400">Updated {resume.updated || "recently"}</p><div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><button onClick={()=>setPreview(resume.template)} className="inline-flex items-center gap-1 text-xs font-black"><Eye size={13}/> Preview</button><button onClick={()=>setResumes((items)=>items.filter((item)=>item.id!==resume.id))} aria-label={`Delete ${resume.name}`} className="text-slate-400 hover:text-red-600"><Trash2 size={14}/></button></div></div></article>)}</div> : <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-10 text-center"><FileText size={26} className="mx-auto text-slate-400"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-xs text-slate-500">Create your first tailored resume from a template.</p></div>}</section>
+    {creating && <section className="rounded-2xl border-2 border-[#171717] bg-[#fffdf8] p-5 shadow-[4px_4px_0_#171717] sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.14em] text-[#8a5d8f]">New resume</p><h2 className="nx-display mt-1 text-2xl">Choose a template first.</h2><p className="mt-1 text-xs text-slate-600">Preview a design, then create a resume seeded with your master profile.</p></div><button onClick={()=>setCreating(false)} aria-label="Close template selection" className="rounded-full p-2 hover:bg-slate-100"><X size={18}/></button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>setPreview(template.name)} className="rounded-xl border-2 border-[#171717] bg-white p-3 text-left transition hover:-translate-y-1 hover:shadow-[3px_3px_0_#171717]"><div className="rounded-lg bg-[#f2ecdf] p-3"><ResumeSheet template={template.name}/></div><p className="mt-3 text-xs font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold"><Eye size={11}/> Preview</span></button>)}</div></section>}
+    <section className="flex items-start gap-3 rounded-2xl border-2 border-[#171717] bg-[#E5F2FB] p-4"><FileText size={17} className="mt-0.5 shrink-0"/><div><p className="text-xs font-black">Your master profile stays separate</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume; existing versions remain yours to tailor.</p></div></section>
+    {preview && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-label={preview+" resume template preview"}><div className="my-auto w-full max-w-lg rounded-2xl border-2 border-[#171717] bg-white p-5 shadow-[5px_5px_0_#171717]"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-black">{preview} template</h2><p className="text-xs text-slate-500">A4 resume preview</p></div><button onClick={()=>setPreview(null)} aria-label="Close preview"><X size={20}/></button></div><div className="max-h-[65vh] overflow-y-auto rounded-xl bg-[#f2ecdf] p-4"><ResumeSheet template={preview} large/></div><div className="mt-4 flex justify-end gap-2"><button onClick={()=>setPreview(null)} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">Close</button>{creating && <button onClick={()=>createResume(preview)} className="nx-button !px-4 !py-2 text-xs">Use this template <Check size={13}/></button>}</div></div></div>}
+  </div>;
 }
