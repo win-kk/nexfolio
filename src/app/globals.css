@@ -134,3 +134,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .resume-template-minimal > header { border-color: #d5d5d5; }
 .resume-template-executive { border-top-color: #8b6b45; }
 .resume-template-executive > header { border-color: #8b6b45; }
+
+.template-executive { border-top:7px solid #8b6b45; border-left:5px solid #e8dfd2; }
