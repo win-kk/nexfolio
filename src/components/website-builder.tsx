@@ -103,7 +103,7 @@ function WebsiteEditor() {
     }
     loadWebsite();
     return () => { active = false; };
-  }, [setSelectedTemplate, setWebsiteCreated]);
+  }, [setAbout, setAboutLinked, setEnabled, setHeadline, setHeadlineLinked, setProjects, setPublishedPreview, setTheme, setTitle, setTitleLinked, setVisibility]);
   
 
   async function toggleWebsitePublication() {
@@ -269,7 +269,7 @@ export default function WebsiteBuilder() {
     }
     loadAccountWebsite();
     return () => { active = false; };
-  }, []);
+  }, [setSelectedTemplate, setWebsiteCreated]);
   
   async function createAccountWebsite(template: string) {
     if (!accountMode) { setTheme(template); setWebsiteCreated(true); setShowTemplates(false); setEditing(true); return; }
