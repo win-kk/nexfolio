@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import {
   ArrowUpRight, Check, Eye, Globe2, ImagePlus, LockKeyhole, Plus,
   Settings2, Sparkles, Trash2,
@@ -136,7 +137,7 @@ const websiteTemplates = [
 ];
 
 export default function WebsiteBuilder() {
-  const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [profileCreated] = useProfileStatus();
   const [websiteCreated, setWebsiteCreated] = useDemoState<boolean>("nexfolio-demo-site-created", false);
   const [selectedTemplate, setSelectedTemplate] = useDemoState<string>("nexfolio-demo-site-template", "navy");
   const [editing, setEditing] = useState(false);
