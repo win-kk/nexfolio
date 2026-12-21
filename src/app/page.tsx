@@ -28,7 +28,7 @@ export default function Home() {
           <div className="relative z-10 max-w-2xl">
             
             <h1 className="nx-display text-[clamp(2rem,7vw,4.65rem)] leading-[1.02]"> <span className="block whitespace-nowrap">YOUR CAREER.</span><span className="block whitespace-nowrap">YOUR <span className="relative inline-block text-[#e85e9e]">NEXT.<span className="absolute -bottom-1 left-0 h-2 w-full -rotate-2 bg-[#f7d96b] -z-10"/></span></span></h1>
-            <p className="mt-7 whitespace-nowrap text-[clamp(.85rem,2.15vw,1.9rem)] font-semibold leading-tight tracking-tight text-[#625d55]">One career profile. Tailored resumes. A portfolio that grows with you.</p>
+            <p className="mt-7 block w-full whitespace-nowrap text-[clamp(.7rem,.95vw,1rem)] font-semibold leading-tight tracking-tight text-[#625d55]">One career profile. Tailored resumes. A portfolio that grows with you.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/dashboard" className="nx-button">Build your next <ArrowRight size={17}/></Link>
               <a href="#product" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black underline decoration-2 underline-offset-4 transition hover:bg-white">See how it works <ArrowUpRight size={15}/></a>
