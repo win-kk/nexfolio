@@ -19,10 +19,12 @@ export function useProfileStatus() {
         const { data, error } = await supabase.from("profiles").select("first_name,last_name,headline,skills").eq("id", user.id).maybeSingle();
         if (error) throw error;
         if (!active) return;
-        const [{ data: work }, { data: study }] = await Promise.all([
+        const [{ data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
           supabase.from("experiences").select("id").eq("user_id", user.id).limit(1),
           supabase.from("educations").select("id").eq("user_id", user.id).limit(1),
         ]);
+        if (workError) throw workError;
+        if (studyError) throw studyError;
         if (!active) return;
         setProfileCreated(Boolean(data?.first_name && data?.last_name && data?.headline && data?.skills?.length && ((work?.length ?? 0) || (study?.length ?? 0))));
       } catch {
