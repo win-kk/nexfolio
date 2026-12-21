@@ -29,9 +29,9 @@ function ResumeSheet({ template = "Professional", large = false }: { template?: 
 
 function ResumeContentPreview({ resume }: { resume?: Resume }) {
   if (!resume) return <div className="bg-white p-6 text-sm text-slate-500">Resume not found.</div>;
-  const document = resume.document ?? {};
-  const profile = document.profile ?? {};
-  const snapshot = resume.profileSnapshot ?? {};
+  const document: Record<string, any> = resume.document ?? {};
+  const profile: Record<string, any> = document.profile ?? {};
+  const snapshot: Record<string, any> = resume.profileSnapshot ?? {};
   const experiences = Array.isArray(document.experiences) ? document.experiences : [];
   const education = Array.isArray(document.education) ? document.education : [];
   const projects = Array.isArray(document.projects) ? document.projects : [];
