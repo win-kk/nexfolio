@@ -53,19 +53,21 @@ export default function ProfileEditor() {
         setLocation(""); setWebsite(""); setSummary(""); setSkills(""); setProjects("");
         setCertifications(""); setLanguages(""); setSocialLinks("");
         setExperiences([]); setEducation([]);
-        const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
+        const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: projectRows, error: projectError }] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
         ]);
         if (profileError) throw profileError;
         if (workError) throw workError;
         if (studyError) throw studyError;
+        if (projectError) throw projectError;
         if (!active) return;
         if (profile) {
           setFirstName(profile.first_name ?? ""); setLastName(profile.last_name ?? "");
           setHeadline(profile.headline ?? ""); setEmail(profile.email ?? user.email ?? "");
-          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? ""); setProjects(profile.projects_text ?? "");
+          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? ""); setProjects((projectRows ?? []).map((item: any) => item.title).filter(Boolean).join("\n") || profile.projects_text || "");
           setSummary(profile.summary ?? ""); setSkills(Array.isArray(profile.skills) ? profile.skills.join(", ") : "");
           setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
           setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
@@ -167,6 +169,7 @@ export default function ProfileEditor() {
                   school: item.school, degree: item.degree, field: item.field,
                   start_date: item.start, end_date: item.end, sort_order: index,
                 })),
+                p_projects: projects.split("\n").map((title) => title.trim()).filter(Boolean).map((title, index) => ({ title, sort_order: index })),
               });
               if (saveError) throw saveError;
             } catch (cause) {
