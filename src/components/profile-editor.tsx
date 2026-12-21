@@ -24,7 +24,7 @@ export default function ProfileEditor() {
   const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");
   const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
   const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(false);\n  const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);\n  const [validationMessage, setValidationMessage] = useState("");
 
   const completion = useMemo(() => {
     const checks = [firstName, lastName, headline, email, location, summary, skills, experiences.length ? "yes" : "", education.length ? "yes" : ""];
@@ -73,7 +73,7 @@ export default function ProfileEditor() {
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <form onSubmit={(event) => { event.preventDefault(); setSaved(true); }} className="space-y-5">
+        <form onSubmit={(event) => { event.preventDefault(); const hasName = Boolean(firstName.trim() && lastName.trim()); const hasCareerEntry = experiences.some((item) => item.role.trim() || item.company.trim()) || education.some((item) => item.school.trim() || item.degree.trim()); const hasSkills = Boolean(skills.trim()); if (!hasName || !headline.trim() || !hasCareerEntry || !hasSkills) { setValidationMessage("To unlock Resumes and Website, add your name, professional headline, at least one education or experience entry, and skills."); setSaved(false); return; } setProfileCreated(true); setValidationMessage(""); setSaved(true); }} className="space-y-5">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><UserRound size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Personal information</h2><p className="mt-0.5 text-[10px] text-slate-500">How people can identify and contact you.</p></div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -109,8 +109,8 @@ export default function ProfileEditor() {
           </section>
 
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Preview saved in this browser.</span> : "Your profile is private until you choose to publish it."}</div>
-            <button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> Save demo profile</button>
+            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Profile saved in this browser. Resumes and Website are now unlocked.</span> : "Your profile is private until you choose to publish it."}</div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage && <p role="alert" className="max-w-md text-[10px] font-semibold text-rose-700">{validationMessage}</p>}<button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> {profileCreated ? "Save profile" : "Save and unlock workspace"}</button></div>
           </div>
         </form>
 
