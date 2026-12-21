@@ -103,7 +103,7 @@ function WebsiteEditor() {
     }
     loadWebsite();
     return () => { active = false; };
-  }, []);
+  }, [setSelectedTemplate, setWebsiteCreated]);
   
 
   async function toggleWebsitePublication() {
