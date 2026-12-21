@@ -15,6 +15,33 @@ const templates = [
   { name: "Minimal", desc: "Quiet typography and generous whitespace.", accent: "#777777", style: "minimal" },
   { name: "Executive", desc: "A refined two-column design for experienced roles.", accent: "#8b6b45", style: "executive" },
 ];
+function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], projects: any[] = [], sections: string[] = []) {
+  return {
+    sections,
+    profile: {
+      first_name: profile?.first_name ?? "",
+      last_name: profile?.last_name ?? "",
+      headline: profile?.headline ?? "",
+      email: profile?.email ?? "",
+      location: profile?.location ?? "",
+      website_url: profile?.website_url ?? "",
+      summary: profile?.summary ?? "",
+      skills: Array.isArray(profile?.skills) ? profile.skills : [],
+    },
+    experiences: work.map((item) => ({
+      role: item.role ?? "", company: item.company ?? "", location: item.location ?? "",
+      start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "",
+    })),
+    education: study.map((item) => ({
+      school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "",
+      start_date: item.start_date ?? "", end_date: item.end_date ?? "",
+    })),
+    projects: projects.map((item) => ({
+      title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "",
+    })),
+  };
+}
+
 function ResumeSheet({ template = "Professional", large = false }: { template?: string; large?: boolean }) {
   const t = templates.find((item) => item.name === template) ?? templates[0];
   const two = t.style === "executive";
@@ -122,7 +149,7 @@ export default function ResumeManager() {
         snapshot = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: Array.isArray(profile?.skills) ? profile.skills.join(", ") : "" };
         role = snapshot.headline || "New role";
         resume.name = (snapshot.name + " — " + template).trim(); resume.role = role; resume.profileSnapshot = snapshot;
-        const content = { sections: resume.sections, profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
+        const content = { ...makeResumeDocument(profile, work ?? [], study ?? [], projects ?? [], resume.sections), profileSnapshot: snapshot };
         const { data, error } = await supabase.from("resumes").insert({
           user_id: user.id, name: resume.name, target_role: role, purpose: resume.purpose,
           template, content, is_public: false,
@@ -163,10 +190,19 @@ export default function ResumeManager() {
     const nextSnapshot = { ...(selected.profileSnapshot ?? { name: selected.name, headline: selected.role, summary: "", skills: "" }), summary: draftSummary, skills: draftSkills };
     const nextDocument = {
       ...currentDocument,
-      profile: { ...currentProfile, summary: draftSummary, skills: nextSkills },
-      experiences: draftExperiences,
-      education: draftEducation,
-      projects: draftProjects,
+      profile: {
+        first_name: currentProfile.first_name ?? "",
+        last_name: currentProfile.last_name ?? "",
+        headline: currentProfile.headline ?? "",
+        email: currentProfile.email ?? "",
+        location: currentProfile.location ?? "",
+        website_url: currentProfile.website_url ?? "",
+        summary: draftSummary,
+        skills: nextSkills,
+      },
+      experiences: draftExperiences.map((item) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })),
+      education: draftEducation.map((item) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "" })),
+      projects: draftProjects.map((item) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })),
       profileSnapshot: nextSnapshot,
     };
     if (accountMode) {
@@ -212,7 +248,7 @@ export default function ResumeManager() {
         if (!profile) throw new Error("Create your master profile before refreshing this resume.");
         snapshot = { name: [profile.first_name, profile.last_name].filter(Boolean).join(" "), headline: profile.headline ?? "", summary: profile.summary ?? "", skills: Array.isArray(profile.skills) ? profile.skills.join(", ") : "" };
         const current = resumes.find((item) => item.id === id);
-        const content = { sections: current?.sections ?? [], profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
+        const content = { ...makeResumeDocument(profile, work ?? [], study ?? [], projects ?? [], current?.sections ?? []), profileSnapshot: snapshot };
         refreshedDocument = content;
         const { error } = await supabase.from("resumes").update({ content }).eq("id", id).eq("user_id", user.id);
         if (error) throw error;
