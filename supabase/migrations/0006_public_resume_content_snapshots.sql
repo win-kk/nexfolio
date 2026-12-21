@@ -58,3 +58,10 @@ set public_content = jsonb_build_object(
 )
 where resume.is_public = true;
 
+
+-- RLS controls rows, not columns. Anonymous readers must not be able to
+-- query the private editor JSON directly through the REST API.
+revoke select on table public.resumes from anon;
+revoke select on table public.resumes from public;
+grant select (name, target_role, template, public_content, updated_at, slug, is_public)
+  on table public.resumes to anon;
