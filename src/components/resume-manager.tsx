@@ -36,7 +36,7 @@ function ResumeContentPreview({ resume }: { resume?: Resume }) {
   const education = Array.isArray(document.education) ? document.education : [];
   const projects = Array.isArray(document.projects) ? document.projects : [];
   const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || snapshot.name || resume.name;
-  return <article className="mx-auto min-h-[520px] max-w-[420px] bg-white p-7 text-slate-800 shadow-sm">
+  return <article className={`resume-document resume-template-${(resume.template || "Professional").toLowerCase()} mx-auto min-h-[520px] max-w-[420px] bg-white p-7 text-slate-800 shadow-sm`}>
     <header className="border-b-2 border-slate-800 pb-4"><h3 className="text-2xl font-bold">{fullName}</h3><p className="mt-1 text-xs font-semibold text-slate-600">{profile.headline || snapshot.headline || resume.role}</p><p className="mt-2 text-[9px] text-slate-500">{profile.email} {profile.location ? " · "+profile.location : ""}</p></header>
     {(profile.summary || snapshot.summary) && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Profile</h4><p className="mt-2 whitespace-pre-line text-[10px] leading-5">{profile.summary || snapshot.summary}</p></section>}
     {experiences.length>0 && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Experience</h4>{experiences.map((item:any,index:number)=><div key={item.id??index} className="mt-3"><p className="text-[10px] font-bold">{item.role}</p><p className="text-[9px] text-slate-500">{item.company} · {item.start_date} – {item.end_date}</p><p className="mt-1 whitespace-pre-line text-[9px] leading-4">{item.description}</p></div>)}</section>}
