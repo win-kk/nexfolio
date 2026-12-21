@@ -254,7 +254,7 @@ begin
     title text, description text, project_url text, image_url text, technologies text[], sort_order integer
   );
 end;
-$;
+$$;
 
 revoke all on function public.save_master_profile(jsonb, jsonb, jsonb, jsonb) from public;
 grant execute on function public.save_master_profile(jsonb, jsonb, jsonb, jsonb) to authenticated;
