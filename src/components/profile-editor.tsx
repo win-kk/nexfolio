@@ -41,6 +41,7 @@ export default function ProfileEditor() {
   function changed<T>(setter: (value: T) => void, value: T) {
     setter(value);
     setSaved(false);
+    setValidationMessage("");
   }
 
   function updateExperience(id: number, key: Exclude<keyof Experience, "id">, value: string) {
