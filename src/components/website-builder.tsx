@@ -253,7 +253,12 @@ export default function WebsiteBuilder() {
       if (workError) throw workError;
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
-      const content = { profile: profile ?? {}, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [], title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
+      const enabledSections = ["About me","Experience","Education","Skills","Selected projects","Contact"];
+      const publicProfile = { first_name: profile?.first_name ?? "", last_name: profile?.last_name ?? "", headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: profile?.skills ?? [], certifications: profile?.certifications ?? [], email: enabledSections.includes("Contact") ? profile?.email ?? "" : "", website_url: enabledSections.includes("Contact") ? profile?.website_url ?? "" : "" };
+      const publicExperiences = (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" }));
+      const publicEducation = (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" }));
+      const publicProjects = (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" }));
+      const content = { profile: publicProfile, experiences: publicExperiences, education: publicEducation, profileProjects: publicProjects, title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: enabledSections, projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
       }, { onConflict: "user_id" });
