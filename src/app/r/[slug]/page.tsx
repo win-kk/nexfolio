@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public-server";
 import PrintButton from "@/components/print-button";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -20,7 +20,7 @@ export default async function PublicResumePage({ params }: PageProps) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) notFound();
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data: resume } = await supabase
       .from("resumes")
       .select("name,target_role,template,public_content,updated_at")
