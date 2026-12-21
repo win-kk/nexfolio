@@ -16,7 +16,7 @@ type EducationRow = { school: string | null; degree: string | null; field: strin
 type ProfileProjectRow = { title: string | null; description: string | null; project_url: string | null };
 const sections = ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"];
 
-function WebsiteEditor() {
+function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void }) {
   const [accountMode, setAccountMode] = useState(false);
   const [tab, setTab] = useState<"editor" | "preview">("editor");
   const [accountLoading, setAccountLoading] = useState(true);
@@ -132,7 +132,7 @@ function WebsiteEditor() {
   }
 
   async function saveWebsite(): Promise<boolean> {
-    if (!accountMode) { setNotice("Demo changes are saved in this browser only."); return true; }
+    if (!accountMode) { setNotice("Demo changes are saved in this browser only."); onThemeSaved(theme); return true; }
     setSaving(true); setAccountError("");
     try {
       const supabase = createClient();
@@ -172,6 +172,7 @@ function WebsiteEditor() {
       }, { onConflict: "user_id" });
       if (error) throw error;
       setNotice(isPublic ? "Your portfolio changes are saved and the public page is updated." : "Your portfolio changes are saved to your account. It remains private.");
+      onThemeSaved(theme);
       return true;
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not save your portfolio.");
@@ -238,7 +239,7 @@ export default function WebsiteBuilder() {
   const [selectedTemplate, setSelectedTemplate] = useDemoState<string>("nexfolio-demo-site-template", "navy");
   const [editing, setEditing] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
-  const [, setTheme] = useDemoState("nexfolio-demo-site-theme", "navy");
+  const [theme, setTheme] = useDemoState("nexfolio-demo-site-theme", "navy");
   const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
   const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
   const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
@@ -261,7 +262,7 @@ export default function WebsiteBuilder() {
         if (error) throw error;
         if (profileError) throw profileError;
         if (profile) setAccountProfile(profile);
-        if (data) { setSelectedTemplate(data.template ?? "navy"); setWebsiteCreated(true); }
+        if (data) { setSelectedTemplate(data.template ?? "navy"); setTheme(data.template ?? "navy"); setWebsiteCreated(true); }
         else { setWebsiteCreated(false); }
       } catch (cause) {
         if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your website.");
@@ -336,9 +337,9 @@ export default function WebsiteBuilder() {
   if (accountError) return <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">{accountError}</div>;
   if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your website is next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile before creating your portfolio website.</p><Link href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></Link></div>;
 
-  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Portfolio studio</p><h1 className="nx-display mt-2 text-4xl">Choose your website style<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{websiteTemplates.map((template)=> <button key={template.id} onClick={()=>setSelectedTemplate(template.id)} className={`rounded-2xl border-2 bg-white p-3 text-left transition ${selectedTemplate===template.id?"border-[#171717] shadow-[3px_3px_0_#171717]":"border-slate-200"}`}><div className="overflow-hidden rounded-xl border border-slate-200 bg-[#f5f2eb] p-3"><div className="rounded-lg bg-white p-4 shadow-sm"><div className="h-1.5 w-12 rounded-full" style={{background:template.id==="navy"?"#142D52":template.id==="blue"?"#356AE6":template.id==="forest"?"#176B57":"#6547A5"}}/><div className="mt-5 h-3 w-3/4 rounded bg-slate-800"/><div className="mt-2 h-1.5 w-1/2 rounded bg-slate-300"/><div className="mt-5 grid grid-cols-2 gap-2"><div className="h-16 rounded bg-slate-100"/><div className="h-16 rounded bg-slate-100"/></div><div className="mt-4 h-1.5 w-full rounded bg-slate-200"/><div className="mt-2 h-1.5 w-4/5 rounded bg-slate-100"/></div></div><p className="mt-3 text-sm font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.description}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold">{selectedTemplate===template.id?<><Check size={12}/> Selected</>:"Preview design"}</span></button>)}</div><div className="flex flex-wrap justify-end gap-2"><button onClick={()=>{if(websiteCreated)setShowTemplates(false);}} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">{websiteCreated?"Cancel":""}</button><button onClick={()=>createAccountWebsite(selectedTemplate)} className="nx-button">{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></button></div></div>;
+  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Portfolio studio</p><h1 className="nx-display mt-2 text-4xl">Choose your website style<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{websiteTemplates.map((template)=> <button key={template.id} onClick={()=>setSelectedTemplate(template.id)} className={`rounded-2xl border-2 bg-white p-3 text-left transition ${selectedTemplate===template.id?"border-[#171717] shadow-[3px_3px_0_#171717]":"border-slate-200"}`}><div className="overflow-hidden rounded-xl border border-slate-200 bg-[#f5f2eb] p-3"><div className="rounded-lg bg-white p-4 shadow-sm"><div className="h-1.5 w-12 rounded-full" style={{background:template.id==="navy"?"#142D52":template.id==="blue"?"#356AE6":template.id==="forest"?"#176B57":"#6547A5"}}/><div className="mt-5 h-3 w-3/4 rounded bg-slate-800"/><div className="mt-2 h-1.5 w-1/2 rounded bg-slate-300"/><div className="mt-5 grid grid-cols-2 gap-2"><div className="h-16 rounded bg-slate-100"/><div className="h-16 rounded bg-slate-100"/></div><div className="mt-4 h-1.5 w-full rounded bg-slate-200"/><div className="mt-2 h-1.5 w-4/5 rounded bg-slate-100"/></div></div><p className="mt-3 text-sm font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.description}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold">{selectedTemplate===template.id?<><Check size={12}/> Selected</>:"Preview design"}</span></button>)}</div><div className="flex flex-wrap justify-end gap-2"><button onClick={()=>{if(websiteCreated){setSelectedTemplate(theme);setShowTemplates(false);}}} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">{websiteCreated?"Cancel":""}</button><button onClick={()=>createAccountWebsite(selectedTemplate)} className="nx-button">{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></button></div></div>;
 
-  if (editing) return <div className="space-y-4"><button onClick={()=>setEditing(false)} className="text-xs font-black text-slate-600 hover:text-slate-900">← Back to website overview</button><WebsiteEditor/></div>;
+  if (editing) return <div className="space-y-4"><button onClick={()=>setEditing(false)} className="text-xs font-black text-slate-600 hover:text-slate-900">← Back to website overview</button><WebsiteEditor onThemeSaved={(value)=>{setSelectedTemplate(value);setTheme(value);}}/></div>;
 
   const template = websiteTemplates.find((item)=>item.id===selectedTemplate) ?? websiteTemplates[0];
   return <div className="space-y-6"><header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Your portfolio</p><h1 className="nx-display mt-2 text-4xl">My Website<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">One portfolio website, connected to your master profile.</p></div><div className="flex flex-wrap gap-2"><Link href="/dashboard/assistant?from=website" className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-white px-4 py-2.5 text-xs font-black"><Sparkles size={14}/> AI assistant</Link><button onClick={()=>setShowTemplates(true)} className="rounded-full border-2 border-[#171717] px-4 py-2.5 text-xs font-bold">Change template</button><button onClick={()=>setEditing(true)} className="nx-button">Edit Website <ArrowUpRight size={14}/></button></div></header><section className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[4px_4px_0_#171717]"><div className="border-b border-slate-200 px-5 py-3 text-[10px] font-black uppercase tracking-[.12em] text-slate-400">Website preview · {template.name} template</div><div className="mx-auto max-w-3xl px-6 py-16 sm:px-12 sm:py-20"><div className="h-1.5 w-14 rounded-full" style={{background:template.id==="navy"?"#142D52":template.id==="blue"?"#356AE6":template.id==="forest"?"#176B57":"#6547A5"}}/><h2 className="mt-6 text-4xl font-black tracking-tight">{accountProfile?.first_name ?? firstName} {accountProfile?.last_name ?? lastName}</h2><p className="mt-3 text-sm font-semibold text-slate-600">{accountProfile?.headline ?? headline}</p><p className="mt-7 max-w-2xl text-sm leading-7 text-slate-600">{accountProfile?.summary ?? summary}</p><div className="mt-12 grid gap-3 sm:grid-cols-2"><div className="rounded-xl bg-[#f5f2eb] p-5"><p className="text-xs font-black">Experience</p><p className="mt-2 text-[10px] text-slate-500">Profile-linked content</p></div><div className="rounded-xl bg-[#f5f2eb] p-5"><p className="text-xs font-black">Selected projects</p><p className="mt-2 text-[10px] text-slate-500">Your customized projects stay here</p></div></div></div></section><p className="text-[10px] text-slate-500">Profile-linked details update automatically. Your custom website sections and design are preserved.</p></div>;
