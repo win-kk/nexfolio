@@ -113,12 +113,16 @@ function WebsiteEditor() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const [{ data: profile }, { data: work }, { data: study }, { data: profileProjects }] = await Promise.all([
+      const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: profileProjects, error: projectsError }] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
         supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
         supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
         supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
       ]);
+      if (profileError) throw profileError;
+      if (workError) throw workError;
+      if (studyError) throw studyError;
+      if (projectsError) throw projectsError;
       const content = { profile: profile ?? {}, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [], title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
