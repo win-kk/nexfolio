@@ -47,14 +47,18 @@ function WebsiteEditor() {
         if (!active) return;
         if (!user) { setAccountLoading(false); return; }
         setAccountMode(true);
-        const { data, error } = await supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle();
+        const [{ data, error }, { data: accountProfile, error: profileError }] = await Promise.all([
+          supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle(),
+          supabase.from("profiles").select("first_name,last_name,headline,summary").eq("id", user.id).maybeSingle(),
+        ]);
         if (error) throw error;
+        if (profileError) throw profileError;
         if (data?.content) {
           setPublicSlug(data.slug ?? null); setIsPublic(Boolean(data.is_public));
           const saved = data.content;
-          if (typeof saved.title === "string") { setTitle(saved.title); setTitleLinked(Boolean(saved.titleLinked)); }
-          if (typeof saved.headline === "string") { setHeadline(saved.headline); setHeadlineLinked(Boolean(saved.headlineLinked)); }
-          if (typeof saved.about === "string") { setAbout(saved.about); setAboutLinked(Boolean(saved.aboutLinked)); }
+          if (typeof saved.title === "string") { const linked = Boolean(saved.titleLinked); setTitleLinked(linked); setTitle(linked ? [accountProfile?.first_name, accountProfile?.last_name].filter(Boolean).join(" ") : saved.title); }
+          if (typeof saved.headline === "string") { const linked = Boolean(saved.headlineLinked); setHeadlineLinked(linked); setHeadline(linked ? accountProfile?.headline ?? saved.headline : saved.headline); }
+          if (typeof saved.about === "string") { const linked = Boolean(saved.aboutLinked); setAboutLinked(linked); setAbout(linked ? accountProfile?.summary ?? saved.about : saved.about); }
           if (typeof saved.theme === "string") setTheme(saved.theme);
           if (typeof saved.visibility === "string") setVisibility(saved.visibility);
           if (Array.isArray(saved.enabled)) setEnabled(saved.enabled);
@@ -107,10 +111,11 @@ function WebsiteEditor() {
 
 
   useEffect(() => {
+    if (accountMode) return;
     if (titleLinked) setTitle(`${profileFirst} ${profileLast}`.trim());
     if (headlineLinked) setHeadline(profileHeadline);
     if (aboutLinked) setAbout(profileSummary);
-  }, [profileFirst, profileLast, profileHeadline, profileSummary, titleLinked, headlineLinked, aboutLinked, setTitle, setHeadline, setAbout]);
+  }, [accountMode, profileFirst, profileLast, profileHeadline, profileSummary, titleLinked, headlineLinked, aboutLinked, setTitle, setHeadline, setAbout]);
 
   const themeColors: Record<string,string> = { navy:"#142D52", blue:"#356AE6", forest:"#176B57", plum:"#6547A5" };
 
@@ -196,7 +201,9 @@ export default function WebsiteBuilder() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const content = { title: (firstName + " " + lastName).trim(), headline, about: summary, theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("first_name,last_name,headline,summary").eq("id", user.id).maybeSingle();
+      if (profileError) throw profileError;
+      const content = { title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
       }, { onConflict: "user_id" });
