@@ -194,13 +194,23 @@ export default function ResumeManager() {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error("Your session expired. Sign in again.");
-        const [{ data: profile }, { data: work }, { data: study }, { data: projects }] = await Promise.all([
+        const [
+          { data: profile, error: profileError },
+          { data: work, error: workError },
+          { data: study, error: studyError },
+          { data: projects, error: projectsError },
+        ] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
         ]);
-        snapshot = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: Array.isArray(profile?.skills) ? profile.skills.join(", ") : "" };
+        if (profileError) throw profileError;
+        if (workError) throw workError;
+        if (studyError) throw studyError;
+        if (projectsError) throw projectsError;
+        if (!profile) throw new Error("Create your master profile before refreshing this resume.");
+        snapshot = { name: [profile.first_name, profile.last_name].filter(Boolean).join(" "), headline: profile.headline ?? "", summary: profile.summary ?? "", skills: Array.isArray(profile.skills) ? profile.skills.join(", ") : "" };
         const current = resumes.find((item) => item.id === id);
         const content = { sections: current?.sections ?? [], profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
         refreshedDocument = content;
