@@ -303,7 +303,10 @@ export default function ResumeManager() {
       const update: Record<string, unknown> = {};
       if (changes.name !== undefined) update.name = changes.name;
       if (changes.role !== undefined) update.target_role = changes.role;
-      if (changes.document !== undefined) update.content = changes.document;
+      if (changes.document !== undefined) {
+        update.content = changes.document;
+        if (original?.isPublic) update.public_content = makePublicResumeDocument(changes.document);
+      }
       const { error } = await supabase.from("resumes").update(update).eq("id", id).eq("user_id", user.id);
       if (error) throw error;
     } catch (cause) {
