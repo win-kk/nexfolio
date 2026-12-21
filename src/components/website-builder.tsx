@@ -93,7 +93,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
             profileProjects: visibleSections.includes("Selected projects") ? (profileProjects ?? []).map((item: ProfileProjectRow) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })) : [],
             projects: visibleSections.includes("Selected projects") ? saved.projects ?? [] : [],
           };
-          const { error: syncError } = await supabase.from("websites").update({ title: refreshedContent.title, content: refreshedContent }).eq("user_id", user.id);
+          const { error: syncError } = await supabase.from("website_publications").update({ title: refreshedContent.title, draft_content: refreshedContent, selected_sections: visibleSections }).eq("user_id", user.id);
           if (syncError) throw syncError;
           if (typeof saved.publishedPreview === "boolean") setPublishedPreview(saved.publishedPreview);
         }
@@ -119,10 +119,10 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
         const saved = await saveWebsite();
         if (!saved) throw new Error("Your portfolio could not be saved, so it was not published. Fix the save error and try again.");
       }
-      const { data: existingWebsite, error: lookupError } = await supabase.from("websites").select("id").eq("user_id", user.id).maybeSingle();
+      const { data: existingWebsite, error: lookupError } = await supabase.from("website_publications").select("id,draft_content").eq("user_id", user.id).maybeSingle();
       if (lookupError) throw lookupError;
       if (!existingWebsite) throw new Error("Save your portfolio before changing its publishing settings.");
-      const { error } = await supabase.from("websites").update({ slug, is_public: nextPublic }).eq("user_id", user.id);
+      const { error } = await supabase.from("website_publications").update({ slug, visibility: nextPublic ? "public" : "private", published_snapshot: nextPublic ? existingWebsite.draft_content : null, published_at: nextPublic ? new Date().toISOString() : null }).eq("user_id", user.id);
       if (error) throw error;
       setPublicSlug(slug); setIsPublic(nextPublic);
       setNotice(nextPublic ? "Your portfolio is published. Anyone with the link can view it." : "Your portfolio is now private. The public link no longer displays it.");
@@ -167,8 +167,11 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
         projects: enabled.includes("Selected projects") ? projects.map(({title,description,link})=>({title,description,link})) : [],
         publishedPreview, titleLinked, headlineLinked, aboutLinked,
       };
-      const { error } = await supabase.from("websites").upsert({
-        user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
+      const { error } = await supabase.from("website_publications").upsert({
+        user_id: user.id, title, theme, theme_configuration: { theme }, draft_content: content,
+        selected_sections: enabled, slug: publicSlug || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8)),
+        visibility: isPublic ? "public" : "private", published_snapshot: isPublic ? content : null,
+        published_at: isPublic ? new Date().toISOString() : null,
       }, { onConflict: "user_id" });
       if (error) throw error;
       setNotice(isPublic ? "Your portfolio changes are saved and the public page is updated." : "Your portfolio changes are saved to your account. It remains private.");
@@ -256,7 +259,7 @@ export default function WebsiteBuilder() {
         if (!user) { setAccountLoading(false); return; }
         setAccountMode(true);
         const [{ data, error }, { data: profile, error: profileError }] = await Promise.all([
-          supabase.from("websites").select("template").eq("user_id", user.id).maybeSingle(),
+          supabase.from("website_publications").select("theme").eq("user_id", user.id).maybeSingle(),
           supabase.from("profiles").select("first_name,last_name,headline,summary").eq("id", user.id).maybeSingle(),
         ]);
         if (error) throw error;
@@ -306,22 +309,21 @@ export default function WebsiteBuilder() {
       // Changing a design must not recreate the portfolio: preserve custom content,
       // its slug, and its current publication state.
       const { data: existingWebsite, error: existingError } = await supabase
-        .from("websites")
+        .from("website_publications")
         .select("draft_content")
         .eq("user_id", user.id)
         .maybeSingle();
       if (existingError) throw existingError;
 
       if (existingWebsite) {
-        const { error } = await supabase.from("websites").update({
-          template,
+        const { error } = await supabase.from("website_publications").update({
           theme: template,
           draft_content: { ...(existingWebsite.draft_content ?? {}), theme: template },
           theme_configuration: { theme },
         }).eq("user_id", user.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("websites").insert({
+        const { error } = await supabase.from("website_publications").insert({
           user_id: user.id, title: content.title, theme: template, theme_configuration: { theme: template }, draft_content: content, selected_sections: enabledSections, visibility: "private", slug: content.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8),
         });
         if (error) throw error;
