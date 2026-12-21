@@ -103,7 +103,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists sync_website_after_profile_change on public.profiles;
 create trigger sync_website_after_profile_change
