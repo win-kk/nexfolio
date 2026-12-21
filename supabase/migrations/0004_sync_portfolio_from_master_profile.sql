@@ -41,10 +41,17 @@ begin
   end if;
 
   public_profile := jsonb_build_object(
-    'first_name', coalesce(master.first_name, ''),
-    'last_name', coalesce(master.last_name, ''),
-    'headline', coalesce(master.headline, ''),
-    'summary', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'About me' then coalesce(master.summary, '') else '' end,
+    -- The public renderer uses the website title/headline/about fields, not
+    -- these duplicate master-profile identity fields. Keep them empty.
+    'first_name', '',
+    'last_name', '',
+    'headline', '',
+    'summary', case
+      when coalesce(website_row.content->>'aboutLinked', 'false') = 'true'
+        and coalesce(website_row.content->'enabled','[]'::jsonb) ? 'About me'
+        then coalesce(master.summary, '')
+      else ''
+    end,
     'skills', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Skills' then to_jsonb(coalesce(master.skills, '{}'::text[])) else '[]'::jsonb end,
     'certifications', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Certifications' then coalesce(master.certifications, '[]'::jsonb) else '[]'::jsonb end,
     'email', case when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'Contact' then coalesce(master.email,'') else '' end,
