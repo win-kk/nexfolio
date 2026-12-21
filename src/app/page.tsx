@@ -1,7 +1,7 @@
 import Link from "next/link";
 import HeroShowcase from "@/components/hero-showcase";
 import {
-  ArrowRight, ArrowUpRight, FileText, Globe2, Layers3,
+  ArrowRight, ArrowUpRight, BriefcaseBusiness, FileText, Globe2, Layers3,
 } from "lucide-react";
 
 const features = [
