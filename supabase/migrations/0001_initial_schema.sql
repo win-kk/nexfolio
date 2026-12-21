@@ -19,6 +19,7 @@ create table if not exists public.profiles (
   email text not null default '',
   location text not null default '',
   website_url text not null default '',
+  projects_text text not null default '',
   summary text not null default '',
   skills text[] not null default '{}',
   languages jsonb not null default '[]'::jsonb,
