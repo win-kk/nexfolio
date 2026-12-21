@@ -234,14 +234,14 @@ begin
 
   delete from public.experiences where user_id = owner_id;
   insert into public.experiences (user_id, role, company, location, start_date, end_date, description, sort_order)
-  select owner_id, x.role, x.company, x.location, x.start_date, x.end_date, x.description, x.sort_order
+  select owner_id, coalesce(x.role, ''), coalesce(x.company, ''), coalesce(x.location, ''), coalesce(x.start_date, ''), coalesce(x.end_date, ''), coalesce(x.description, ''), coalesce(x.sort_order, 0)
   from jsonb_to_recordset(coalesce(p_experiences, '[]'::jsonb)) as x(
     role text, company text, location text, start_date text, end_date text, description text, sort_order integer
   );
 
   delete from public.educations where user_id = owner_id;
   insert into public.educations (user_id, school, degree, field, start_date, end_date, description, sort_order)
-  select owner_id, x.school, x.degree, x.field, x.start_date, x.end_date, x.description, x.sort_order
+  select owner_id, coalesce(x.school, ''), coalesce(x.degree, ''), coalesce(x.field, ''), coalesce(x.start_date, ''), coalesce(x.end_date, ''), coalesce(x.description, ''), coalesce(x.sort_order, 0)
   from jsonb_to_recordset(coalesce(p_educations, '[]'::jsonb)) as x(
     school text, degree text, field text, start_date text, end_date text, description text, sort_order integer
   );
