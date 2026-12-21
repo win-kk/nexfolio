@@ -123,3 +123,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .resume-document { break-inside: auto; }
   .resume-document section, .resume-document header { break-inside: avoid; }
 }
+
+
+/* Keep the public shared resume visually consistent with its chosen template. */
+.resume-document { border-top: 7px solid #243b53; }
+.resume-document > header { border-color: #243b53; }
+.resume-template-modern { border-top-color: #527b9b; }
+.resume-template-modern > header { border-color: #527b9b; }
+.resume-template-minimal { border-top: 2px solid #777; }
+.resume-template-minimal > header { border-color: #d5d5d5; }
+.resume-template-executive { border-top-color: #8b6b45; }
+.resume-template-executive > header { border-color: #8b6b45; }
