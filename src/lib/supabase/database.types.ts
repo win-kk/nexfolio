@@ -100,10 +100,12 @@ export type Database = {
           degree: string | null
           description: string | null
           end_date: string | null
+          field: string | null
           field_of_study: string | null
           id: string
           institution: string
           location: string | null
+          school: string | null
           sort_order: number
           start_date: string | null
           updated_at: string
@@ -115,10 +117,12 @@ export type Database = {
           degree?: string | null
           description?: string | null
           end_date?: string | null
+          field?: string | null
           field_of_study?: string | null
           id?: string
           institution: string
           location?: string | null
+          school?: string | null
           sort_order?: number
           start_date?: string | null
           updated_at?: string
@@ -129,10 +133,12 @@ export type Database = {
           degree?: string | null
           description?: string | null
           end_date?: string | null
+          field?: string | null
           field_of_study?: string | null
           id?: string
           institution?: string
           location?: string | null
+          school?: string | null
           sort_order?: number
           start_date?: string | null
           updated_at?: string
@@ -142,6 +148,7 @@ export type Database = {
       }
       experiences: {
         Row: {
+          company: string | null
           company_name: string
           created_at: string
           description: string | null
@@ -151,6 +158,7 @@ export type Database = {
           is_current: boolean
           job_title: string
           location: string | null
+          role: string | null
           sort_order: number
           start_date: string | null
           updated_at: string
@@ -158,6 +166,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          company?: string | null
           company_name: string
           created_at?: string
           description?: string | null
@@ -167,12 +176,14 @@ export type Database = {
           is_current?: boolean
           job_title: string
           location?: string | null
+          role?: string | null
           sort_order?: number
           start_date?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          company?: string | null
           company_name?: string
           created_at?: string
           description?: string | null
@@ -182,6 +193,7 @@ export type Database = {
           is_current?: boolean
           job_title?: string
           location?: string | null
+          role?: string | null
           sort_order?: number
           start_date?: string | null
           updated_at?: string
@@ -226,14 +238,20 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null
+          certifications: string[]
           contact_email: string | null
           created_at: string
+          email: string | null
           first_name: string | null
           headline: string | null
           id: string
+          languages: string[]
           last_name: string | null
           location: string | null
+          projects_text: string | null
           public_slug: string | null
+          skills: string[]
+          social_links: string[]
           summary: string | null
           updated_at: string
           website_url: string | null
@@ -241,28 +259,40 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_path?: string | null
+          certifications?: string[]
           contact_email?: string | null
           created_at?: string
+          email?: string | null
           first_name?: string | null
           headline?: string | null
           id: string
+          languages?: string[]
           last_name?: string | null
           location?: string | null
+          projects_text?: string | null
           public_slug?: string | null
+          skills?: string[]
+          social_links?: string[]
           summary?: string | null
           updated_at?: string
           website_url?: string | null
         }
         Update: {
           avatar_path?: string | null
+          certifications?: string[]
           contact_email?: string | null
           created_at?: string
+          email?: string | null
           first_name?: string | null
           headline?: string | null
           id?: string
+          languages?: string[]
           last_name?: string | null
           location?: string | null
+          projects_text?: string | null
           public_slug?: string | null
+          skills?: string[]
+          social_links?: string[]
           summary?: string | null
           updated_at?: string
           website_url?: string | null
@@ -281,6 +311,7 @@ export type Database = {
           role: string | null
           sort_order: number
           start_date: string | null
+          technologies: string[]
           title: string
           updated_at: string
           user_id: string
@@ -297,6 +328,7 @@ export type Database = {
           role?: string | null
           sort_order?: number
           start_date?: string | null
+          technologies?: string[]
           title: string
           updated_at?: string
           user_id: string
@@ -312,6 +344,7 @@ export type Database = {
           role?: string | null
           sort_order?: number
           start_date?: string | null
+          technologies?: string[]
           title?: string
           updated_at?: string
           user_id?: string
@@ -363,15 +396,20 @@ export type Database = {
       resumes: {
         Row: {
           configuration: NonNullable<Json>
+          content: NonNullable<Json>
           created_at: string
           id: string
           is_primary: boolean
+          is_public: boolean
           name: string
+          public_content: Json | null
           public_slug: string | null
           published_at: string | null
           published_snapshot: Json | null
           purpose: string
+          slug: string | null
           target_role: string | null
+          template: string
           template_id: string | null
           updated_at: string
           user_id: string
@@ -380,15 +418,20 @@ export type Database = {
         ComputedFields: never
         Insert: {
           configuration?: NonNullable<Json>
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           is_primary?: boolean
+          is_public?: boolean
           name: string
+          public_content?: Json | null
           public_slug?: string | null
           published_at?: string | null
           published_snapshot?: Json | null
           purpose?: string
+          slug?: string | null
           target_role?: string | null
+          template?: string
           template_id?: string | null
           updated_at?: string
           user_id: string
@@ -396,15 +439,20 @@ export type Database = {
         }
         Update: {
           configuration?: NonNullable<Json>
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
           is_primary?: boolean
+          is_public?: boolean
           name?: string
+          public_content?: Json | null
           public_slug?: string | null
           published_at?: string | null
           published_snapshot?: Json | null
           purpose?: string
+          slug?: string | null
           target_role?: string | null
+          template?: string
           template_id?: string | null
           updated_at?: string
           user_id?: string
@@ -537,12 +585,14 @@ export type Database = {
       website_publications: {
         Row: {
           created_at: string
+          draft_content: NonNullable<Json>
           id: string
           password_hash: string | null
           published_at: string | null
           published_snapshot: Json | null
           selected_sections: NonNullable<Json>
           slug: string
+          theme: string
           theme_configuration: NonNullable<Json>
           title: string | null
           updated_at: string
@@ -552,12 +602,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          draft_content?: NonNullable<Json>
           id?: string
           password_hash?: string | null
           published_at?: string | null
           published_snapshot?: Json | null
           selected_sections?: NonNullable<Json>
           slug: string
+          theme?: string
           theme_configuration?: NonNullable<Json>
           title?: string | null
           updated_at?: string
@@ -566,12 +618,14 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          draft_content?: NonNullable<Json>
           id?: string
           password_hash?: string | null
           published_at?: string | null
           published_snapshot?: Json | null
           selected_sections?: NonNullable<Json>
           slug?: string
+          theme?: string
           theme_configuration?: NonNullable<Json>
           title?: string | null
           updated_at?: string
@@ -585,7 +639,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      nexfolio_parse_date: { Args: { p_value: string }; Returns: string }
+      save_master_profile: {
+        Args: {
+          p_educations?: Json
+          p_experiences?: Json
+          p_profile: Json
+          p_projects?: Json
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       publication_visibility:
