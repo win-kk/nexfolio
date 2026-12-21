@@ -149,29 +149,26 @@ export default function ProfileEditor() {
               const supabase = createClient();
               const { data: { user } } = await supabase.auth.getUser();
               if (!user) throw new Error("Your session has expired. Sign in again to save your profile.");
-              const { error: profileError } = await supabase.from("profiles").upsert({
-                id: user.id, first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
-                email: email.trim(), location: location.trim(), website_url: website.trim(), projects_text: projects.trim(), summary: summary.trim(),
-                skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
-                certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
-                languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
-                social_links: socialLinks.split(",").map((v) => v.trim()).filter(Boolean),
+              const { error: saveError } = await supabase.rpc("save_master_profile", {
+                p_profile: {
+                  first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
+                  email: email.trim(), location: location.trim(), website_url: website.trim(),
+                  projects_text: projects.trim(), summary: summary.trim(),
+                  skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
+                  certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
+                  languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
+                  social_links: socialLinks.split(",").map((v) => v.trim()).filter(Boolean),
+                },
+                p_experiences: experiences.filter((item) => item.role.trim() || item.company.trim()).map((item, index) => ({
+                  role: item.role, company: item.company, location: item.location,
+                  start_date: item.start, end_date: item.end, description: item.description, sort_order: index,
+                })),
+                p_educations: education.filter((item) => item.school.trim() || item.degree.trim()).map((item, index) => ({
+                  school: item.school, degree: item.degree, field: item.field,
+                  start_date: item.start, end_date: item.end, sort_order: index,
+                })),
               });
-              if (profileError) throw profileError;
-              const { error: deleteWorkError } = await supabase.from("experiences").delete().eq("user_id", user.id);
-              if (deleteWorkError) throw deleteWorkError;
-              const { error: deleteStudyError } = await supabase.from("educations").delete().eq("user_id", user.id);
-              if (deleteStudyError) throw deleteStudyError;
-              const workRows = experiences.filter((item) => item.role.trim() || item.company.trim()).map((item, index) => ({
-                user_id: user.id, role: item.role, company: item.company, location: item.location,
-                start_date: item.start, end_date: item.end, description: item.description, sort_order: index,
-              }));
-              const studyRows = education.filter((item) => item.school.trim() || item.degree.trim()).map((item, index) => ({
-                user_id: user.id, school: item.school, degree: item.degree, field: item.field,
-                start_date: item.start, end_date: item.end, sort_order: index,
-              }));
-              if (workRows.length) { const { error } = await supabase.from("experiences").insert(workRows); if (error) throw error; }
-              if (studyRows.length) { const { error } = await supabase.from("educations").insert(studyRows); if (error) throw error; }
+              if (saveError) throw saveError;
             } catch (cause) {
               setAccountError(cause instanceof Error ? cause.message : "Could not save your profile.");
               setSaving(false); return;
