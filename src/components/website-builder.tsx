@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";\nimport Link from "next/link";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import {
   ArrowUpRight, Check, Eye, Globe2, ImagePlus, LockKeyhole, Plus,
