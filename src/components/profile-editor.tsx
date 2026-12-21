@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
   Info, Save, Sparkles, Trash2, UserRound,
 } from "lucide-react";
 
-type Experience = { id: number; role: string; company: string; location: string; start: string; end: string; description: string };
-type Education = { id: number; school: string; degree: string; field: string; start: string; end: string };
+type Experience = { id: string | number; role: string; company: string; location: string; start: string; end: string; description: string };
+type Education = { id: string | number; school: string; degree: string; field: string; start: string; end: string };
 
 const fieldClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50";
 const labelClass = "text-[11px] font-semibold text-slate-600";
@@ -30,8 +31,50 @@ export default function ProfileEditor() {
   const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
   const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
   const [saved, setSaved] = useState(false);
+  const [accountMode, setAccountMode] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [accountError, setAccountError] = useState("");
   const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
   const [validationMessage, setValidationMessage] = useState("");
+  useEffect(() => {
+    let active = true;
+    async function loadAccountProfile() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!user) { setAccountLoading(false); return; }
+        setAccountMode(true);
+        const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+        ]);
+        if (profileError) throw profileError;
+        if (workError) throw workError;
+        if (studyError) throw studyError;
+        if (!active) return;
+        if (profile) {
+          setFirstName(profile.first_name ?? ""); setLastName(profile.last_name ?? "");
+          setHeadline(profile.headline ?? ""); setEmail(profile.email ?? user.email ?? "");
+          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? "");
+          setSummary(profile.summary ?? ""); setSkills(Array.isArray(profile.skills) ? profile.skills.join(", ") : "");
+          setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
+          setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
+          setSocialLinks(Array.isArray(profile.social_links) ? profile.social_links.join(", ") : "");
+          setProfileCreated(Boolean(profile.first_name && profile.headline));
+        }
+        setExperiences((work ?? []).map((item: any) => ({ id: item.id, role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start: item.start_date ?? "", end: item.end_date ?? "", description: item.description ?? "" })));
+        setEducation((study ?? []).map((item: any) => ({ id: item.id, school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start: item.start_date ?? "", end: item.end_date ?? "" })));
+      } catch (cause) {
+        if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your saved profile.");
+      } finally { if (active) setAccountLoading(false); }
+    }
+    loadAccountProfile();
+    return () => { active = false; };
+  }, []);
+
 
   const completion = useMemo(() => {
     const checks = [firstName, lastName, headline, email, location, summary, skills, experiences.length ? "yes" : "", education.length ? "yes" : ""];
@@ -44,12 +87,12 @@ export default function ProfileEditor() {
     setValidationMessage("");
   }
 
-  function updateExperience(id: number, key: Exclude<keyof Experience, "id">, value: string) {
+  function updateExperience(id: string | number, key: Exclude<keyof Experience, "id">, value: string) {
     setExperiences((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
 
-  function updateEducation(id: number, key: Exclude<keyof Education, "id">, value: string) {
+  function updateEducation(id: string | number, key: Exclude<keyof Education, "id">, value: string) {
     setEducation((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
@@ -75,13 +118,61 @@ export default function ProfileEditor() {
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500"><span className="h-2 w-2 rounded-full bg-amber-400" /> Private by default</div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+      {accountLoading && <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">Checking your account profile…</div>}
+      {accountError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{accountError}</div>}
+      {!accountMode && <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
         <Info size={17} className="mt-0.5 shrink-0 text-amber-700" />
         <div><p className="text-xs font-bold text-amber-900">Preview editor</p><p className="mt-1 text-[11px] leading-5 text-amber-800">This is a sample profile for the public demo. Your edits are saved only in this browser using local storage; no account or shared database is involved.</p></div>
-      </div>
+      </div>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <form onSubmit={(event) => { event.preventDefault(); const hasName = Boolean(firstName.trim() && lastName.trim()); const hasCareerEntry = experiences.some((item) => item.role.trim() || item.company.trim()) || education.some((item) => item.school.trim() || item.degree.trim()); const hasSkills = Boolean(skills.trim()); if (!hasName || !headline.trim() || !hasCareerEntry || !hasSkills) { setValidationMessage("To unlock Resumes and Website, add your name, professional headline, at least one education or experience entry, and skills."); setSaved(false); return; } setProfileCreated(true); setValidationMessage(""); setSaved(true); }} className="space-y-5">
+        <form onSubmit={async (event) => {
+          event.preventDefault();
+          const hasName = Boolean(firstName.trim() && lastName.trim());
+          const hasCareerEntry = experiences.some((item) => item.role.trim() || item.company.trim()) || education.some((item) => item.school.trim() || item.degree.trim());
+          const hasSkills = Boolean(skills.trim());
+          if (!hasName || !headline.trim() || !hasCareerEntry || !hasSkills) {
+            setValidationMessage("Add your name, professional headline, at least one education or experience entry, and skills.");
+            setSaved(false); return;
+          }
+          setValidationMessage(""); setAccountError("");
+          if (accountMode) {
+            setSaving(true);
+            try {
+              const supabase = createClient();
+              const { data: { user } } = await supabase.auth.getUser();
+              if (!user) throw new Error("Your session has expired. Sign in again to save your profile.");
+              const { error: profileError } = await supabase.from("profiles").upsert({
+                id: user.id, first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
+                email: email.trim(), location: location.trim(), website_url: website.trim(), summary: summary.trim(),
+                skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
+                certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
+                languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
+                social_links: socialLinks.split(",").map((v) => v.trim()).filter(Boolean),
+              });
+              if (profileError) throw profileError;
+              const { error: deleteWorkError } = await supabase.from("experiences").delete().eq("user_id", user.id);
+              if (deleteWorkError) throw deleteWorkError;
+              const { error: deleteStudyError } = await supabase.from("educations").delete().eq("user_id", user.id);
+              if (deleteStudyError) throw deleteStudyError;
+              const workRows = experiences.filter((item) => item.role.trim() || item.company.trim()).map((item, index) => ({
+                user_id: user.id, role: item.role, company: item.company, location: item.location,
+                start_date: item.start, end_date: item.end, description: item.description, sort_order: index,
+              }));
+              const studyRows = education.filter((item) => item.school.trim() || item.degree.trim()).map((item, index) => ({
+                user_id: user.id, school: item.school, degree: item.degree, field: item.field,
+                start_date: item.start, end_date: item.end, sort_order: index,
+              }));
+              if (workRows.length) { const { error } = await supabase.from("experiences").insert(workRows); if (error) throw error; }
+              if (studyRows.length) { const { error } = await supabase.from("educations").insert(studyRows); if (error) throw error; }
+            } catch (cause) {
+              setAccountError(cause instanceof Error ? cause.message : "Could not save your profile.");
+              setSaving(false); return;
+            }
+            setSaving(false);
+          }
+          setProfileCreated(true); setSaved(true);
+        }} className="space-y-5">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><UserRound size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Personal information</h2><p className="mt-0.5 text-[10px] text-slate-500">How people can identify and contact you.</p></div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -127,8 +218,8 @@ export default function ProfileEditor() {
           </section>
 
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Profile saved in this browser. Resumes and Website are now unlocked.</span> : "Your profile is private until you choose to publish it."}</div>
-            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage && <p role="alert" className="max-w-md text-[10px] font-semibold text-rose-700">{validationMessage}</p>}<button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> {profileCreated ? "Save profile" : "Save and unlock workspace"}</button></div>
+            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> {accountMode ? "Profile saved to your account." : "Profile saved in this browser."} Resumes and Website are now unlocked.</span> : "Your profile is private until you choose to publish it."}</div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage && <p role="alert" className="max-w-md text-[10px] font-semibold text-rose-700">{validationMessage}</p>}<button type="submit" disabled={saving || accountLoading} className="inline-flex items-center disabled:opacity-60 rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> {saving ? "Saving…" : profileCreated ? "Save profile" : "Save and unlock workspace"}</button></div>
           </div>
         </form>
 
