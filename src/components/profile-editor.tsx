@@ -169,7 +169,7 @@ export default function ProfileEditor() {
                 p_profile: {
                   first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
                   email: email.trim(), location: location.trim(), website_url: website.trim(),
-                  projects_text: profileProjects.map((item) => item.title.trim()).filter(Boolean).join("\n"), summary: summary.trim(),
+                  projects_text: profileProjects.map((item) => item.title.trim()).filter(Boolean).join("\n") || projects.trim(), summary: summary.trim(),
                   skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
                   certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
                   languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
