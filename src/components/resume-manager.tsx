@@ -123,7 +123,7 @@ export default function ResumeManager() {
     }
     loadSavedResumes();
     return () => { active = false; };
-  }, []);
+  }, [setResumes]);
 
 
 
