@@ -23,13 +23,13 @@ export default async function PublicResumePage({ params }: PageProps) {
     const supabase = await createClient();
     const { data: resume } = await supabase
       .from("resumes")
-      .select("name,target_role,template,content,updated_at")
+      .select("name,target_role,template,public_content,updated_at")
       .eq("slug", slug)
       .eq("is_public", true)
       .maybeSingle();
 
     if (!resume) notFound();
-    const content: Record<string, any> = resume.content ?? {};
+    const content: Record<string, any> = resume.public_content ?? {};
     const profile: Record<string, any> = content.profile ?? {};
     const snapshot: Record<string, any> = content.profileSnapshot ?? {};
     const experiences = Array.isArray(content.experiences) ? content.experiences : [];
