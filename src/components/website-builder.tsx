@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import {
@@ -13,6 +14,10 @@ const sections = ["About me", "Experience", "Education", "Skills", "Selected pro
 
 function WebsiteEditor() {
   const [tab, setTab] = useState<"editor" | "preview">("editor");
+  const [accountMode, setAccountMode] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [accountError, setAccountError] = useState("");
   const [title, setTitle] = useDemoState("nexfolio-demo-site-title", "Alex Morgan");
   const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", "Software Engineering Student & Full-stack Developer");
   const [about, setAbout] = useDemoState("nexfolio-demo-site-about", "I enjoy turning ideas into useful digital products. I work across frontend and backend development, with a focus on accessible interfaces, maintainable code, and thoughtful user experiences.");
@@ -29,6 +34,54 @@ function WebsiteEditor() {
   const [titleLinked, setTitleLinked] = useDemoState("nexfolio-demo-site-title-linked", true);
   const [headlineLinked, setHeadlineLinked] = useDemoState("nexfolio-demo-site-headline-linked", true);
   const [aboutLinked, setAboutLinked] = useDemoState("nexfolio-demo-site-about-linked", true);
+  useEffect(() => {
+    let active = true;
+    async function loadWebsite() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!user) { setAccountLoading(false); return; }
+        setAccountMode(true);
+        const { data, error } = await supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle();
+        if (error) throw error;
+        if (data?.content) {
+          const saved = data.content;
+          if (typeof saved.title === "string") { setTitle(saved.title); setTitleLinked(Boolean(saved.titleLinked)); }
+          if (typeof saved.headline === "string") { setHeadline(saved.headline); setHeadlineLinked(Boolean(saved.headlineLinked)); }
+          if (typeof saved.about === "string") { setAbout(saved.about); setAboutLinked(Boolean(saved.aboutLinked)); }
+          if (typeof saved.theme === "string") setTheme(saved.theme);
+          if (typeof saved.visibility === "string") setVisibility(saved.visibility);
+          if (Array.isArray(saved.enabled)) setEnabled(saved.enabled);
+          if (Array.isArray(saved.projects)) setProjects(saved.projects);
+          if (typeof saved.publishedPreview === "boolean") setPublishedPreview(saved.publishedPreview);
+        }
+      } catch (cause) {
+        if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your portfolio.");
+      } finally { if (active) setAccountLoading(false); }
+    }
+    loadWebsite();
+    return () => { active = false; };
+  }, []);
+  
+  async function saveWebsite() {
+    if (!accountMode) { setNotice("Demo changes are saved in this browser only."); return; }
+    setSaving(true); setAccountError("");
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session expired. Sign in again.");
+      const content = { title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
+      const { error } = await supabase.from("websites").upsert({
+        user_id: user.id, title, template: theme, theme, content, is_public: false,
+      }, { onConflict: "user_id" });
+      if (error) throw error;
+      setNotice("Your portfolio changes are saved to your account. It is still private.");
+    } catch (cause) {
+      setAccountError(cause instanceof Error ? cause.message : "Could not save your portfolio.");
+    } finally { setSaving(false); }
+  }
+
 
   useEffect(() => {
     if (titleLinked) setTitle(`${profileFirst} ${profileLast}`.trim());
@@ -51,12 +104,13 @@ function WebsiteEditor() {
   }
 
   return <div className="space-y-7">
+    {accountLoading && <p className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">Loading your saved portfolio…</p>}{accountError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{accountError}</p>}
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Publishing studio</p><h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] text-[#142D52]">A home for your work.</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Build a shareable digital resume and turn your projects into a portfolio as your career grows.</p></div><button onClick={()=>{setTitleLinked(true);setHeadlineLinked(true);setAboutLinked(true);setNotice("Profile-linked fields will use your latest master profile details.");}} className="rounded-full border-2 border-[#171717] bg-white px-3 py-2 text-[10px] font-black">Sync profile details</button><span className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-600"><Globe2 size={13} className="text-blue-700"/> Free · One-page digital resume</span></div>
 
     <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4"><Sparkles size={17} className="mt-0.5 shrink-0 text-amber-700"/><div><p className="text-xs font-bold text-amber-900">Website builder preview</p><p className="mt-1 text-[11px] leading-5 text-amber-800">Edit your portfolio and preview your changes. Profile-linked details follow your master profile; custom sections stay independent. A real public profile URL, media uploads, and analytics are not connected yet.</p></div></div>
     {notice&&<div role="status" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-[11px] font-semibold text-blue-800">{notice}</div>}
 
-    <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-2"><div className="flex gap-1"><button onClick={()=>setTab("editor")} className={`rounded-xl px-4 py-2.5 text-xs font-bold ${tab==="editor"?"bg-[#142D52] text-white":"text-slate-500 hover:bg-slate-50"}`}><Settings2 size={13} className="mr-2 inline"/> Editor</button><button onClick={()=>setTab("preview")} className={`rounded-xl px-4 py-2.5 text-xs font-bold ${tab==="preview"?"bg-[#142D52] text-white":"text-slate-500 hover:bg-slate-50"}`}><Eye size={13} className="mr-2 inline"/> Preview</button></div><span className="mr-2 text-[10px] font-semibold text-slate-400">Saved in this browser</span></div>
+    <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-white p-2"><div className="flex gap-1"><button onClick={()=>setTab("editor")} className={`rounded-xl px-4 py-2.5 text-xs font-bold ${tab==="editor"?"bg-[#142D52] text-white":"text-slate-500 hover:bg-slate-50"}`}><Settings2 size={13} className="mr-2 inline"/> Editor</button><button onClick={()=>setTab("preview")} className={`rounded-xl px-4 py-2.5 text-xs font-bold ${tab==="preview"?"bg-[#142D52] text-white":"text-slate-500 hover:bg-slate-50"}`}><Eye size={13} className="mr-2 inline"/> Preview</button></div><div className="flex items-center gap-2"><span className="mr-2 text-[10px] font-semibold text-slate-400">{accountMode ? "Account portfolio" : "Saved in this browser"}</span><button onClick={saveWebsite} disabled={saving || accountLoading} className="rounded-lg bg-[#356AE6] px-3 py-2 text-[10px] font-bold text-white disabled:opacity-50">{saving ? "Saving…" : "Save changes"}</button></div></div>
 
     {tab==="editor"?<div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-5">
@@ -91,10 +145,51 @@ export default function WebsiteBuilder() {
   const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
   const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
   const [summary] = useDemoState("nexfolio-demo-summary", "Add a short professional summary to your profile.");
+  useEffect(() => {
+    let active = true;
+    async function loadAccountWebsite() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!user) { setAccountLoading(false); return; }
+        setAccountMode(true);
+        const { data, error } = await supabase.from("websites").select("template").eq("user_id", user.id).maybeSingle();
+        if (error) throw error;
+        if (data) { setSelectedTemplate(data.template ?? "navy"); setWebsiteCreated(true); }
+        else { setWebsiteCreated(false); }
+      } catch (cause) {
+        if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your website.");
+      } finally { if (active) setAccountLoading(false); }
+    }
+    loadAccountWebsite();
+    return () => { active = false; };
+  }, []);
+  
+  async function createAccountWebsite(template: string) {
+    if (!accountMode) { setTheme(template); setWebsiteCreated(true); setShowTemplates(false); setEditing(true); return; }
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session expired. Sign in again.");
+      const content = { title: (firstName + " " + lastName).trim(), headline, about: summary, theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
+      const { error } = await supabase.from("websites").upsert({
+        user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
+      }, { onConflict: "user_id" });
+      if (error) throw error;
+      setSelectedTemplate(template); setTheme(template); setWebsiteCreated(true); setShowTemplates(false); setEditing(true);
+    } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not create your portfolio."); }
+  }
 
+  const [accountMode, setAccountMode] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountError, setAccountError] = useState("");
+
+  if (accountLoading) return <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800">Loading your portfolio…</div>;
+  if (accountError) return <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">{accountError}</div>;
   if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your website is next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile before creating your portfolio website.</p><Link href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></Link></div>;
 
-  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Portfolio studio</p><h1 className="nx-display mt-2 text-4xl">Choose your website style<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{websiteTemplates.map((template)=> <button key={template.id} onClick={()=>setSelectedTemplate(template.id)} className={`rounded-2xl border-2 bg-white p-3 text-left transition ${selectedTemplate===template.id?"border-[#171717] shadow-[3px_3px_0_#171717]":"border-slate-200"}`}><div className="overflow-hidden rounded-xl border border-slate-200 bg-[#f5f2eb] p-3"><div className="rounded-lg bg-white p-4 shadow-sm"><div className="h-1.5 w-12 rounded-full" style={{background:template.id==="navy"?"#142D52":template.id==="blue"?"#356AE6":template.id==="forest"?"#176B57":"#6547A5"}}/><div className="mt-5 h-3 w-3/4 rounded bg-slate-800"/><div className="mt-2 h-1.5 w-1/2 rounded bg-slate-300"/><div className="mt-5 grid grid-cols-2 gap-2"><div className="h-16 rounded bg-slate-100"/><div className="h-16 rounded bg-slate-100"/></div><div className="mt-4 h-1.5 w-full rounded bg-slate-200"/><div className="mt-2 h-1.5 w-4/5 rounded bg-slate-100"/></div></div><p className="mt-3 text-sm font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.description}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold">{selectedTemplate===template.id?<><Check size={12}/> Selected</>:"Preview design"}</span></button>)}</div><div className="flex flex-wrap justify-end gap-2"><button onClick={()=>{if(websiteCreated)setShowTemplates(false);}} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">{websiteCreated?"Cancel":""}</button><button onClick={()=>{setTheme(selectedTemplate);setWebsiteCreated(true);setShowTemplates(false);setEditing(true);}} className="nx-button">{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></button></div></div>;
+  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Portfolio studio</p><h1 className="nx-display mt-2 text-4xl">Choose your website style<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{websiteTemplates.map((template)=> <button key={template.id} onClick={()=>setSelectedTemplate(template.id)} className={`rounded-2xl border-2 bg-white p-3 text-left transition ${selectedTemplate===template.id?"border-[#171717] shadow-[3px_3px_0_#171717]":"border-slate-200"}`}><div className="overflow-hidden rounded-xl border border-slate-200 bg-[#f5f2eb] p-3"><div className="rounded-lg bg-white p-4 shadow-sm"><div className="h-1.5 w-12 rounded-full" style={{background:template.id==="navy"?"#142D52":template.id==="blue"?"#356AE6":template.id==="forest"?"#176B57":"#6547A5"}}/><div className="mt-5 h-3 w-3/4 rounded bg-slate-800"/><div className="mt-2 h-1.5 w-1/2 rounded bg-slate-300"/><div className="mt-5 grid grid-cols-2 gap-2"><div className="h-16 rounded bg-slate-100"/><div className="h-16 rounded bg-slate-100"/></div><div className="mt-4 h-1.5 w-full rounded bg-slate-200"/><div className="mt-2 h-1.5 w-4/5 rounded bg-slate-100"/></div></div><p className="mt-3 text-sm font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.description}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold">{selectedTemplate===template.id?<><Check size={12}/> Selected</>:"Preview design"}</span></button>)}</div><div className="flex flex-wrap justify-end gap-2"><button onClick={()=>{if(websiteCreated)setShowTemplates(false);}} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">{websiteCreated?"Cancel":""}</button><button onClick={()=>createAccountWebsite(selectedTemplate)} className="nx-button">{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></button></div></div>;
 
   if (editing) return <div className="space-y-4"><button onClick={()=>setEditing(false)} className="text-xs font-black text-slate-600 hover:text-slate-900">← Back to website overview</button><WebsiteEditor/></div>;
 
