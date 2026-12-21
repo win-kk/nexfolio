@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import {
   BriefcaseBusiness, CircleHelp, FileText, Globe2, Settings2,
   UserRound, WandSparkles, LayoutGrid, ChevronRight,
@@ -22,7 +23,7 @@ const secondaryNavigation = [
 
 export default function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [profileCreated] = useProfileStatus();
   const isActive = (href: string) => pathname.startsWith(href);
   const isLocked = (href: string) => href !== "/dashboard/profile" && !profileCreated;
   const linkClass = (active: boolean, locked: boolean) =>
