@@ -76,3 +76,9 @@ create policy "Public can view published resumes" on public.resumes
 drop policy if exists "Public can view published websites" on public.websites;
 create policy "Public can view published websites" on public.websites
   for select to anon using (is_public = true and slug is not null);
+
+-- Apply the same least-privilege column access to public portfolios.
+revoke select on table public.websites from anon;
+revoke select on table public.websites from public;
+grant select (title, theme, content, slug, is_public)
+  on table public.websites to anon;
