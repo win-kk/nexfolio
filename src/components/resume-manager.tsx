@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";\nimport Link from "next/link";
+import { useState } from "react";
+import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { ArrowUpRight, Check, Eye, FileText, Plus, Trash2, X, LockKeyhole } from "lucide-react";
 
@@ -26,7 +27,9 @@ export default function ResumeManager() {
   const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
   const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
   const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
-  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");\n  const [summary] = useDemoState("nexfolio-demo-summary", "");\n  const [skills] = useDemoState("nexfolio-demo-skills", "");
+  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
+  const [summary] = useDemoState("nexfolio-demo-summary", "");
+  const [skills] = useDemoState("nexfolio-demo-skills", "");
   const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
     { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample" },
     { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample" },
@@ -44,7 +47,12 @@ export default function ResumeManager() {
     setNotice("Your new resume has been created from your master profile. You can customize it independently.");
   }
 
-  function updateFromProfile(id: number) {\n    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills }, updated: "Profile updated just now" } : item));\n    setNotice("Selected resume refreshed from your master profile. Your template and other resume settings were preserved.");\n  }\n\n  if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><a href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></a></div>;
+  function updateFromProfile(id: number) {
+    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills }, updated: "Profile updated just now" } : item));
+    setNotice("Selected resume refreshed from your master profile. Your template and other resume settings were preserved.");
+  }
+
+  if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><a href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></a></div>;
 
   return <div className="space-y-7">
     <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Resume studio</p><h1 className="nx-display mt-2 text-4xl">Your resumes<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><Link href="/dashboard/assistant?from=resumes" className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-white px-4 py-2.5 text-xs font-black"><Eye size={14}/> AI career assistant</Link><button onClick={()=>{setCreating(true);setNotice("");}} className="nx-button shrink-0"><Plus size={15}/> Create a resume</button></div></header>
