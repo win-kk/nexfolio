@@ -19,9 +19,9 @@ export default async function PublicResumePage({ params }: PageProps) {
       .maybeSingle();
 
     if (!resume) notFound();
-    const content = resume.content ?? {};
-    const profile = content.profile ?? {};
-    const snapshot = content.profileSnapshot ?? {};
+    const content: Record<string, any> = resume.content ?? {};
+    const profile: Record<string, any> = content.profile ?? {};
+    const snapshot: Record<string, any> = content.profileSnapshot ?? {};
     const experiences = Array.isArray(content.experiences) ? content.experiences : [];
     const education = Array.isArray(content.education) ? content.education : [];
     const projects = Array.isArray(content.projects) ? content.projects : [];
