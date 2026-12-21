@@ -181,3 +181,72 @@ create policy "Public can view published websites" on public.websites
 
 -- Public website/resume records are intentionally separate from private profile tables.
 -- Do not add public policies to profiles, experiences, educations, or projects.
+
+
+-- Save a complete master profile and its child records atomically.
+create or replace function public.save_master_profile(
+  p_profile jsonb,
+  p_experiences jsonb default '[]'::jsonb,
+  p_educations jsonb default '[]'::jsonb
+)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+declare
+  owner_id uuid := auth.uid();
+begin
+  if owner_id is null then
+    raise exception 'Authentication required';
+  end if;
+
+  insert into public.profiles (
+    id, first_name, last_name, headline, email, location, website_url,
+    projects_text, summary, skills, certifications, languages, social_links
+  ) values (
+    owner_id,
+    coalesce(p_profile->>'first_name', ''),
+    coalesce(p_profile->>'last_name', ''),
+    coalesce(p_profile->>'headline', ''),
+    coalesce(p_profile->>'email', ''),
+    coalesce(p_profile->>'location', ''),
+    coalesce(p_profile->>'website_url', ''),
+    coalesce(p_profile->>'projects_text', ''),
+    coalesce(p_profile->>'summary', ''),
+    array(select jsonb_array_elements_text(coalesce(p_profile->'skills', '[]'::jsonb))),
+    coalesce(p_profile->'certifications', '[]'::jsonb),
+    coalesce(p_profile->'languages', '[]'::jsonb),
+    coalesce(p_profile->'social_links', '[]'::jsonb)
+  )
+  on conflict (id) do update set
+    first_name = excluded.first_name,
+    last_name = excluded.last_name,
+    headline = excluded.headline,
+    email = excluded.email,
+    location = excluded.location,
+    website_url = excluded.website_url,
+    projects_text = excluded.projects_text,
+    summary = excluded.summary,
+    skills = excluded.skills,
+    certifications = excluded.certifications,
+    languages = excluded.languages,
+    social_links = excluded.social_links;
+
+  delete from public.experiences where user_id = owner_id;
+  insert into public.experiences (user_id, role, company, location, start_date, end_date, description, sort_order)
+  select owner_id, x.role, x.company, x.location, x.start_date, x.end_date, x.description, x.sort_order
+  from jsonb_to_recordset(coalesce(p_experiences, '[]'::jsonb)) as x(
+    role text, company text, location text, start_date text, end_date text, description text, sort_order integer
+  );
+
+  delete from public.educations where user_id = owner_id;
+  insert into public.educations (user_id, school, degree, field, start_date, end_date, description, sort_order)
+  select owner_id, x.school, x.degree, x.field, x.start_date, x.end_date, x.description, x.sort_order
+  from jsonb_to_recordset(coalesce(p_educations, '[]'::jsonb)) as x(
+    school text, degree text, field text, start_date text, end_date text, description text, sort_order integer
+  );
+end;
+$$;
+
+revoke all on function public.save_master_profile(jsonb, jsonb, jsonb) from public;
+grant execute on function public.save_master_profile(jsonb, jsonb, jsonb) to authenticated;
