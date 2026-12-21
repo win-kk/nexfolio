@@ -40,7 +40,7 @@ export default function ResumeManager() {
 
   function createResume(template: string) {
     const role = headline || "New role";
-    const resume: Resume = { id: Date.now(), name: `${firstName} ${lastName} — ${template}`, role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now" };
+    const resume: Resume = { id: Date.now(), name: `${firstName} ${lastName} — ${template}`, role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now", profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills } };
     setResumes((items) => [resume, ...items]);
     setCreating(false);
     setPreview(null);
