@@ -114,16 +114,14 @@ function WebsiteEditor() {
       if (!user) throw new Error("Your session expired. Sign in again.");
       const slug = publicSlug || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
       const nextPublic = !isPublic;
-      // A user may publish before pressing Save. Persist the current editor state
-      // first so a missing website row cannot produce a false "published" state.
+      // Publishing must persist the exact editor state being made public.
+      if (nextPublic) {
+        const saved = await saveWebsite();
+        if (!saved) throw new Error("Your portfolio could not be saved, so it was not published. Fix the save error and try again.");
+      }
       const { data: existingWebsite, error: lookupError } = await supabase.from("websites").select("id").eq("user_id", user.id).maybeSingle();
       if (lookupError) throw lookupError;
-      if (!existingWebsite) {
-        await saveWebsite();
-        const { data: createdWebsite, error: createLookupError } = await supabase.from("websites").select("id").eq("user_id", user.id).maybeSingle();
-        if (createLookupError) throw createLookupError;
-        if (!createdWebsite) throw new Error("Save your portfolio before publishing. Your changes could not be saved.");
-      }
+      if (!existingWebsite) throw new Error("Save your portfolio before changing its publishing settings.");
       const { error } = await supabase.from("websites").update({ slug, is_public: nextPublic }).eq("user_id", user.id);
       if (error) throw error;
       setPublicSlug(slug); setIsPublic(nextPublic);
@@ -133,8 +131,8 @@ function WebsiteEditor() {
     }
   }
 
-  async function saveWebsite() {
-    if (!accountMode) { setNotice("Demo changes are saved in this browser only."); return; }
+  async function saveWebsite(): Promise<boolean> {
+    if (!accountMode) { setNotice("Demo changes are saved in this browser only."); return true; }
     setSaving(true); setAccountError("");
     try {
       const supabase = createClient();
@@ -174,8 +172,10 @@ function WebsiteEditor() {
       }, { onConflict: "user_id" });
       if (error) throw error;
       setNotice(isPublic ? "Your portfolio changes are saved and the public page is updated." : "Your portfolio changes are saved to your account. It remains private.");
+      return true;
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not save your portfolio.");
+      return false;
     } finally { setSaving(false); }
   }
 
