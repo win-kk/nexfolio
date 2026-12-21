@@ -90,7 +90,16 @@ begin
     next_content := jsonb_set(next_content, '{headline}', to_jsonb(coalesce(master.headline,'')), true);
   end if;
   if coalesce((website_row.content->>'aboutLinked')::boolean, false) then
-    next_content := jsonb_set(next_content, '{about}', to_jsonb(coalesce(master.summary,'')), true);
+    next_content := jsonb_set(
+      next_content,
+      '{about}',
+      to_jsonb(case
+        when coalesce(website_row.content->'enabled','[]'::jsonb) ? 'About me'
+          then coalesce(master.summary,'')
+        else ''
+      end),
+      true
+    );
   end if;
 
   update public.websites
