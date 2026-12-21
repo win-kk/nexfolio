@@ -132,6 +132,7 @@ export default function ResumeManager() {
 
   async function updateFromProfile(id: string | number) {
     let snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
+    let refreshedDocument: any = undefined;
     if (accountMode) {
       try {
         const supabase = createClient();
@@ -146,6 +147,7 @@ export default function ResumeManager() {
         snapshot = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: Array.isArray(profile?.skills) ? profile.skills.join(", ") : "" };
         const current = resumes.find((item) => item.id === id);
         const content = { sections: current?.sections ?? [], profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
+        refreshedDocument = content;
         const { error } = await supabase.from("resumes").update({ content }).eq("id", id).eq("user_id", user.id);
         if (error) throw error;
       } catch (cause) {
@@ -153,7 +155,7 @@ export default function ResumeManager() {
         return;
       }
     }
-    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: snapshot, document: { ...(item.document ?? {}), profileSnapshot: snapshot }, updated: "Profile updated just now" } : item));
+    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: snapshot, document: refreshedDocument ?? { ...(item.document ?? {}), profileSnapshot: snapshot }, updated: "Profile updated just now" } : item));
     setNotice("Selected resume refreshed from your master profile. Its template and independent settings were preserved.");
   }
 
