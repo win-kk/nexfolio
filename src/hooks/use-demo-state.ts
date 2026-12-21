@@ -11,14 +11,15 @@ export function useDemoState<T>(key: string, initialValue: T, enabled = true): [
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(key);
-      if (stored !== null) setValue(JSON.parse(stored) as T);
-    } catch {
-      // Ignore unavailable storage or invalid demo data and keep the safe defaults.
+    if (enabled) {
+      try {
+        const stored = window.localStorage.getItem(key);
+        if (stored !== null) setValue(JSON.parse(stored) as T);
+      } catch {
+        // Ignore unavailable storage or invalid demo data and keep the safe defaults.
+      }
     }
     setReady(true);
-    if (!enabled) setReady(true);
   }, [key, enabled]);
 
   useEffect(() => {
