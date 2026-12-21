@@ -55,6 +55,8 @@ function WebsiteEditor() {
         ]);
         if (error) throw error;
         if (profileError) throw profileError;
+        if (workError) throw workError;
+        if (studyError) throw studyError;
         if (data?.content) {
           setPublicSlug(data.slug ?? null); setIsPublic(Boolean(data.is_public));
           const saved = data.content;
