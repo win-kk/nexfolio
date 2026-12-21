@@ -203,18 +203,23 @@ export default function ResumeManager() {
   }
 
   async function updateResume(id: string | number, changes: Partial<Resume>) {
+    const original = resumes.find((item) => item.id === id);
     setResumes((items) => items.map((item) => item.id === id ? { ...item, ...changes, updated: "Just now" } : item));
     if (!accountMode) return;
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const update: Record<string, string> = {};
+      const update: Record<string, unknown> = {};
       if (changes.name !== undefined) update.name = changes.name;
       if (changes.role !== undefined) update.target_role = changes.role;
+      if (changes.document !== undefined) update.content = changes.document;
       const { error } = await supabase.from("resumes").update(update).eq("id", id).eq("user_id", user.id);
       if (error) throw error;
-    } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not save this change."); }
+    } catch (cause) {
+      if (original) setResumes((items) => items.map((item) => item.id === id ? original : item));
+      setAccountError(cause instanceof Error ? cause.message : "Could not save this change.");
+    }
   }
 
 
