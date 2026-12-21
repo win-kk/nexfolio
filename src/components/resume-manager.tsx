@@ -46,17 +46,17 @@ function ResumeContentPreview({ resume }: { resume?: Resume }) {
 }
 
 export default function ResumeManager() {
+  const [accountMode, setAccountMode] = useState(false);
   const [profileCreated] = useProfileStatus();
-  const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
-  const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
-  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
-  const [summary] = useDemoState("nexfolio-demo-summary", "");
-  const [skills] = useDemoState("nexfolio-demo-skills", "");
+  const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex", !accountMode);
+  const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan", !accountMode);
+  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer", !accountMode);
+  const [summary] = useDemoState("nexfolio-demo-summary", "", !accountMode);
+  const [skills] = useDemoState("nexfolio-demo-skills", "", !accountMode);
   const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
     { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample" },
     { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample" },
   ]);
-  const [accountMode, setAccountMode] = useState(false);
   const [accountLoading, setAccountLoading] = useState(true);
   const [accountError, setAccountError] = useState("");
   const [creating, setCreating] = useState(false);
