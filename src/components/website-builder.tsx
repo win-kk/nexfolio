@@ -273,7 +273,7 @@ export default function WebsiteBuilder() {
     }
     loadAccountWebsite();
     return () => { active = false; };
-  }, [setSelectedTemplate, setWebsiteCreated]);
+  }, [setSelectedTemplate, setTheme, setWebsiteCreated]);
   
   async function createAccountWebsite(template: string) {
     if (!accountMode) { setTheme(template); setWebsiteCreated(true); setShowTemplates(false); setEditing(true); return; }
