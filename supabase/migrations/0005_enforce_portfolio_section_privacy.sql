@@ -20,10 +20,11 @@ set content =
             ),
             '{profile}',
             jsonb_build_object(
-              'first_name', coalesce(website.content #>> '{profile,first_name}', ''),
-              'last_name', coalesce(website.content #>> '{profile,last_name}', ''),
-              'headline', coalesce(website.content #>> '{profile,headline}', ''),
-              'summary', case when coalesce(website.content->'enabled', '[]'::jsonb) ? 'About me'
+              'first_name', '',
+              'last_name', '',
+              'headline', '',
+              'summary', case when coalesce(website.content->>'aboutLinked', 'false') = 'true'
+                and coalesce(website.content->'enabled', '[]'::jsonb) ? 'About me'
                 then coalesce(website.content #>> '{profile,summary}', '') else '' end,
               'skills', case when coalesce(website.content->'enabled', '[]'::jsonb) ? 'Skills'
                 then coalesce(website.content #> '{profile,skills}', '[]'::jsonb) else '[]'::jsonb end,
