@@ -69,12 +69,26 @@ function WebsiteEditor() {
           if (typeof saved.visibility === "string") setVisibility(saved.visibility);
           if (Array.isArray(saved.enabled)) setEnabled(saved.enabled);
           if (Array.isArray(saved.projects)) setProjects(saved.projects);
+          const visibleSections: string[] = Array.isArray(saved.enabled) ? saved.enabled : [];
           const refreshedContent = {
             ...saved,
             title: saved.titleLinked ? [accountProfile?.first_name, accountProfile?.last_name].filter(Boolean).join(" ") : saved.title,
             headline: saved.headlineLinked ? accountProfile?.headline ?? saved.headline : saved.headline,
-            about: saved.aboutLinked ? accountProfile?.summary ?? saved.about : saved.about,
-            profile: { first_name: accountProfile?.first_name ?? "", last_name: accountProfile?.last_name ?? "", headline: accountProfile?.headline ?? "", summary: accountProfile?.summary ?? "", skills: accountProfile?.skills ?? [], certifications: accountProfile?.certifications ?? [], email: saved.enabled?.includes("Contact") ? accountProfile?.email ?? "" : "", website_url: saved.enabled?.includes("Contact") ? accountProfile?.website_url ?? "" : "" }, experiences: (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })), education: (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })), profileProjects: (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })),
+            about: visibleSections.includes("About me") ? (saved.aboutLinked ? accountProfile?.summary ?? saved.about : saved.about) : "",
+            profile: {
+              first_name: accountProfile?.first_name ?? "",
+              last_name: accountProfile?.last_name ?? "",
+              headline: accountProfile?.headline ?? "",
+              summary: visibleSections.includes("About me") ? accountProfile?.summary ?? "" : "",
+              skills: visibleSections.includes("Skills") ? accountProfile?.skills ?? [] : [],
+              certifications: visibleSections.includes("Certifications") ? accountProfile?.certifications ?? [] : [],
+              email: visibleSections.includes("Contact") ? accountProfile?.email ?? "" : "",
+              website_url: visibleSections.includes("Contact") ? accountProfile?.website_url ?? "" : "",
+            },
+            experiences: visibleSections.includes("Experience") ? (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
+            education: visibleSections.includes("Education") ? (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
+            profileProjects: visibleSections.includes("Selected projects") ? (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })) : [],
+            projects: visibleSections.includes("Selected projects") ? saved.projects ?? [] : [],
           };
           const { error: syncError } = await supabase.from("websites").update({ title: refreshedContent.title, content: refreshedContent }).eq("user_id", user.id);
           if (syncError) throw syncError;
@@ -133,8 +147,25 @@ function WebsiteEditor() {
       if (workError) throw workError;
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
-      const publicProfile = { first_name: profile?.first_name ?? "", last_name: profile?.last_name ?? "", headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: profile?.skills ?? [], certifications: profile?.certifications ?? [], email: enabled.includes("Contact") ? profile?.email ?? "" : "", website_url: enabled.includes("Contact") ? profile?.website_url ?? "" : "" };
-      const content = { profile: publicProfile, experiences: (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })), education: (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })), profileProjects: (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })), title, headline, about, theme, visibility, enabled, projects: projects.map(({title,description,link})=>({title,description,link})), publishedPreview, titleLinked, headlineLinked, aboutLinked };
+      const publicProfile = {
+        first_name: profile?.first_name ?? "",
+        last_name: profile?.last_name ?? "",
+        headline: profile?.headline ?? "",
+        summary: enabled.includes("About me") ? profile?.summary ?? "" : "",
+        skills: enabled.includes("Skills") ? profile?.skills ?? [] : [],
+        certifications: enabled.includes("Certifications") ? profile?.certifications ?? [] : [],
+        email: enabled.includes("Contact") ? profile?.email ?? "" : "",
+        website_url: enabled.includes("Contact") ? profile?.website_url ?? "" : "",
+      };
+      const content = {
+        profile: publicProfile,
+        experiences: enabled.includes("Experience") ? (work ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
+        education: enabled.includes("Education") ? (study ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
+        profileProjects: enabled.includes("Selected projects") ? (profileProjects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })) : [],
+        title, headline, about: enabled.includes("About me") ? about : "", theme, visibility, enabled,
+        projects: enabled.includes("Selected projects") ? projects.map(({title,description,link})=>({title,description,link})) : [],
+        publishedPreview, titleLinked, headlineLinked, aboutLinked,
+      };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
       }, { onConflict: "user_id" });
