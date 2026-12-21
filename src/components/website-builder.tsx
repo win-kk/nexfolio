@@ -47,9 +47,11 @@ function WebsiteEditor() {
         if (!active) return;
         if (!user) { setAccountLoading(false); return; }
         setAccountMode(true);
-        const [{ data, error }, { data: accountProfile, error: profileError }] = await Promise.all([
+        const [{ data, error }, { data: accountProfile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
           supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle(),
-          supabase.from("profiles").select("first_name,last_name,headline,summary").eq("id", user.id).maybeSingle(),
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
         ]);
         if (error) throw error;
         if (profileError) throw profileError;
@@ -63,6 +65,9 @@ function WebsiteEditor() {
           if (typeof saved.visibility === "string") setVisibility(saved.visibility);
           if (Array.isArray(saved.enabled)) setEnabled(saved.enabled);
           if (Array.isArray(saved.projects)) setProjects(saved.projects);
+          const refreshedContent = { ...saved, profile: accountProfile ?? {}, experiences: work ?? [], education: study ?? [] };
+          const { error: syncError } = await supabase.from("websites").update({ content: refreshedContent }).eq("user_id", user.id);
+          if (syncError) throw syncError;
           if (typeof saved.publishedPreview === "boolean") setPublishedPreview(saved.publishedPreview);
         }
       } catch (cause) {
@@ -98,7 +103,12 @@ function WebsiteEditor() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const content = { title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
+      const [{ data: profile }, { data: work }, { data: study }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+        supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+      ]);
+      const content = { profile: profile ?? {}, experiences: work ?? [], education: study ?? [], title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
       }, { onConflict: "user_id" });
@@ -207,9 +217,15 @@ export default function WebsiteBuilder() {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const { data: profile, error: profileError } = await supabase.from("profiles").select("first_name,last_name,headline,summary").eq("id", user.id).maybeSingle();
+      const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+        supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+      ]);
       if (profileError) throw profileError;
-      const content = { title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
+      if (workError) throw workError;
+      if (studyError) throw studyError;
+      const content = { profile: profile ?? {}, experiences: work ?? [], education: study ?? [], title: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", about: profile?.summary ?? "", theme: template, visibility: "Private", enabled: ["About me","Experience","Education","Skills","Selected projects","Contact"], projects: [], publishedPreview: false, titleLinked: true, headlineLinked: true, aboutLinked: true };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
       }, { onConflict: "user_id" });
