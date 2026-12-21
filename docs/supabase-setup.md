@@ -9,7 +9,8 @@ Nexfolio keeps its public browser demo independent from Supabase. The authentica
 3. Copy the Project URL and the publishable/anon key.
 4. In Vercel, open the Nexfolio project → **Settings → Environment Variables**.
 5. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-6. Add the same values to `.env.local` only if you later run the project locally.
+6. Add `NEXT_PUBLIC_APP_URL` with the deployed Nexfolio URL (for example, your Vercel production URL); signup and Google OAuth use it for callback redirects.
+7. Add the same values to `.env.local` only if you later run the project locally, using `http://localhost:3000` for `NEXT_PUBLIC_APP_URL` there.
 
 The public anon key is designed for browser applications. Row Level Security (RLS) is mandatory. Never put a service-role key in client code or a `NEXT_PUBLIC_*` variable.
 
@@ -21,7 +22,7 @@ The migration creates one master profile per user, structured experience/educati
 
 ## 3. Configure authentication
 
-In **Authentication → URL Configuration**, set the Site URL to the deployed Nexfolio URL. Add the production URL and required Vercel preview URLs to allowed redirect URLs. Enable the sign-in providers you intend to support. Configure SMTP before relying on email confirmation for real users.
+In **Authentication → URL Configuration**, set the Site URL to the deployed Nexfolio URL. Ensure `NEXT_PUBLIC_APP_URL` matches that URL. Add the production URL and required Vercel preview URLs to allowed redirect URLs. Enable the sign-in providers you intend to support. Configure SMTP before relying on email confirmation for real users.
 
 ## Implementation boundary
 
