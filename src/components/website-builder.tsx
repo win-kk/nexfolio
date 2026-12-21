@@ -74,7 +74,7 @@ function WebsiteEditor() {
             title: saved.titleLinked ? [accountProfile?.first_name, accountProfile?.last_name].filter(Boolean).join(" ") : saved.title,
             headline: saved.headlineLinked ? accountProfile?.headline ?? saved.headline : saved.headline,
             about: saved.aboutLinked ? accountProfile?.summary ?? saved.about : saved.about,
-            profile: accountProfile ?? {}, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [],
+            profile: { first_name: accountProfile?.first_name ?? "", last_name: accountProfile?.last_name ?? "", headline: accountProfile?.headline ?? "", summary: accountProfile?.summary ?? "", skills: accountProfile?.skills ?? [], certifications: accountProfile?.certifications ?? [], email: saved.enabled?.includes("Contact") ? accountProfile?.email ?? "" : "", website_url: saved.enabled?.includes("Contact") ? accountProfile?.website_url ?? "" : "" }, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [],
           };
           const { error: syncError } = await supabase.from("websites").update({ title: refreshedContent.title, content: refreshedContent }).eq("user_id", user.id);
           if (syncError) throw syncError;
@@ -123,7 +123,8 @@ function WebsiteEditor() {
       if (workError) throw workError;
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
-      const content = { profile: profile ?? {}, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [], title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
+      const publicProfile = { first_name: profile?.first_name ?? "", last_name: profile?.last_name ?? "", headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: profile?.skills ?? [], certifications: profile?.certifications ?? [], email: enabled.includes("Contact") ? profile?.email ?? "" : "", website_url: enabled.includes("Contact") ? profile?.website_url ?? "" : "" };
+      const content = { profile: publicProfile, experiences: work ?? [], education: study ?? [], profileProjects: profileProjects ?? [], title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
       const { error } = await supabase.from("websites").upsert({
         user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
       }, { onConflict: "user_id" });
