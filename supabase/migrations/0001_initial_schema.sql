@@ -184,10 +184,12 @@ create policy "Public can view published websites" on public.websites
 
 
 -- Save a complete master profile and its child records atomically.
+drop function if exists public.save_master_profile(jsonb, jsonb, jsonb);
 create or replace function public.save_master_profile(
   p_profile jsonb,
   p_experiences jsonb default '[]'::jsonb,
-  p_educations jsonb default '[]'::jsonb
+  p_educations jsonb default '[]'::jsonb,
+  p_projects jsonb default '[]'::jsonb
 )
 returns void
 language plpgsql
@@ -245,8 +247,14 @@ begin
   from jsonb_to_recordset(coalesce(p_educations, '[]'::jsonb)) as x(
     school text, degree text, field text, start_date text, end_date text, description text, sort_order integer
   );
+  delete from public.projects where user_id = owner_id;
+  insert into public.projects (user_id, title, description, project_url, image_url, technologies, sort_order)
+  select owner_id, coalesce(x.title, ''), coalesce(x.description, ''), coalesce(x.project_url, ''), coalesce(x.image_url, ''), coalesce(x.technologies, '{}'::text[]), coalesce(x.sort_order, 0)
+  from jsonb_to_recordset(coalesce(p_projects, '[]'::jsonb)) as x(
+    title text, description text, project_url text, image_url text, technologies text[], sort_order integer
+  );
 end;
-$$;
+$;
 
-revoke all on function public.save_master_profile(jsonb, jsonb, jsonb) from public;
-grant execute on function public.save_master_profile(jsonb, jsonb, jsonb) to authenticated;
+revoke all on function public.save_master_profile(jsonb, jsonb, jsonb, jsonb) from public;
+grant execute on function public.save_master_profile(jsonb, jsonb, jsonb, jsonb) to authenticated;
