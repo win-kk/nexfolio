@@ -86,7 +86,7 @@ export default function ProfileEditor() {
     }
     loadAccountProfile();
     return () => { active = false; };
-  }, []);
+  }, [setCertifications, setEducation, setEmail, setExperiences, setFirstName, setHeadline, setLanguages, setLastName, setLocation, setProfileCreated, setProfileProjects, setProjects, setSkills, setSocialLinks, setSummary, setWebsite]);
 
 
   const completion = useMemo(() => {
