@@ -31,7 +31,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   return (
     <div className="nex-app min-h-screen bg-[#FBF7EE] text-slate-900">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[236px] flex-col border-r-2 border-[#171717] bg-white px-4 py-6 lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 px-2">
+        <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
           <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-[#171717] bg-[#F47BB5] text-lg font-black text-[#171717] shadow-[2px_2px_0_#171717]">N</span>
           <span className="text-xl font-black tracking-tight text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></span>
         </Link>
@@ -54,7 +54,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
       <div className="lg:pl-[236px]">
         <header className="sticky top-0 z-20 border-b-2 border-[#171717] bg-[#FBF7EE]/95 px-4 py-3 backdrop-blur-xl sm:px-7 lg:px-9">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2 lg:hidden"><span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-[#171717] bg-[#F47BB5] text-sm font-black text-[#171717]">N</span><span className="text-lg font-black tracking-tight text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></span></Link>
+            <Link href="/dashboard" className="flex items-center gap-2 lg:hidden"><span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-[#171717] bg-[#F47BB5] text-sm font-black text-[#171717]">N</span><span className="text-lg font-black tracking-tight text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></span></Link>
             <div className="hidden text-xs font-bold text-slate-500 lg:block">{primaryNavigation.find(item => isActive(item.href))?.label ?? (pathname === "/dashboard" ? "Your career workspace" : secondaryNavigation.find(item => isActive(item.href))?.label ?? "Workspace")}</div>
             <div className="ml-auto flex items-center gap-3">
               <details className="relative">
