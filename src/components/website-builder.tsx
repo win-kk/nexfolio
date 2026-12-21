@@ -121,7 +121,7 @@ function WebsiteEditor() {
         user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
       }, { onConflict: "user_id" });
       if (error) throw error;
-      setNotice("Your portfolio changes are saved to your account. It is still private.");
+      setNotice(isPublic ? "Your portfolio changes are saved and the public page is updated." : "Your portfolio changes are saved to your account. It remains private.");
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not save your portfolio.");
     } finally { setSaving(false); }
