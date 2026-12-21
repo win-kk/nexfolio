@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public-server";
 
 type PageProps = { params: Promise<{ slug: string }> };
 function safeExternalUrl(value: unknown): string | null {
@@ -21,7 +21,7 @@ export default async function PublicPortfolioPage({ params }: PageProps) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) notFound();
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data: website } = await supabase
       .from("websites")
       .select("title,theme,content")
