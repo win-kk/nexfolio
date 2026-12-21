@@ -13,6 +13,7 @@ import {
 
 type Experience = { id: string | number; role: string; company: string; location: string; start: string; end: string; description: string };
 type Education = { id: string | number; school: string; degree: string; field: string; start: string; end: string };
+type ProfileProject = { id: string | number; title: string; description: string; projectUrl: string; technologies: string };
 
 const fieldClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50";
 const labelClass = "text-[11px] font-semibold text-slate-600";
@@ -28,6 +29,7 @@ export default function ProfileEditor() {
   const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.", !accountMode);
   const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving", !accountMode);
   const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "", !accountMode);
+  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", [], !accountMode);
   const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "", !accountMode);
   const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "", !accountMode);
   const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "", !accountMode);
@@ -53,7 +55,7 @@ export default function ProfileEditor() {
         setFirstName(""); setLastName(""); setHeadline(""); setEmail(user.email ?? "");
         setLocation(""); setWebsite(""); setSummary(""); setSkills(""); setProjects("");
         setCertifications(""); setLanguages(""); setSocialLinks("");
-        setExperiences([]); setEducation([]);
+        setExperiences([]); setEducation([]); setProfileProjects([]);
         const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: projectRows, error: projectError }] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
@@ -69,6 +71,7 @@ export default function ProfileEditor() {
           setFirstName(profile.first_name ?? ""); setLastName(profile.last_name ?? "");
           setHeadline(profile.headline ?? ""); setEmail(profile.email ?? user.email ?? "");
           setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? ""); setProjects((projectRows ?? []).map((item: any) => item.title).filter(Boolean).join("\n") || profile.projects_text || "");
+          setProfileProjects((projectRows ?? []).map((item: any) => ({ id: item.id, title: item.title ?? "", description: item.description ?? "", projectUrl: item.project_url ?? "", technologies: Array.isArray(item.technologies) ? item.technologies.join(", ") : "" })));
           setSummary(profile.summary ?? ""); setSkills(Array.isArray(profile.skills) ? profile.skills.join(", ") : "");
           setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
           setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
@@ -170,7 +173,13 @@ export default function ProfileEditor() {
                   school: item.school, degree: item.degree, field: item.field,
                   start_date: item.start, end_date: item.end, sort_order: index,
                 })),
-                p_projects: projects.split("\n").map((title) => title.trim()).filter(Boolean).map((title, index) => ({ title, sort_order: index })),
+                p_projects: profileProjects.filter((item) => item.title.trim()).map((item, index) => ({
+                  title: item.title.trim(),
+                  description: item.description.trim(),
+                  project_url: item.projectUrl.trim(),
+                  technologies: item.technologies.split(",").map((value) => value.trim()).filter(Boolean),
+                  sort_order: index,
+                })),
               });
               if (saveError) throw saveError;
             } catch (cause) {
