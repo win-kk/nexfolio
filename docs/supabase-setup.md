@@ -15,7 +15,7 @@ The public anon key is designed for browser applications. Row Level Security (RL
 
 ## 2. Create the database
 
-In Supabase, open **SQL Editor → New query** and run every SQL migration in `supabase/migrations/` in numeric order: `0001_initial_schema.sql`, `0002_public_portfolio_profile_privacy.sql`, `0003_public_portfolio_content_minimization.sql`, then `0004_sync_portfolio_from_master_profile.sql`. Do not skip or reorder migrations.
+In Supabase, open **SQL Editor → New query** and run every SQL migration in `supabase/migrations/` in numeric order: `0001_initial_schema.sql`, `0002_public_portfolio_profile_privacy.sql`, `0003_public_portfolio_content_minimization.sql`, then `0004_sync_portfolio_from_master_profile.sql` and `0005_enforce_portfolio_section_privacy.sql`. Do not skip or reorder migrations.
 
 The migration creates one master profile per user, structured experience/education/project records, multiple independent resumes, one portfolio website per user, owner-only RLS policies, explicit public-read policies for published documents, and an empty-profile signup trigger.
 
@@ -32,5 +32,5 @@ Email/password sign-in, signup, Google OAuth initiation, and the auth callback U
 - Profiles and career history are private and owner-only.
 - A resume is public only when `is_public = true` and it has a non-null slug.
 - A website is public only when `is_public = true` and it has a non-null slug.
-- Public pages read dedicated resume/website content snapshots, never private profile tables directly. Portfolio snapshots are minimized to rendered fields and omit internal owner IDs, row IDs, and timestamps.
+- Public pages read dedicated resume/website content snapshots, never private profile tables directly. Portfolio snapshots are minimized to rendered fields and omit internal owner IDs, row IDs, and timestamps. Disabled sections are also scrubbed from stored public JSON, not merely hidden by the page renderer.
 - Unpublishing sets `is_public = false`; public routes must stop returning the document.
