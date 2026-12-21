@@ -23,14 +23,14 @@ export default async function PublicPortfolioPage({ params }: PageProps) {
   try {
     const supabase = createPublicClient();
     const { data: website } = await supabase
-      .from("websites")
-      .select("title,theme,content")
+      .from("website_publications")
+      .select("title,theme,published_snapshot,visibility")
       .eq("slug", slug)
-      .eq("is_public", true)
+      .eq("visibility", "public")
       .maybeSingle();
 
     if (!website) notFound();
-    const content: Record<string, any> = website.content ?? {};
+    const content: Record<string, any> = website.published_snapshot ?? {};
     const accent = themes[website.theme ?? content.theme] ?? themes.navy;
     const projects = Array.isArray(content.projects) && content.projects.length > 0 ? content.projects : (Array.isArray(content.profileProjects) ? content.profileProjects : []);
     const enabled = Array.isArray(content.enabled) ? content.enabled : ["About me","Selected projects"];
