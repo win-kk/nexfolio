@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
   Info, Save, Sparkles, Trash2, UserRound,
@@ -35,7 +36,7 @@ export default function ProfileEditor() {
   const [accountLoading, setAccountLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [accountError, setAccountError] = useState("");
-  const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [profileCreated, setProfileCreated] = useProfileStatus();
   const [validationMessage, setValidationMessage] = useState("");
   useEffect(() => {
     let active = true;
