@@ -68,7 +68,7 @@ export default function ProfileEditor() {
           setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
           setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
           setSocialLinks(Array.isArray(profile.social_links) ? profile.social_links.join(", ") : "");
-          setProfileCreated(Boolean(profile.first_name && profile.headline));
+          setProfileCreated(Boolean(profile.first_name && profile.last_name && profile.headline && Array.isArray(profile.skills) && profile.skills.length && ((work ?? []).length || (study ?? []).length)));
         }
         setExperiences((work ?? []).map((item: any) => ({ id: item.id, role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start: item.start_date ?? "", end: item.end_date ?? "", description: item.description ?? "" })));
         setEducation((study ?? []).map((item: any) => ({ id: item.id, school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start: item.start_date ?? "", end: item.end_date ?? "" })));
