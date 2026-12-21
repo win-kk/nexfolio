@@ -40,6 +40,7 @@ export default function ProfileEditor() {
   useEffect(() => {
     let active = true;
     async function loadAccountProfile() {
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) { setAccountLoading(false); return; }
       try {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
