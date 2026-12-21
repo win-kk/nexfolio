@@ -67,8 +67,14 @@ function WebsiteEditor() {
           if (typeof saved.visibility === "string") setVisibility(saved.visibility);
           if (Array.isArray(saved.enabled)) setEnabled(saved.enabled);
           if (Array.isArray(saved.projects)) setProjects(saved.projects);
-          const refreshedContent = { ...saved, profile: accountProfile ?? {}, experiences: work ?? [], education: study ?? [] };
-          const { error: syncError } = await supabase.from("websites").update({ content: refreshedContent }).eq("user_id", user.id);
+          const refreshedContent = {
+            ...saved,
+            title: saved.titleLinked ? [accountProfile?.first_name, accountProfile?.last_name].filter(Boolean).join(" ") : saved.title,
+            headline: saved.headlineLinked ? accountProfile?.headline ?? saved.headline : saved.headline,
+            about: saved.aboutLinked ? accountProfile?.summary ?? saved.about : saved.about,
+            profile: accountProfile ?? {}, experiences: work ?? [], education: study ?? [],
+          };
+          const { error: syncError } = await supabase.from("websites").update({ title: refreshedContent.title, content: refreshedContent }).eq("user_id", user.id);
           if (syncError) throw syncError;
           if (typeof saved.publishedPreview === "boolean") setPublishedPreview(saved.publishedPreview);
         }
