@@ -24,10 +24,25 @@ export function useDemoState<T>(key: string, initialValue: T): [T, Dispatch<SetS
     if (!ready) return;
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
+      window.dispatchEvent(new Event("nexfolio-demo-state-change"));
     } catch {
       // Storage may be disabled or full; the current session remains interactive.
     }
   }, [key, ready, value]);
+
+  useEffect(() => {
+    function syncFromLocalStorage() {
+      try {
+        const stored = window.localStorage.getItem(key);
+        if (stored === null) return;
+        setValue((current) => JSON.stringify(current) === stored ? current : JSON.parse(stored) as T);
+      } catch {
+        // Ignore unavailable storage or invalid demo data.
+      }
+    }
+    window.addEventListener("nexfolio-demo-state-change", syncFromLocalStorage);
+    return () => window.removeEventListener("nexfolio-demo-state-change", syncFromLocalStorage);
+  }, [key]);
 
   return [value, setValue];
 }
