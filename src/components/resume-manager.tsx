@@ -300,15 +300,20 @@ export default function ResumeManager() {
   }
 
   async function deleteResume(id: string | number) {
+    const original = resumes.find((item) => item.id === id);
     setResumes((items) => items.filter((item) => item.id !== id));
     if (!accountMode) return;
     try {
       const supabase = createClient();
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Your session expired. Sign in again.");
-      const { error } = await supabase.from("resumes").delete().eq("id", id).eq("user_id", user.id);
+      const { error, count } = await supabase.from("resumes").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
       if (error) throw error;
-    } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not delete this resume."); }
+      if (count === 0) throw new Error("This resume could not be found or is no longer available to your account.");
+    } catch (cause) {
+      if (original) setResumes((items) => items.some((item) => item.id === id) ? items : [original, ...items]);
+      setAccountError(cause instanceof Error ? cause.message : "Could not delete this resume.");
+    }
   }
 
   if (accountLoading) return <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800">Loading your saved resumes…</div>;
