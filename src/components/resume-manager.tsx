@@ -266,7 +266,7 @@ export default function ResumeManager() {
     }
     setResumes((items) => items.map((item) => item.id === selected.id ? { ...item, sections: draftSections, profileSnapshot: nextSnapshot, document: nextDocument, updated: "Just now" } : item));
     setEditingContent(false);
-    setNotice("Your tailored summary, skills, experience, education, and projects have been saved to this resume only.");
+    setNotice("Your tailored content and section choices have been saved to this resume only.");
   }
 
   async function updateFromProfile(id: string | number) {
