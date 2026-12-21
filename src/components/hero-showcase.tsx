@@ -9,7 +9,7 @@ export default function HeroShowcase() {
   const [front, setFront] = useState<Page>("portfolio");
 
   return (
-    <div className="relative mx-auto w-full max-w-[650px] px-1 pb-8 pt-5 sm:px-3 sm:pt-8">
+    <div className="relative mx-auto w-full max-w-[650px] -translate-y-7 px-1 pb-4 pt-0 sm:-translate-y-9 sm:px-3">
       <div className="relative mx-auto h-[455px] w-full max-w-[590px] sm:h-[520px]">
         {/* Resume: a clean, realistic A4 document cover behind the portfolio. */}
         <button
