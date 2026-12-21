@@ -46,6 +46,11 @@ export default function ProfileEditor() {
         if (!active) return;
         if (!user) { setAccountLoading(false); return; }
         setAccountMode(true);
+        setProfileCreated(false);
+        setFirstName(""); setLastName(""); setHeadline(""); setEmail(user.email ?? "");
+        setLocation(""); setWebsite(""); setSummary(""); setSkills(""); setProjects("");
+        setCertifications(""); setLanguages(""); setSocialLinks("");
+        setExperiences([]); setEducation([]);
         const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
@@ -58,7 +63,7 @@ export default function ProfileEditor() {
         if (profile) {
           setFirstName(profile.first_name ?? ""); setLastName(profile.last_name ?? "");
           setHeadline(profile.headline ?? ""); setEmail(profile.email ?? user.email ?? "");
-          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? "");
+          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? ""); setProjects(profile.projects_text ?? "");
           setSummary(profile.summary ?? ""); setSkills(Array.isArray(profile.skills) ? profile.skills.join(", ") : "");
           setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
           setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
@@ -144,7 +149,7 @@ export default function ProfileEditor() {
               if (!user) throw new Error("Your session has expired. Sign in again to save your profile.");
               const { error: profileError } = await supabase.from("profiles").upsert({
                 id: user.id, first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
-                email: email.trim(), location: location.trim(), website_url: website.trim(), summary: summary.trim(),
+                email: email.trim(), location: location.trim(), website_url: website.trim(), projects_text: projects.trim(), summary: summary.trim(),
                 skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
                 certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
                 languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
