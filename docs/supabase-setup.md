@@ -15,7 +15,7 @@ The public anon key is designed for browser applications. Row Level Security (RL
 
 ## 2. Create the database
 
-In Supabase, open **SQL Editor → New query**, paste `supabase/migrations/0001_initial_schema.sql`, and run it.
+In Supabase, open **SQL Editor → New query** and run every SQL migration in `supabase/migrations/` in numeric order: `0001_initial_schema.sql`, `0002_public_portfolio_profile_privacy.sql`, `0003_public_portfolio_content_minimization.sql`, then `0004_sync_portfolio_from_master_profile.sql`. Do not skip or reorder migrations.
 
 The migration creates one master profile per user, structured experience/education/project records, multiple independent resumes, one portfolio website per user, owner-only RLS policies, explicit public-read policies for published documents, and an empty-profile signup trigger.
 
@@ -25,12 +25,12 @@ In **Authentication → URL Configuration**, set the Site URL to the deployed Ne
 
 ## Implementation boundary
 
-Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. The master Profile editor loads and saves the authenticated user’s profile, experience, and education records through an atomic database function. Resume creation, editing, deletion, profile refresh, and independent content snapshots persist in Supabase. The one-per-user portfolio is also stored in Supabase, with an explicit Save changes action and profile-linked sections refreshed from the master profile. The profile-first workspace gate checks the authenticated account rather than relying only on browser-local state. Public resume and portfolio routes now read only explicitly published content. Public resumes include a print-to-PDF action. These features still require a configured Supabase project and end-to-end testing before production use.
+Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. The master Profile editor loads and saves the authenticated user’s profile, experience, and education records through an atomic database function. Resume creation, editing, deletion, profile refresh, and independent content snapshots persist in Supabase. The one-per-user portfolio is also stored in Supabase, with an explicit Save changes action. Database triggers keep profile-linked website fields and career sections synchronized immediately when the master profile changes, while preserving custom website copy and projects. The profile-first workspace gate checks the authenticated account rather than relying only on browser-local state. Public resume and portfolio routes now read only explicitly published content. Public resumes include a print-to-PDF action. These features still require a configured Supabase project and end-to-end testing before production use.
 
 ## Privacy model
 
 - Profiles and career history are private and owner-only.
 - A resume is public only when `is_public = true` and it has a non-null slug.
 - A website is public only when `is_public = true` and it has a non-null slug.
-- Public pages must read dedicated resume/website content snapshots, never private profile tables directly.
+- Public pages read dedicated resume/website content snapshots, never private profile tables directly. Portfolio snapshots are minimized to rendered fields and omit internal owner IDs, row IDs, and timestamps.
 - Unpublishing sets `is_public = false`; public routes must stop returning the document.
