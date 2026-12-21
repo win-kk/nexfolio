@@ -51,7 +51,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
         if (!user) { setAccountLoading(false); return; }
         setAccountMode(true);
         const [{ data, error }, { data: accountProfile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: profileProjects, error: projectsError }] = await Promise.all([
-          supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle(),
+          supabase.from("website_publications").select("*").eq("user_id", user.id).maybeSingle(),
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
@@ -62,9 +62,9 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
         if (workError) throw workError;
         if (studyError) throw studyError;
         if (projectsError) throw projectsError;
-        if (data?.content) {
-          setPublicSlug(data.slug ?? null); setIsPublic(Boolean(data.is_public));
-          const saved = data.content;
+        if (data?.draft_content) {
+          setPublicSlug(data.slug ?? null); setIsPublic(data.visibility === "public");
+          const saved = data.draft_content;
           if (typeof saved.title === "string") { const linked = Boolean(saved.titleLinked); setTitleLinked(linked); setTitle(linked ? [accountProfile?.first_name, accountProfile?.last_name].filter(Boolean).join(" ") : saved.title); }
           if (typeof saved.headline === "string") { const linked = Boolean(saved.headlineLinked); setHeadlineLinked(linked); setHeadline(linked ? accountProfile?.headline ?? saved.headline : saved.headline); }
           if (typeof saved.about === "string") { const linked = Boolean(saved.aboutLinked); setAboutLinked(linked); setAbout(linked ? accountProfile?.summary ?? saved.about : saved.about); }
@@ -262,7 +262,7 @@ export default function WebsiteBuilder() {
         if (error) throw error;
         if (profileError) throw profileError;
         if (profile) setAccountProfile(profile);
-        if (data) { setSelectedTemplate(data.template ?? "navy"); setTheme(data.template ?? "navy"); setWebsiteCreated(true); }
+        if (data) { setSelectedTemplate(data.theme ?? "navy"); setTheme(data.theme ?? "navy"); setWebsiteCreated(true); }
         else { setWebsiteCreated(false); }
       } catch (cause) {
         if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your website.");
@@ -307,7 +307,7 @@ export default function WebsiteBuilder() {
       // its slug, and its current publication state.
       const { data: existingWebsite, error: existingError } = await supabase
         .from("websites")
-        .select("content")
+        .select("draft_content")
         .eq("user_id", user.id)
         .maybeSingle();
       if (existingError) throw existingError;
@@ -316,12 +316,13 @@ export default function WebsiteBuilder() {
         const { error } = await supabase.from("websites").update({
           template,
           theme: template,
-          content: { ...(existingWebsite.content ?? {}), theme: template },
+          draft_content: { ...(existingWebsite.draft_content ?? {}), theme: template },
+          theme_configuration: { theme },
         }).eq("user_id", user.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("websites").insert({
-          user_id: user.id, title: content.title, template, theme: template, content, is_public: false,
+          user_id: user.id, title: content.title, theme: template, theme_configuration: { theme: template }, draft_content: content, selected_sections: enabledSections, visibility: "private", slug: content.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8),
         });
         if (error) throw error;
       }
