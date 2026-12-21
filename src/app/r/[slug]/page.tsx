@@ -30,7 +30,7 @@ export default async function PublicResumePage({ params }: PageProps) {
     return (
       <main className="min-h-screen bg-[#f4f1eb] px-4 py-8 text-slate-900 sm:px-8">
         <div className="mx-auto max-w-[850px]"><PrintButton /></div>
-        <article className="mx-auto max-w-[850px] border border-slate-200 bg-white px-7 py-9 shadow-xl sm:px-14 sm:py-12 print:max-w-none print:border-0 print:p-0 print:shadow-none">
+        <article className={`resume-document resume-template-${(resume.template || "Professional").toLowerCase()} mx-auto max-w-[850px] border border-slate-200 bg-white px-7 py-9 shadow-xl sm:px-14 sm:py-12 print:max-w-none print:border-0 print:p-0 print:shadow-none`}>
           <header className="border-b-2 border-slate-800 pb-6">
             <h1 className="text-3xl font-bold tracking-tight">{fullName}</h1>
             <p className="mt-2 text-sm font-semibold text-slate-600">{profile.headline || snapshot.headline || resume.target_role}</p>
