@@ -25,7 +25,7 @@ In **Authentication → URL Configuration**, set the Site URL to the deployed Ne
 
 ## Implementation boundary
 
-This foundation adds the database schema, Supabase browser/server clients, and session-refresh middleware. It does not yet provide a complete sign-in UI, profile CRUD integration, or public publishing routes. Those are subsequent implementation tasks and must be tested before production use.
+Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. Profile CRUD integration, authenticated workspace data loading, and public publishing routes are not complete yet. Those are subsequent implementation tasks and must be tested before production use.
 
 ## Privacy model
 
