@@ -1,3 +1,4 @@
+import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 
 /** Anonymous server client for public pages; never forwards a visitor's auth cookies. */
