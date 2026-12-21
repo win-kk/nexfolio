@@ -28,7 +28,7 @@ export default function Home() {
           <div className="relative z-10 max-w-2xl">
             
             <h1 className="nx-display text-[clamp(2rem,7vw,4.65rem)] leading-[1.02]"> <span className="block whitespace-nowrap">YOUR CAREER.</span><span className="block whitespace-nowrap">YOUR <span className="relative inline-block text-[#e85e9e]">NEXT.<span className="absolute -bottom-1 left-0 h-2 w-full -rotate-2 bg-[#f7d96b] -z-10"/></span></span></h1>
-            <p className="mt-7 max-w-lg text-lg font-medium leading-8 text-[#625d55] sm:text-xl">One career profile. Tailored resumes. A portfolio that grows with you.</p>
+            <p className="mt-7 whitespace-nowrap text-[clamp(.85rem,2.15vw,1.9rem)] font-semibold leading-tight tracking-tight text-[#625d55]">One career profile. Tailored resumes. A portfolio that grows with you.</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link href="/dashboard" className="nx-button">Build your next <ArrowRight size={17}/></Link>
               <a href="#product" className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-black underline decoration-2 underline-offset-4 transition hover:bg-white">See how it works <ArrowUpRight size={15}/></a>
@@ -42,7 +42,7 @@ export default function Home() {
 
       <section id="product" className="border-y-2 border-[#171717] bg-[#fffdf8] py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8"><div className="min-w-0"><p className="text-xs font-black uppercase tracking-[.2em] text-[#8a5d8f]">THE CONNECTED CAREER WORKSPACE</p><h2 className="nx-display mt-1 whitespace-nowrap text-[clamp(1.05rem,3.5vw,2.8rem)] leading-tight">Everything starts with <span className="text-[#e85e9e]">your profile.</span></h2></div><p className="max-w-md text-sm font-medium leading-6 text-[#625d55] lg:shrink-0">One home for the details behind your career. Reuse them wherever your next opportunity takes you.</p></div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8"><div className="min-w-0"><p className="text-xs font-black uppercase tracking-[.2em] text-[#8a5d8f]">THE CONNECTED CAREER WORKSPACE</p><h2 className="nx-display mt-1 whitespace-nowrap text-[clamp(1.05rem,3.5vw,2.8rem)] leading-tight">Everything starts with <span className="text-[#e85e9e]">your profile.</span></h2></div></div>
           <div className="mt-7 grid gap-5 md:grid-cols-3">
             {features.map(({icon:Icon,number,title,body,tone})=><article key={title} className={`nx-card nx-hover ${tone} flex min-h-[220px] flex-col p-6 sm:p-7`}><div className="flex items-center justify-between"><span className="nx-chip">{number} / 03</span><Icon size={25}/></div><div className="mt-auto pt-10"><h3 className="nx-display text-2xl leading-tight">{title}</h3><p className="mt-3 max-w-xs text-sm font-medium leading-6 text-[#3f3b36]">{body}</p></div></article>)}
           </div>
