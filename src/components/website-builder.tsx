@@ -79,10 +79,10 @@ function WebsiteEditor() {
             headline: saved.headlineLinked ? accountProfile?.headline ?? saved.headline : saved.headline,
             about: visibleSections.includes("About me") ? (saved.aboutLinked ? accountProfile?.summary ?? saved.about : saved.about) : "",
             profile: {
-              first_name: accountProfile?.first_name ?? "",
-              last_name: accountProfile?.last_name ?? "",
-              headline: accountProfile?.headline ?? "",
-              summary: visibleSections.includes("About me") ? accountProfile?.summary ?? "" : "",
+              first_name: "",
+              last_name: "",
+              headline: "",
+              summary: visibleSections.includes("About me") && saved.aboutLinked ? accountProfile?.summary ?? "" : "",
               skills: visibleSections.includes("Skills") ? accountProfile?.skills ?? [] : [],
               certifications: visibleSections.includes("Certifications") ? accountProfile?.certifications ?? [] : [],
               email: visibleSections.includes("Contact") ? accountProfile?.email ?? "" : "",
@@ -151,10 +151,10 @@ function WebsiteEditor() {
       if (studyError) throw studyError;
       if (projectsError) throw projectsError;
       const publicProfile = {
-        first_name: profile?.first_name ?? "",
-        last_name: profile?.last_name ?? "",
-        headline: profile?.headline ?? "",
-        summary: enabled.includes("About me") ? profile?.summary ?? "" : "",
+        first_name: "",
+        last_name: "",
+        headline: "",
+        summary: enabled.includes("About me") && aboutLinked ? profile?.summary ?? "" : "",
         skills: enabled.includes("Skills") ? profile?.skills ?? [] : [],
         certifications: enabled.includes("Certifications") ? profile?.certifications ?? [] : [],
         email: enabled.includes("Contact") ? profile?.email ?? "" : "",
@@ -289,9 +289,9 @@ export default function WebsiteBuilder() {
       if (projectsError) throw projectsError;
       const enabledSections = ["About me","Experience","Education","Skills","Selected projects"];
       const publicProfile = {
-        first_name: profile?.first_name ?? "",
-        last_name: profile?.last_name ?? "",
-        headline: profile?.headline ?? "",
+        first_name: "",
+        last_name: "",
+        headline: "",
         summary: enabledSections.includes("About me") ? profile?.summary ?? "" : "",
         skills: enabledSections.includes("Skills") ? profile?.skills ?? [] : [],
         certifications: enabledSections.includes("Certifications") ? profile?.certifications ?? [] : [],
