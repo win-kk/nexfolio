@@ -94,8 +94,8 @@ export default function ResumeManager() {
 
 
   async function createResume(template: string) {
-    const role = headline || "New role";
-    const snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
+    let role = headline || "New role";
+    let snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
     const resume: Resume = { id: Date.now(), name: (firstName + " " + lastName + " — " + template).trim(), role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now", profileSnapshot: snapshot };
     if (accountMode) {
       try {
@@ -108,6 +108,9 @@ export default function ResumeManager() {
           supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
         ]);
+        snapshot = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: Array.isArray(profile?.skills) ? profile.skills.join(", ") : "" };
+        role = snapshot.headline || "New role";
+        resume.name = (snapshot.name + " — " + template).trim(); resume.role = role; resume.profileSnapshot = snapshot;
         const content = { sections: resume.sections, profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
         const { data, error } = await supabase.from("resumes").insert({
           user_id: user.id, name: resume.name, target_role: role, purpose: resume.purpose,
@@ -128,7 +131,7 @@ export default function ResumeManager() {
   }
 
   async function updateFromProfile(id: string | number) {
-    const snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
+    let snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
     if (accountMode) {
       try {
         const supabase = createClient();
@@ -140,6 +143,7 @@ export default function ResumeManager() {
           supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
           supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
         ]);
+        snapshot = { name: [profile?.first_name, profile?.last_name].filter(Boolean).join(" "), headline: profile?.headline ?? "", summary: profile?.summary ?? "", skills: Array.isArray(profile?.skills) ? profile.skills.join(", ") : "" };
         const current = resumes.find((item) => item.id === id);
         const content = { sections: current?.sections ?? [], profile: profile ?? {}, experiences: work ?? [], education: study ?? [], projects: projects ?? [], profileSnapshot: snapshot };
         const { error } = await supabase.from("resumes").update({ content }).eq("id", id).eq("user_id", user.id);
