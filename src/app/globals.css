@@ -108,3 +108,47 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .nex-app .nx-card-yellow { background:var(--nx-yellow) !important; }
 .nex-app .nx-card-green { background:var(--nx-green) !important; }
 .nex-app .nx-card-purple { background:var(--nx-purple) !important; }
+
+
+/* Resume template identity is shared by the live preview and printable document. */
+.resume-document { border-top: 7px solid #243b53; }
+.resume-document > header { border-color: #243b53; }
+.resume-template-modern { border-top-color: #527b9b; }
+.resume-template-modern > header { border-color: #527b9b; }
+.resume-template-minimal { border-top: 2px solid #777; }
+.resume-template-minimal > header { border-color: #d5d5d5; }
+.resume-template-executive { border-top-color: #8b6b45; }
+.resume-template-executive > header { border-color: #8b6b45; }
+@media print {
+  .resume-document { break-inside: auto; }
+  .resume-document section, .resume-document header { break-inside: avoid; }
+}
+
+
+/* Keep the public shared resume visually consistent with its chosen template. */
+.resume-document { border-top: 7px solid #243b53; }
+.resume-document > header { border-color: #243b53; }
+.resume-template-modern { border-top-color: #527b9b; }
+.resume-template-modern > header { border-color: #527b9b; }
+.resume-template-minimal { border-top: 2px solid #777; }
+.resume-template-minimal > header { border-color: #d5d5d5; }
+.resume-template-executive { border-top-color: #8b6b45; }
+.resume-template-executive > header { border-color: #8b6b45; }
+
+.template-executive { border-top:7px solid #8b6b45; border-left:5px solid #e8dfd2; }
+
+
+/* The Executive resume uses a real two-column document layout, not only a thumbnail. */
+.resume-template-executive {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  column-gap: 2rem;
+  row-gap: 1.5rem;
+  align-content: start;
+}
+.resume-template-executive > header { grid-column: 1 / -1; }
+.resume-template-executive > section { margin-top: 0 !important; }
+@media (max-width: 640px) {
+  .resume-template-executive { grid-template-columns: minmax(0, 1fr); }
+  .resume-template-executive > header { grid-column: auto; }
+}

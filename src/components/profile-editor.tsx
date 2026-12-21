@@ -1,30 +1,93 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
   Info, Save, Sparkles, Trash2, UserRound,
 } from "lucide-react";
 
-type Experience = { id: number; role: string; company: string; location: string; start: string; end: string; description: string };
-type Education = { id: number; school: string; degree: string; field: string; start: string; end: string };
+type Experience = { id: string | number; role: string; company: string; location: string; start: string; end: string; description: string };
+type Education = { id: string | number; school: string; degree: string; field: string; start: string; end: string };
+type ProfileProject = { id: string | number; title: string; description: string; projectUrl: string; technologies: string };
 
 const fieldClass = "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-50";
 const labelClass = "text-[11px] font-semibold text-slate-600";
 
 export default function ProfileEditor() {
-  const [firstName, setFirstName] = useDemoState("nexfolio-demo-first-name", "Alex");
-  const [lastName, setLastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
-  const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
-  const [email, setEmail] = useDemoState("nexfolio-demo-email", "alex.morgan@example.com");
-  const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand");
-  const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com");
-  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.");
-  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");
-  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
-  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
+  const [accountMode, setAccountMode] = useState(false);
+  const [firstName, setFirstName] = useDemoState("nexfolio-demo-first-name", "Alex", !accountMode);
+  const [lastName, setLastName] = useDemoState("nexfolio-demo-last-name", "Morgan", !accountMode);
+  const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer", !accountMode);
+  const [email, setEmail] = useDemoState("nexfolio-demo-email", "alex.morgan@example.com", !accountMode);
+  const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand", !accountMode);
+  const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com", !accountMode);
+  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.", !accountMode);
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving", !accountMode);
+  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "", !accountMode);
+  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", [], !accountMode);
+  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "", !accountMode);
+  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "", !accountMode);
+  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "", !accountMode);
+  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }], !accountMode);
+  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }], !accountMode);
   const [saved, setSaved] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [accountError, setAccountError] = useState("");
+  const [profileCreated, setProfileCreated] = useProfileStatus();
+  const [validationMessage, setValidationMessage] = useState("");
+  useEffect(() => {
+    let active = true;
+    async function loadAccountProfile() {
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) { setAccountLoading(false); return; }
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!active) return;
+        if (!user) { setAccountLoading(false); return; }
+        setAccountMode(true);
+        setProfileCreated(false);
+        setFirstName(""); setLastName(""); setHeadline(""); setEmail(user.email ?? "");
+        setLocation(""); setWebsite(""); setSummary(""); setSkills(""); setProjects("");
+        setCertifications(""); setLanguages(""); setSocialLinks("");
+        setExperiences([]); setEducation([]); setProfileProjects([]);
+        const [{ data: profile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: projectRows, error: projectError }] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase.from("experiences").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("educations").select("*").eq("user_id", user.id).order("sort_order"),
+          supabase.from("projects").select("*").eq("user_id", user.id).order("sort_order"),
+        ]);
+        if (profileError) throw profileError;
+        if (workError) throw workError;
+        if (studyError) throw studyError;
+        if (projectError) throw projectError;
+        if (!active) return;
+        if (profile) {
+          setFirstName(profile.first_name ?? ""); setLastName(profile.last_name ?? "");
+          setHeadline(profile.headline ?? ""); setEmail(profile.email ?? user.email ?? "");
+          setLocation(profile.location ?? ""); setWebsite(profile.website_url ?? ""); setProjects((projectRows ?? []).map((item: any) => item.title).filter(Boolean).join("\n") || profile.projects_text || "");
+          setProfileProjects((projectRows ?? []).map((item: any) => ({ id: item.id, title: item.title ?? "", description: item.description ?? "", projectUrl: item.project_url ?? "", technologies: Array.isArray(item.technologies) ? item.technologies.join(", ") : "" })));
+          setSummary(profile.summary ?? ""); setSkills(Array.isArray(profile.skills) ? profile.skills.join(", ") : "");
+          setCertifications(Array.isArray(profile.certifications) ? profile.certifications.join(", ") : "");
+          setLanguages(Array.isArray(profile.languages) ? profile.languages.join(", ") : "");
+          setSocialLinks(Array.isArray(profile.social_links) ? profile.social_links.join(", ") : "");
+          setProfileCreated(Boolean(profile.first_name && profile.last_name && profile.headline && Array.isArray(profile.skills) && profile.skills.length && ((work ?? []).length || (study ?? []).length)));
+        }
+        setExperiences((work ?? []).map((item: any) => ({ id: item.id, role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start: item.start_date ?? "", end: item.end_date ?? "", description: item.description ?? "" })));
+        setEducation((study ?? []).map((item: any) => ({ id: item.id, school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start: item.start_date ?? "", end: item.end_date ?? "" })));
+      } catch (cause) {
+        if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your saved profile.");
+      } finally { if (active) setAccountLoading(false); }
+    }
+    loadAccountProfile();
+    return () => { active = false; };
+  }, [setCertifications, setEducation, setEmail, setExperiences, setFirstName, setHeadline, setLanguages, setLastName, setLocation, setProfileCreated, setProfileProjects, setProjects, setSkills, setSocialLinks, setSummary, setWebsite]);
+
 
   const completion = useMemo(() => {
     const checks = [firstName, lastName, headline, email, location, summary, skills, experiences.length ? "yes" : "", education.length ? "yes" : ""];
@@ -34,14 +97,15 @@ export default function ProfileEditor() {
   function changed<T>(setter: (value: T) => void, value: T) {
     setter(value);
     setSaved(false);
+    setValidationMessage("");
   }
 
-  function updateExperience(id: number, key: Exclude<keyof Experience, "id">, value: string) {
+  function updateExperience(id: string | number, key: Exclude<keyof Experience, "id">, value: string) {
     setExperiences((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
 
-  function updateEducation(id: number, key: Exclude<keyof Education, "id">, value: string) {
+  function updateEducation(id: string | number, key: Exclude<keyof Education, "id">, value: string) {
     setEducation((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
     setSaved(false);
   }
@@ -56,6 +120,16 @@ export default function ProfileEditor() {
     setSaved(false);
   }
 
+  function addProfileProject() {
+    setProfileProjects((items) => [...items, { id: Date.now(), title: "", description: "", projectUrl: "", technologies: "" }]);
+    setSaved(false);
+  }
+
+  function updateProfileProject(id: string | number, key: Exclude<keyof ProfileProject, "id">, value: string) {
+    setProfileProjects((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
+    setSaved(false);
+  }
+
   return (
     <div className="space-y-7">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -67,13 +141,65 @@ export default function ProfileEditor() {
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-500"><span className="h-2 w-2 rounded-full bg-amber-400" /> Private by default</div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+      {accountLoading && <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">Checking your account profile…</div>}
+      {accountError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{accountError}</div>}
+      {!accountMode && <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
         <Info size={17} className="mt-0.5 shrink-0 text-amber-700" />
         <div><p className="text-xs font-bold text-amber-900">Preview editor</p><p className="mt-1 text-[11px] leading-5 text-amber-800">This is a sample profile for the public demo. Your edits are saved only in this browser using local storage; no account or shared database is involved.</p></div>
-      </div>
+      </div>}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <form onSubmit={(event) => { event.preventDefault(); setSaved(true); }} className="space-y-5">
+        <form onSubmit={async (event) => {
+          event.preventDefault();
+          const hasName = Boolean(firstName.trim() && lastName.trim());
+          const hasCareerEntry = experiences.some((item) => item.role.trim() || item.company.trim()) || education.some((item) => item.school.trim() || item.degree.trim());
+          const hasSkills = Boolean(skills.trim());
+          if (!hasName || !headline.trim() || !hasCareerEntry || !hasSkills) {
+            setValidationMessage("Add your name, professional headline, at least one education or experience entry, and skills.");
+            setSaved(false); return;
+          }
+          setValidationMessage(""); setAccountError("");
+          if (accountMode) {
+            setSaving(true);
+            try {
+              const supabase = createClient();
+              const { data: { user } } = await supabase.auth.getUser();
+              if (!user) throw new Error("Your session has expired. Sign in again to save your profile.");
+              const { error: saveError } = await supabase.rpc("save_master_profile", {
+                p_profile: {
+                  first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
+                  email: email.trim(), location: location.trim(), website_url: website.trim(),
+                  projects_text: profileProjects.map((item) => item.title.trim()).filter(Boolean).join("\n") || projects.trim(), summary: summary.trim(),
+                  skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
+                  certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
+                  languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
+                  social_links: socialLinks.split(",").map((v) => v.trim()).filter(Boolean),
+                },
+                p_experiences: experiences.filter((item) => item.role.trim() || item.company.trim()).map((item, index) => ({
+                  role: item.role, company: item.company, location: item.location,
+                  start_date: item.start, end_date: item.end, description: item.description, sort_order: index,
+                })),
+                p_educations: education.filter((item) => item.school.trim() || item.degree.trim()).map((item, index) => ({
+                  school: item.school, degree: item.degree, field: item.field,
+                  start_date: item.start, end_date: item.end, sort_order: index,
+                })),
+                p_projects: profileProjects.filter((item) => item.title.trim()).map((item, index) => ({
+                  title: item.title.trim(),
+                  description: item.description.trim(),
+                  project_url: item.projectUrl.trim(),
+                  technologies: item.technologies.split(",").map((value) => value.trim()).filter(Boolean),
+                  sort_order: index,
+                })),
+              });
+              if (saveError) throw saveError;
+            } catch (cause) {
+              setAccountError(cause instanceof Error ? cause.message : "Could not save your profile.");
+              setSaving(false); return;
+            }
+            setSaving(false);
+          }
+          setProfileCreated(true); setSaved(true);
+        }} className="space-y-5">
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4"><span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-700"><UserRound size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Personal information</h2><p className="mt-0.5 text-[10px] text-slate-500">How people can identify and contact you.</p></div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -108,9 +234,37 @@ export default function ProfileEditor() {
             <p className="mt-2 text-[10px] text-slate-400">You’ll be able to organize skills into groups and select which ones appear on each resume.</p>
           </section>
 
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div><h2 className="text-sm font-bold text-[#142D52]">Projects</h2><p className="mt-1 text-[10px] text-slate-500">Add project details once and reuse them in resumes and your portfolio.</p></div>
+              <button type="button" onClick={addProfileProject} className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 hover:border-blue-200 hover:text-blue-700"><CirclePlus size={13} className="mr-1.5"/> Add project</button>
+            </div>
+            {profileProjects.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-[11px] text-slate-400">No projects added yet.</p> : <div className="mt-4 space-y-4">
+              {profileProjects.map((item,index)=><div key={item.id} className="rounded-xl border border-slate-100 p-4">
+                <div className="mb-3 flex items-center justify-between"><p className="text-[11px] font-bold text-slate-700">Project {index+1}</p><button type="button" aria-label="Remove project" onClick={()=>{setProfileProjects((items)=>items.filter((entry)=>entry.id!==item.id));setSaved(false);}} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14}/></button></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={labelClass}>Project name<input className={fieldClass} value={item.title} onChange={(e)=>updateProfileProject(item.id,"title",e.target.value)} placeholder="Project name"/></label>
+                  <label className={labelClass}>Project URL<input type="url" className={fieldClass} value={item.projectUrl} onChange={(e)=>updateProfileProject(item.id,"projectUrl",e.target.value)} placeholder="https://..."/></label>
+                  <label className={labelClass+" sm:col-span-2"}>Description<textarea className={fieldClass+" min-h-20 resize-y"} value={item.description} onChange={(e)=>updateProfileProject(item.id,"description",e.target.value)} placeholder="What did you build? What was your contribution?"/></label>
+                  <label className={labelClass+" sm:col-span-2"}>Technologies<input className={fieldClass} value={item.technologies} onChange={(e)=>updateProfileProject(item.id,"technologies",e.target.value)} placeholder="React, TypeScript, Supabase"/></label>
+                </div>
+              </div>)}
+            </div>}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pink-50 text-pink-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">More about you</h2><p className="mt-0.5 text-[10px] text-slate-500">Optional details you can complete whenever you are ready.</p></div></div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              
+              <label className={labelClass}>Certifications<input className={fieldClass} value={certifications} onChange={(e)=>changed(setCertifications,e.target.value)} placeholder="Certificates and credentials"/></label>
+              <label className={labelClass}>Languages<input className={fieldClass} value={languages} onChange={(e)=>changed(setLanguages,e.target.value)} placeholder="English, Burmese, Thai..."/></label>
+              <label className={labelClass}>Social links<input className={fieldClass} value={socialLinks} onChange={(e)=>changed(setSocialLinks,e.target.value)} placeholder="LinkedIn, GitHub, personal site"/></label>
+            </div>
+          </section>
+
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> Preview saved in this browser.</span> : "Your profile is private until you choose to publish it."}</div>
-            <button type="submit" className="inline-flex items-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> Save demo profile</button>
+            <div className="text-[11px] text-slate-500">{saved ? <span className="inline-flex items-center font-semibold text-emerald-700"><CheckCircle2 size={14} className="mr-1.5"/> {accountMode ? "Profile saved to your account." : "Profile saved in this browser."} Resumes and Website are now unlocked.</span> : "Your profile is private until you choose to publish it."}</div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage && <p role="alert" className="max-w-md text-[10px] font-semibold text-rose-700">{validationMessage}</p>}<button type="submit" disabled={saving || accountLoading} className="inline-flex items-center disabled:opacity-60 rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-700"><Save size={14} className="mr-2"/> {saving ? "Saving…" : profileCreated ? "Save profile" : "Save and unlock workspace"}</button></div>
           </div>
         </form>
 
@@ -140,5 +294,5 @@ export default function ProfileEditor() {
 }
 
 function LinkHint() {
-  return <div className="mt-4 flex items-center gap-1 text-[10px] font-bold text-blue-700">AI writing assistance <ArrowUpRight size={12}/><span className="ml-1 font-medium text-blue-500">Coming later</span></div>;
+  return <Link href="/dashboard/assistant?from=profile" className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold text-blue-700">Open AI career assistant <ArrowUpRight size={12}/></Link>;
 }

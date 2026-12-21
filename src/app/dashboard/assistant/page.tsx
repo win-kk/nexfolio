@@ -1,10 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { ArrowRight, CheckCircle2, ClipboardList, Lightbulb, Sparkles, Target } from "lucide-react";
 
 const skillLibrary = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Java", "Python", "SQL", "Git", "REST APIs", "Testing", "Accessibility", "Communication", "Problem solving", "Teamwork"];
+
+function mentionsSkill(text: string, skill: string) {
+  const textTokens = text.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+  const skillTokens = skill.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+  return skillTokens.length > 0 && textTokens.some((_, index) =>
+    skillTokens.every((token, offset) => textTokens[index + offset] === token),
+  );
+}
+
 const initialSkills = ["JavaScript", "TypeScript", "React", "Next.js", "Java", "SQL", "Git", "Problem solving"];
 
 export default function AssistantPage() {
@@ -13,9 +23,30 @@ export default function AssistantPage() {
   const [skills, setSkills] = useState<string[]>(initialSkills);
   const [analyzed, setAnalyzed] = useState(false);
 
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
+    let active = true;
+    async function loadProfileSkills() {
+      try {
+        const supabase = createClient();
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data, error } = await supabase.from("profiles").select("skills").eq("id", user.id).maybeSingle();
+        if (error) throw error;
+        if (!active || !data || !Array.isArray(data.skills)) return;
+        const savedSkills = new Set(data.skills.map((skill: string) => skill.trim().toLowerCase()));
+        setSkills(skillLibrary.filter((skill) => savedSkills.has(skill.toLowerCase())));
+      } catch {
+        // Keep the clearly labelled demo defaults if the account profile cannot be read.
+      }
+    }
+    loadProfileSkills();
+    return () => { active = false; };
+  }, []);
+
   const result = useMemo(() => {
     const text = description.toLowerCase();
-    const requested = skillLibrary.filter((skill) => text.includes(skill.toLowerCase()));
+    const requested = skillLibrary.filter((skill) => mentionsSkill(text, skill));
     const matched = requested.filter((skill) => skills.includes(skill));
     const gaps = requested.filter((skill) => !skills.includes(skill));
     const score = requested.length ? Math.round((matched.length / requested.length) * 100) : 0;

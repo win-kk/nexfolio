@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, FileText, Globe2, Menu, ExternalLink } from "lucide-react";
+import { ArrowUpRight, Menu, ExternalLink } from "lucide-react";
 
 type Page = "resume" | "portfolio";
 
@@ -10,7 +10,7 @@ export default function HeroShowcase() {
 
   return (
     <div className="relative mx-auto w-full max-w-[650px] px-1 pb-8 pt-5 sm:px-3 sm:pt-8">
-      <div className="relative mx-auto h-[535px] w-full max-w-[590px] sm:h-[650px]">
+      <div className="relative mx-auto h-[455px] w-full max-w-[590px] sm:h-[520px]">
         {/* Resume: a clean, realistic A4 document cover behind the portfolio. */}
         <button
           type="button"
