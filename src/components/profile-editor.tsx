@@ -120,6 +120,16 @@ export default function ProfileEditor() {
     setSaved(false);
   }
 
+  function addProfileProject() {
+    setProfileProjects((items) => [...items, { id: Date.now(), title: "", description: "", projectUrl: "", technologies: "" }]);
+    setSaved(false);
+  }
+
+  function updateProfileProject(id: string | number, key: Exclude<keyof ProfileProject, "id">, value: string) {
+    setProfileProjects((items) => items.map((item) => item.id === id ? { ...item, [key]: value } : item));
+    setSaved(false);
+  }
+
   return (
     <div className="space-y-7">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -159,7 +169,7 @@ export default function ProfileEditor() {
                 p_profile: {
                   first_name: firstName.trim(), last_name: lastName.trim(), headline: headline.trim(),
                   email: email.trim(), location: location.trim(), website_url: website.trim(),
-                  projects_text: projects.trim(), summary: summary.trim(),
+                  projects_text: profileProjects.map((item) => item.title.trim()).filter(Boolean).join("\n"), summary: summary.trim(),
                   skills: skills.split(",").map((v) => v.trim()).filter(Boolean),
                   certifications: certifications.split(",").map((v) => v.trim()).filter(Boolean),
                   languages: languages.split(",").map((v) => v.trim()).filter(Boolean),
@@ -225,9 +235,27 @@ export default function ProfileEditor() {
           </section>
 
           <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-3">
+              <div><h2 className="text-sm font-bold text-[#142D52]">Projects</h2><p className="mt-1 text-[10px] text-slate-500">Add project details once and reuse them in resumes and your portfolio.</p></div>
+              <button type="button" onClick={addProfileProject} className="inline-flex shrink-0 items-center rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-bold text-slate-600 hover:border-blue-200 hover:text-blue-700"><CirclePlus size={13} className="mr-1.5"/> Add project</button>
+            </div>
+            {profileProjects.length === 0 ? <p className="mt-4 rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-[11px] text-slate-400">No projects added yet.</p> : <div className="mt-4 space-y-4">
+              {profileProjects.map((item,index)=><div key={item.id} className="rounded-xl border border-slate-100 p-4">
+                <div className="mb-3 flex items-center justify-between"><p className="text-[11px] font-bold text-slate-700">Project {index+1}</p><button type="button" aria-label="Remove project" onClick={()=>{setProfileProjects((items)=>items.filter((entry)=>entry.id!==item.id));setSaved(false);}} className="grid h-7 w-7 place-items-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"><Trash2 size={14}/></button></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className={labelClass}>Project name<input className={fieldClass} value={item.title} onChange={(e)=>updateProfileProject(item.id,"title",e.target.value)} placeholder="Project name"/></label>
+                  <label className={labelClass}>Project URL<input type="url" className={fieldClass} value={item.projectUrl} onChange={(e)=>updateProfileProject(item.id,"projectUrl",e.target.value)} placeholder="https://..."/></label>
+                  <label className={labelClass+" sm:col-span-2"}>Description<textarea className={fieldClass+" min-h-20 resize-y"} value={item.description} onChange={(e)=>updateProfileProject(item.id,"description",e.target.value)} placeholder="What did you build? What was your contribution?"/></label>
+                  <label className={labelClass+" sm:col-span-2"}>Technologies<input className={fieldClass} value={item.technologies} onChange={(e)=>updateProfileProject(item.id,"technologies",e.target.value)} placeholder="React, TypeScript, Supabase"/></label>
+                </div>
+              </div>)}
+            </div>}
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pink-50 text-pink-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">More about you</h2><p className="mt-0.5 text-[10px] text-slate-500">Optional details you can complete whenever you are ready.</p></div></div>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className={labelClass}>Projects<input className={fieldClass} value={projects} onChange={(e)=>changed(setProjects,e.target.value)} placeholder="Project names or links"/></label>
+              
               <label className={labelClass}>Certifications<input className={fieldClass} value={certifications} onChange={(e)=>changed(setCertifications,e.target.value)} placeholder="Certificates and credentials"/></label>
               <label className={labelClass}>Languages<input className={fieldClass} value={languages} onChange={(e)=>changed(setLanguages,e.target.value)} placeholder="English, Burmese, Thai..."/></label>
               <label className={labelClass}>Social links<input className={fieldClass} value={socialLinks} onChange={(e)=>changed(setSocialLinks,e.target.value)} placeholder="LinkedIn, GitHub, personal site"/></label>
