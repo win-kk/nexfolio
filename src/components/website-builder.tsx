@@ -19,6 +19,8 @@ function WebsiteEditor() {
   const [accountLoading, setAccountLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [accountError, setAccountError] = useState("");
+  const [publicSlug, setPublicSlug] = useState<string | null>(null);
+  const [isPublic, setIsPublic] = useState(false);
   const [title, setTitle] = useDemoState("nexfolio-demo-site-title", "Alex Morgan");
   const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", "Software Engineering Student & Full-stack Developer");
   const [about, setAbout] = useDemoState("nexfolio-demo-site-about", "I enjoy turning ideas into useful digital products. I work across frontend and backend development, with a focus on accessible interfaces, maintainable code, and thoughtful user experiences.");
@@ -48,6 +50,7 @@ function WebsiteEditor() {
         const { data, error } = await supabase.from("websites").select("*").eq("user_id", user.id).maybeSingle();
         if (error) throw error;
         if (data?.content) {
+          setPublicSlug(data.slug ?? null); setIsPublic(Boolean(data.is_public));
           const saved = data.content;
           if (typeof saved.title === "string") { setTitle(saved.title); setTitleLinked(Boolean(saved.titleLinked)); }
           if (typeof saved.headline === "string") { setHeadline(saved.headline); setHeadlineLinked(Boolean(saved.headlineLinked)); }
@@ -66,6 +69,24 @@ function WebsiteEditor() {
     return () => { active = false; };
   }, []);
   
+
+  async function toggleWebsitePublication() {
+    if (!accountMode) { setAccountError("Public publishing requires a connected account."); return; }
+    try {
+      const supabase = createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Your session expired. Sign in again.");
+      const slug = publicSlug || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
+      const nextPublic = !isPublic;
+      const { error } = await supabase.from("websites").update({ slug, is_public: nextPublic }).eq("user_id", user.id);
+      if (error) throw error;
+      setPublicSlug(slug); setIsPublic(nextPublic);
+      setNotice(nextPublic ? "Your portfolio is published. Anyone with the link can view it." : "Your portfolio is now private. The public link no longer displays it.");
+    } catch (cause) {
+      setAccountError(cause instanceof Error ? cause.message : "Could not update publishing settings.");
+    }
+  }
+
   async function saveWebsite() {
     if (!accountMode) { setNotice("Demo changes are saved in this browser only."); return; }
     setSaving(true); setAccountError("");
@@ -75,7 +96,7 @@ function WebsiteEditor() {
       if (!user) throw new Error("Your session expired. Sign in again.");
       const content = { title, headline, about, theme, visibility, enabled, projects, publishedPreview, titleLinked, headlineLinked, aboutLinked };
       const { error } = await supabase.from("websites").upsert({
-        user_id: user.id, title, template: theme, theme, content, is_public: false,
+        user_id: user.id, title, template: theme, theme, content, slug: publicSlug, is_public: isPublic,
       }, { onConflict: "user_id" });
       if (error) throw error;
       setNotice("Your portfolio changes are saved to your account. It is still private.");
@@ -124,7 +145,7 @@ function WebsiteEditor() {
 
         <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><h2 className="text-sm font-bold text-[#142D52]">Visual identity</h2><p className="mt-1 text-[10px] text-slate-500">Choose a simple accent color for your website.</p><div className="mt-4 flex flex-wrap gap-3">{Object.entries(themeColors).map(([name,color])=><button key={name} onClick={()=>setTheme(name)} aria-label={name+" theme"} className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[10px] font-bold capitalize ${theme===name?"border-blue-400 bg-blue-50 text-blue-800":"border-slate-200 text-slate-500"}`}><span className="h-5 w-5 rounded-full" style={{backgroundColor:color}}/>{name}{theme===name&&<Check size={12}/>}</button>)}</div></section>
       </div>
-      <aside className="space-y-4 xl:sticky xl:top-28"><div className="rounded-2xl border border-slate-200/80 bg-white p-5"><h2 className="text-xs font-bold text-[#142D52]">Publishing settings</h2><label className="mt-4 block text-[11px] font-semibold text-slate-600">Visibility<select value={visibility} onChange={(e)=>setVisibility(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-blue-400"><option>Private</option><option disabled>Public publishing · Coming soon</option></select></label><div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-semibold text-slate-600">Your Nexfolio URL</p><p className="mt-1 break-all text-[11px] font-bold text-blue-700">nexfolio.app/u/your-profile</p><p className="mt-1 text-[9px] text-slate-400">Example URL · not reserved</p></div><button disabled className="mt-4 w-full cursor-not-allowed rounded-xl bg-slate-200 px-4 py-2.5 text-xs font-bold text-slate-500">Public publishing · Coming soon</button><p className="mt-2 text-center text-[9px] text-slate-400">Your saved portfolio remains private.</p></div><div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5"><div className="flex items-center gap-2"><LockKeyhole size={15} className="text-indigo-700"/><p className="text-xs font-bold text-[#142D52]">Unlock a full portfolio</p></div><p className="mt-2 text-[10px] leading-5 text-slate-600">Premium adds multi-page websites, detailed project pages, richer media, advanced design controls, and analytics.</p><span className="mt-3 inline-flex items-center text-[10px] font-bold text-indigo-700">Premium feature <ArrowUpRight size={12} className="ml-1"/></span></div></aside>
+      <aside className="space-y-4 xl:sticky xl:top-28"><div className="rounded-2xl border border-slate-200/80 bg-white p-5"><h2 className="text-xs font-bold text-[#142D52]">Publishing settings</h2><label className="mt-4 block text-[11px] font-semibold text-slate-600">Visibility<select value={visibility} onChange={(e)=>setVisibility(e.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs outline-none focus:border-blue-400"><option>Private</option><option disabled>Public publishing · Coming soon</option></select></label><div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-[10px] font-semibold text-slate-600">Your Nexfolio URL</p><p className="mt-1 break-all text-[11px] font-bold text-blue-700">nexfolio.app/u/your-profile</p><p className="mt-1 text-[9px] text-slate-400">Example URL · not reserved</p></div><button onClick={toggleWebsitePublication} disabled={!accountMode || saving} className="mt-4 w-full rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500">{isPublic ? "Unpublish website" : "Publish website"}</button>{isPublic && publicSlug ? <a href={`/p/${publicSlug}`} target="_blank" rel="noreferrer" className="mt-3 block break-all text-center text-[10px] font-bold text-blue-700 underline">Open public website</a> : <p className="mt-2 text-center text-[9px] text-slate-400">{accountMode ? "Publishing is optional. Your site starts private." : "Connect Supabase to publish a public link."}</p>}</div><div className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-5"><div className="flex items-center gap-2"><LockKeyhole size={15} className="text-indigo-700"/><p className="text-xs font-bold text-[#142D52]">Unlock a full portfolio</p></div><p className="mt-2 text-[10px] leading-5 text-slate-600">Premium adds multi-page websites, detailed project pages, richer media, advanced design controls, and analytics.</p><span className="mt-3 inline-flex items-center text-[10px] font-bold text-indigo-700">Premium feature <ArrowUpRight size={12} className="ml-1"/></span></div></aside>
     </div>:<div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"><div className="flex items-center justify-between border-b border-slate-100 px-5 py-3"><span className="text-[10px] font-bold text-slate-500">VISITOR PREVIEW</span><span className="text-[10px] text-slate-400">One-page digital resume</span></div><div className="mx-auto max-w-3xl px-6 py-16 sm:px-12 sm:py-20"><div className="h-1.5 w-14 rounded-full" style={{backgroundColor:themeColors[theme]}}/><h2 className="mt-6 text-4xl font-semibold tracking-[-0.05em] text-[#142D52]">{title||"Your name"}</h2><p className="mt-3 text-sm font-semibold" style={{color:themeColors[theme]}}>{headline||"Your professional headline"}</p>{enabled.includes("About me")&&<p className="mt-7 max-w-2xl text-sm leading-7 text-slate-600">{about}</p>}{enabled.filter((item)=>item!=="About me").map((section)=><section key={section} className="mt-12 border-t border-slate-100 pt-6"><h3 className="text-xs font-bold uppercase tracking-[0.14em]" style={{color:themeColors[theme]}}>{section}</h3>{section==="Selected projects"&&projects.length>0?<div className="mt-4 grid gap-3 sm:grid-cols-2">{projects.map((project)=><div key={project.id} className="rounded-xl border border-slate-100 p-4"><p className="text-sm font-bold text-slate-800">{project.title}</p><p className="mt-2 text-xs leading-5 text-slate-500">{project.description}</p></div>)}</div>:<p className="mt-3 text-xs text-slate-400">This section will display selected information from your career profile.</p>}</section>)}</div><div className="border-t border-slate-100 bg-slate-50 px-6 py-5 text-center text-[10px] text-slate-400">Made with Nexfolio · Preview only</div></div>}
   </div>;
 }
