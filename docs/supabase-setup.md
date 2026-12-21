@@ -16,7 +16,7 @@ The public anon key is designed for browser applications. Row Level Security (RL
 
 ## 2. Create the database
 
-In Supabase, open **SQL Editor → New query** and run every SQL migration in `supabase/migrations/` in numeric order: `0001_initial_schema.sql`, `0002_public_portfolio_profile_privacy.sql`, `0003_public_portfolio_content_minimization.sql`, then `0004_sync_portfolio_from_master_profile.sql`, `0005_enforce_portfolio_section_privacy.sql`, and `0006_public_resume_content_snapshots.sql`. Do not skip or reorder migrations.
+In Supabase, open **SQL Editor → New query** and run the SQL migrations in `supabase/migrations/` in ascending version order. Run `0001_initial_schema.sql` through `0006_public_resume_content_snapshots.sql` in sequence. The additional `20261221000000_initial_schema.sql` migration is a supplemental schema foundation for future platform capabilities; apply it last when setting up a new project. Do not reorder migrations.
 
 The migration creates one master profile per user, structured experience/education/project records, multiple independent resumes, one portfolio website per user, owner-only RLS policies, explicit public-read policies for published documents, and an empty-profile signup trigger.
 
