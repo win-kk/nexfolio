@@ -15,7 +15,7 @@ export default async function PrivateResumePrintPage({ params }: PageProps) {
 
   const { data: resume, error } = await supabase
     .from("resumes")
-    .select("name,target_role,content")
+    .select("name,target_role,template,content")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
@@ -33,7 +33,7 @@ export default async function PrivateResumePrintPage({ params }: PageProps) {
   return (
     <main className="min-h-screen bg-[#f4f1eb] px-4 py-8 text-slate-900 print:bg-white print:px-0 print:py-0">
       <div className="mx-auto max-w-[850px] print:hidden"><PrintButton /></div>
-      <article className="mx-auto max-w-[850px] border border-slate-200 bg-white px-7 py-9 shadow-xl sm:px-14 sm:py-12 print:max-w-none print:border-0 print:p-0 print:shadow-none">
+      <article className={`resume-document resume-template-${(resume.template || "Professional").toLowerCase()} mx-auto max-w-[850px] border border-slate-200 bg-white px-7 py-9 shadow-xl sm:px-14 sm:py-12 print:max-w-none print:border-0 print:p-0 print:shadow-none`}>
         <header className="border-b-2 border-slate-800 pb-6">
           <h1 className="text-3xl font-bold tracking-tight">{fullName}</h1>
           <p className="mt-2 text-sm font-semibold text-slate-600">{profile.headline || snapshot.headline || resume.target_role}</p>
