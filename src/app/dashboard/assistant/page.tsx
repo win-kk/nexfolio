@@ -5,6 +5,13 @@ import { useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, ClipboardList, Lightbulb, Sparkles, Target } from "lucide-react";
 
 const skillLibrary = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Java", "Python", "SQL", "Git", "REST APIs", "Testing", "Accessibility", "Communication", "Problem solving", "Teamwork"];
+
+function mentionsSkill(text: string, skill: string) {
+  const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const skillLibrary = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Java", "Python", "SQL", "Git", "REST APIs", "Testing", "Accessibility", "Communication", "Problem solving", "Teamwork"];
+const initialSkills");
+  return new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "i").test(text);
+}
+
 const initialSkills = ["JavaScript", "TypeScript", "React", "Next.js", "Java", "SQL", "Git", "Problem solving"];
 
 export default function AssistantPage() {
@@ -15,7 +22,7 @@ export default function AssistantPage() {
 
   const result = useMemo(() => {
     const text = description.toLowerCase();
-    const requested = skillLibrary.filter((skill) => text.includes(skill.toLowerCase()));
+    const requested = skillLibrary.filter((skill) => mentionsSkill(text, skill));
     const matched = requested.filter((skill) => skills.includes(skill));
     const gaps = requested.filter((skill) => !skills.includes(skill));
     const score = requested.length ? Math.round((matched.length / requested.length) * 100) : 0;
