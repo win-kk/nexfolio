@@ -15,6 +15,35 @@ const templates = [
   { name: "Minimal", desc: "Quiet typography and generous whitespace.", accent: "#777777", style: "minimal" },
   { name: "Executive", desc: "A refined two-column design for experienced roles.", accent: "#8b6b45", style: "executive" },
 ];
+function makePublicResumeDocument(document: Record<string, any> = {}) {
+  const sections: string[] = Array.isArray(document.sections) ? document.sections : [];
+  const includes = (...names: string[]) => names.some((name) => sections.includes(name));
+  const profile = document.profile ?? {};
+  const snapshot = document.profileSnapshot ?? {};
+  return {
+    sections,
+    profile: {
+      first_name: profile.first_name ?? "",
+      last_name: profile.last_name ?? "",
+      headline: profile.headline ?? snapshot.headline ?? "",
+      email: profile.email ?? "",
+      location: profile.location ?? "",
+      website_url: profile.website_url ?? "",
+      summary: includes("Professional summary", "Profile") ? profile.summary ?? snapshot.summary ?? "" : "",
+      skills: includes("Skills") ? Array.isArray(profile.skills) ? profile.skills : [] : [],
+    },
+    profileSnapshot: {
+      name: snapshot.name ?? "",
+      headline: snapshot.headline ?? "",
+      summary: includes("Professional summary", "Profile") ? snapshot.summary ?? "" : "",
+      skills: includes("Skills") ? snapshot.skills ?? "" : "",
+    },
+    experiences: includes("Experience", "Work experience") ? (document.experiences ?? []).map((item: any) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
+    education: includes("Education") ? (document.education ?? []).map((item: any) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "" })) : [],
+    projects: includes("Projects") ? (document.projects ?? []).map((item: any) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })) : [],
+  };
+}
+
 function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], projects: any[] = [], sections: string[] = []) {
   return {
     sections,
@@ -210,7 +239,7 @@ export default function ResumeManager() {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error("Your session expired. Sign in again.");
-        const { error } = await supabase.from("resumes").update({ content: nextDocument }).eq("id", selected.id).eq("user_id", user.id);
+        const { error } = await supabase.from("resumes").update({ content: nextDocument, ...(selected.isPublic ? { public_content: makePublicResumeDocument(nextDocument) } : {}) }).eq("id", selected.id).eq("user_id", user.id);
         if (error) throw error;
       } catch (cause) {
         setAccountError(cause instanceof Error ? cause.message : "Could not save resume content.");
@@ -250,7 +279,8 @@ export default function ResumeManager() {
         const current = resumes.find((item) => item.id === id);
         const content = { ...makeResumeDocument(profile, work ?? [], study ?? [], projects ?? [], current?.sections ?? []), profileSnapshot: snapshot };
         refreshedDocument = content;
-        const { error } = await supabase.from("resumes").update({ content }).eq("id", id).eq("user_id", user.id);
+        const selectedResume = resumes.find((item) => item.id === id);
+        const { error } = await supabase.from("resumes").update({ content, ...(selectedResume?.isPublic ? { public_content: makePublicResumeDocument(content) } : {}) }).eq("id", id).eq("user_id", user.id);
         if (error) throw error;
       } catch (cause) {
         setAccountError(cause instanceof Error ? cause.message : "Could not update this resume.");
@@ -290,7 +320,8 @@ export default function ResumeManager() {
       if (!user) throw new Error("Your session expired. Sign in again.");
       const slug = resume.slug || (resume.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
       const nextPublic = !resume.isPublic;
-      const { error } = await supabase.from("resumes").update({ slug, is_public: nextPublic }).eq("id", resume.id).eq("user_id", user.id);
+      const publicContent = nextPublic ? makePublicResumeDocument(resume.document ?? {}) : null;
+      const { error } = await supabase.from("resumes").update({ slug, is_public: nextPublic, public_content: publicContent }).eq("id", resume.id).eq("user_id", user.id);
       if (error) throw error;
       setResumes((items) => items.map((item) => item.id === resume.id ? { ...item, slug, isPublic: nextPublic } : item));
       setNotice(nextPublic ? "Resume published. Anyone with its link can view this snapshot." : "Resume unpublished. Its public link no longer displays the resume.");
