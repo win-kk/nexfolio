@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import { ArrowUpRight, Check, Eye, FileText, Plus, Trash2, X, LockKeyhole } from "lucide-react";
 
 type Resume = { id: string | number; name: string; role: string; purpose: string; template: string; sections: string[]; updated: string; profileSnapshot?: { name: string; headline: string; summary: string; skills: string } };
@@ -25,7 +26,7 @@ function ResumeSheet({ template = "Professional", large = false }: { template?: 
 }
 
 export default function ResumeManager() {
-  const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [profileCreated] = useProfileStatus();
   const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
   const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
   const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
