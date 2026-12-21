@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
+import { useProfileStatus } from "@/hooks/use-profile-status";
 import { ArrowUpRight, CheckCircle2, FileText, Globe2, UserRound, LockKeyhole } from "lucide-react";
 
 export default function DashboardPage() {
-  const [profileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);
+  const [profileCreated] = useProfileStatus();
   const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
   const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
   const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
