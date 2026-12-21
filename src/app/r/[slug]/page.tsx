@@ -4,6 +4,16 @@ import { createClient } from "@/lib/supabase/server";
 import PrintButton from "@/components/print-button";
 
 type PageProps = { params: Promise<{ slug: string }> };
+function safeExternalUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 
 export default async function PublicResumePage({ params }: PageProps) {
   const { slug } = await params;
@@ -37,14 +47,14 @@ export default async function PublicResumePage({ params }: PageProps) {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
               {profile.email && <span>{profile.email}</span>}
               {profile.location && <span>{profile.location}</span>}
-              {profile.website_url && <a href={profile.website_url} className="underline">{profile.website_url}</a>}
+              {safeExternalUrl(profile.website_url) && <a href={safeExternalUrl(profile.website_url) ?? undefined} target="_blank" rel="noopener noreferrer" className="underline">{profile.website_url}</a>}
             </div>
           </header>
           {(profile.summary || snapshot.summary) && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Profile</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{profile.summary || snapshot.summary}</p></section>}
           {experiences.length > 0 && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Experience</h2><div className="mt-3 space-y-5">{experiences.map((item: any,index: number)=><div key={item.id ?? index}><div className="flex flex-wrap justify-between gap-2"><h3 className="text-sm font-bold">{item.role}</h3><span className="text-xs text-slate-500">{[item.start_date,item.end_date].filter(Boolean).join(" – ")}</span></div><p className="mt-1 text-xs font-semibold text-slate-600">{item.company}{item.location ? " · "+item.location : ""}</p>{item.description && <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{item.description}</p>}</div>)}</div></section>}
           {education.length > 0 && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Education</h2><div className="mt-3 space-y-4">{education.map((item: any,index: number)=><div key={item.id ?? index}><div className="flex flex-wrap justify-between gap-2"><h3 className="text-sm font-bold">{item.school}</h3><span className="text-xs text-slate-500">{[item.start_date,item.end_date].filter(Boolean).join(" – ")}</span></div><p className="mt-1 text-xs text-slate-600">{[item.degree,item.field].filter(Boolean).join(" · ")}</p></div>)}</div></section>}
           {Array.isArray(profile.skills) && profile.skills.length > 0 && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Skills</h2><p className="mt-3 text-sm leading-6 text-slate-700">{profile.skills.join(" · ")}</p></section>}
-          {projects.length > 0 && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Projects</h2><div className="mt-3 space-y-4">{projects.map((item: any,index: number)=><div key={item.id ?? index}><h3 className="text-sm font-bold">{item.title}</h3>{item.description && <p className="mt-1 text-sm leading-6 text-slate-700">{item.description}</p>}{item.project_url && <a href={item.project_url} className="mt-1 inline-block text-xs text-blue-700 underline">View project</a>}</div>)}</div></section>}
+          {projects.length > 0 && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Projects</h2><div className="mt-3 space-y-4">{projects.map((item: any,index: number)=><div key={item.id ?? index}><h3 className="text-sm font-bold">{item.title}</h3>{item.description && <p className="mt-1 text-sm leading-6 text-slate-700">{item.description}</p>}{safeExternalUrl(item.project_url) && <a href={safeExternalUrl(item.project_url) ?? undefined} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-xs text-blue-700 underline">View project</a>}</div>)}</div></section>}
           <footer className="mt-10 border-t border-slate-200 pt-4 text-center text-[10px] text-slate-400">Shared with Nexfolio</footer>
         </article>
       </main>
