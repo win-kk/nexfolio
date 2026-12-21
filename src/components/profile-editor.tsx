@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";\nimport { useMemo, useState } from "react";
 import { useDemoState } from "@/hooks/use-demo-state";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
@@ -21,7 +21,7 @@ export default function ProfileEditor() {
   const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand");
   const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com");
   const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.");
-  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving");\n  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "");\n  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "");\n  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "");\n  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "");
   const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }]);
   const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }]);
   const [saved, setSaved] = useState(false);\n  const [profileCreated, setProfileCreated] = useDemoState<boolean>("nexfolio-demo-profile-created", false);\n  const [validationMessage, setValidationMessage] = useState("");
@@ -106,6 +106,16 @@ export default function ProfileEditor() {
             <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-700"><Sparkles size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">Skills</h2><p className="mt-0.5 text-[10px] text-slate-500">Add technical and professional skills, separated by commas.</p></div></div>
             <textarea className={fieldClass+" mt-5 min-h-24 resize-y"} value={skills} onChange={(e)=>changed(setSkills,e.target.value)} placeholder="JavaScript, React, communication, project management..." />
             <p className="mt-2 text-[10px] text-slate-400">You’ll be able to organize skills into groups and select which ones appear on each resume.</p>
+          </section>
+
+          <section className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-3"><span className="grid h-9 w-9 place-items-center rounded-xl bg-pink-50 text-pink-700"><BriefcaseBusiness size={17}/></span><div><h2 className="text-sm font-bold text-[#142D52]">More about you</h2><p className="mt-0.5 text-[10px] text-slate-500">Optional details you can complete whenever you're ready.</p></div></div>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className={labelClass}>Projects<input className={fieldClass} value={projects} onChange={(e)=>changed(setProjects,e.target.value)} placeholder="Project names or links"/></label>
+              <label className={labelClass}>Certifications<input className={fieldClass} value={certifications} onChange={(e)=>changed(setCertifications,e.target.value)} placeholder="Certificates and credentials"/></label>
+              <label className={labelClass}>Languages<input className={fieldClass} value={languages} onChange={(e)=>changed(setLanguages,e.target.value)} placeholder="English, Burmese, Thai..."/></label>
+              <label className={labelClass}>Social links<input className={fieldClass} value={socialLinks} onChange={(e)=>changed(setSocialLinks,e.target.value)} placeholder="LinkedIn, GitHub, personal site"/></label>
+            </div>
           </section>
 
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
