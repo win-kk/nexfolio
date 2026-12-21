@@ -7,9 +7,11 @@ import { ArrowRight, CheckCircle2, ClipboardList, Lightbulb, Sparkles, Target } 
 const skillLibrary = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Java", "Python", "SQL", "Git", "REST APIs", "Testing", "Accessibility", "Communication", "Problem solving", "Teamwork"];
 
 function mentionsSkill(text: string, skill: string) {
-  const escaped = skill.toLowerCase().replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\const skillLibrary = ["JavaScript", "TypeScript", "React", "Next.js", "Node.js", "Java", "Python", "SQL", "Git", "REST APIs", "Testing", "Accessibility", "Communication", "Problem solving", "Teamwork"];
-const initialSkills");
-  return new RegExp(`(^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`, "i").test(text);
+  const textTokens = text.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+  const skillTokens = skill.toLowerCase().match(/[a-z0-9+#.]+/g) ?? [];
+  return skillTokens.length > 0 && textTokens.some((_, index) =>
+    skillTokens.every((token, offset) => textTokens[index + offset] === token),
+  );
 }
 
 const initialSkills = ["JavaScript", "TypeScript", "React", "Next.js", "Java", "SQL", "Git", "Problem solving"];
