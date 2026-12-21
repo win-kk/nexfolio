@@ -65,3 +65,14 @@ revoke select on table public.resumes from anon;
 revoke select on table public.resumes from public;
 grant select (name, target_role, template, public_content, updated_at, slug, is_public)
   on table public.resumes to anon;
+
+-- Public pages use a cookie-free anon client. Authenticated users should only
+-- read another person's published row through that public endpoint, not the
+-- authenticated REST role (which can read private editor columns for its owner).
+drop policy if exists "Public can view published resumes" on public.resumes;
+create policy "Public can view published resumes" on public.resumes
+  for select to anon using (is_public = true and slug is not null);
+
+drop policy if exists "Public can view published websites" on public.websites;
+create policy "Public can view published websites" on public.websites
+  for select to anon using (is_public = true and slug is not null);
