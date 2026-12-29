@@ -4,6 +4,16 @@ PR-sized work. Each item names an owner role, dependencies, and a done check. Pr
 
 Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect production truth are done.
 
+## Status
+
+| ID | Status | Notes |
+| --- | --- | --- |
+| 1.6 | done | Configured deploys send signed-out `/dashboard` to `/login`. `/demo` sets a labeled demo cookie. Missing env keeps the browser demo open. |
+| 1.7 | done | Landing and dashboard chrome expose Sign in and Create account. |
+| 2.1 | partial | Tokens and shared primitives ship. Auth, landing, and the dashboard shell use them. Profile editor is still Phase 2b. `.nex-app` remaps remain for unmigrated workspace tools. |
+| 2.2 | done | Login and signup match the brand. Forgot-password and update-password pages use Supabase recovery. Staging still needs a live reset email check. |
+| 2.4 | done | Landing has a mobile menu, wrapping headlines, and Sign in. |
+
 ## Phase 1 — Foundation and cleanup
 
 | ID | Work | Owner | Depends | Done when |
