@@ -78,7 +78,7 @@ export default async function PublicResumePage({ params }: PageProps) {
           document={content}
           template={resume.template || "Professional"}
           fallbackName={resume.name}
-          fallbackRole={resume.target_role}
+          fallbackRole={resume.target_role ?? undefined}
           showContact={resumeIncludesContact(content)}
         />
       </PublicResumeChrome>
