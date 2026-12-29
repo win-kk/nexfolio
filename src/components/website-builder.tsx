@@ -13,7 +13,7 @@ import {
 type Project = { id: number; title: string; description: string; link: string };
 type ExperienceRow = { role: string | null; company: string | null; location: string | null; start_date: string | null; end_date: string | null; description: string | null };
 type EducationRow = { school: string | null; degree: string | null; field: string | null; start_date: string | null; end_date: string | null; description: string | null };
-type ProfileProjectRow = { title: string | null; description: string | null; project_url: string | null };
+type ProfileProjectRow = { title: string | null; description: string | null; project_url: string | null; image_path?: string | null };
 const sections = ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"];
 
 function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void }) {
@@ -157,12 +157,14 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
         certifications: enabled.includes("Certifications") ? profile?.certifications ?? [] : [],
         email: enabled.includes("Contact") ? profile?.email ?? "" : "",
         website_url: enabled.includes("Contact") ? profile?.website_url ?? "" : "",
+        avatar_path: profile?.avatar_path ?? "",
       };
       const content = {
         profile: publicProfile,
         experiences: enabled.includes("Experience") ? (work ?? []).map((item: ExperienceRow) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
         education: enabled.includes("Education") ? (study ?? []).map((item: EducationRow) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })) : [],
-        profileProjects: enabled.includes("Selected projects") ? (profileProjects ?? []).map((item: ProfileProjectRow) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "" })) : [],
+        profileProjects: enabled.includes("Selected projects") ? (profileProjects ?? []).map((item: ProfileProjectRow) => ({ title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "", image_path: item.image_path ?? "" })) : [],
+        avatar_path: profile?.avatar_path ?? "",
         title, headline, about: enabled.includes("About me") ? about : "", theme, visibility, enabled,
         projects: enabled.includes("Selected projects") ? projects.map(({title,description,link})=>({title,description,link})) : [],
         publishedPreview, titleLinked, headlineLinked, aboutLinked,

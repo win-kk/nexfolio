@@ -46,6 +46,7 @@ export function makePublicResumeDocument(document: ResumeDocument = {}) {
   return {
     sections,
     includeContact,
+    avatar_path: asString(profile.avatar_path) || asString((document as { avatar_path?: unknown }).avatar_path),
     profile: {
       first_name: asString(profile.first_name),
       last_name: asString(profile.last_name),
@@ -57,6 +58,7 @@ export function makePublicResumeDocument(document: ResumeDocument = {}) {
         ? asString(profile.summary) || asString(snapshot.summary)
         : "",
       skills: includesSection(sections, "Skills") ? asStringArray(profile.skills) : [],
+      avatar_path: asString(profile.avatar_path) || asString((document as { avatar_path?: unknown }).avatar_path),
     },
     profileSnapshot: {
       name: asString(snapshot.name),
@@ -96,6 +98,7 @@ export function makePublicResumeDocument(document: ResumeDocument = {}) {
             title: asString(row.title),
             description: asString(row.description),
             project_url: asString(row.project_url),
+            image_path: asString(row.image_path),
           };
         })
       : [],

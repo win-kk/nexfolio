@@ -14,6 +14,9 @@ Next.js 15 App Router, React 19, Tailwind 3, optional Supabase. App code lives u
 | `src/app/p/[slug]/page.tsx` | Public portfolio |
 | `src/app/r/[slug]/page.tsx` | Public resume |
 | `src/app/dashboard/resumes/[id]/print/page.tsx` | Owner print view; redirects to `/login` if signed out |
+| `src/app/dashboard/settings/page.tsx` | Account media, vanity slugs, export, delete, sign-out |
+| `src/app/api/career-assets/[...path]/route.ts` | Serves a career-assets object when the caller is the owner or the object is referenced by published content |
+| `src/app/api/account/export/route.ts` | Authenticated JSON export of the signed-in account |
 | `src/components/*` | Editors and shell |
 | `src/hooks/use-demo-state.ts` | `localStorage` demo persistence |
 | `src/lib/supabase/*` | Browser, cookie server, and public anon clients |
@@ -68,10 +71,14 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 - `experiences`, `educations`, `projects` — owner career history. Dates are `date` after alignment migrations. `Present` saves as a null end date with `experiences.is_current = true`.
 - `resumes` — `content` (private editor JSON), `public_content` (published snapshot), `slug`, `is_public`, `template`.
 - `website_publications` — one site per user (`user_id` unique). `draft_content`, `published_snapshot`, `slug`, `visibility`, `theme`.
+- `profiles.avatar_path` and `projects.image_path` — storage paths in the private `career-assets` bucket.
+- `media_assets` — owner metadata for uploaded images.
+- `publication_slug_redirects` — previous portfolio and resume slugs.
+- `portfolio_view_counts` — owner-readable view totals. `portfolio_view_dedup` stores daily visitor hashes only.
 
 ### Tables present but unused by UI
 
-`skills`, `certifications`, `resume_sections`, `template_catalog`, `media_assets`, `subscription_accounts`, `ai_generation_logs`, storage bucket `career-assets`.
+`skills`, `certifications`, `resume_sections`, `template_catalog`, `subscription_accounts`, `ai_generation_logs`.
 
 `save_master_profile` also rewrites `public.skills` (`20261221030000_...sql:79-82`). The UI reads `profiles.skills`.
 
@@ -84,7 +91,10 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 | website_publications | Owner CRUD | `SELECT` public rows with snapshot; columns limited to `id, title, slug, visibility, theme, published_snapshot, published_at, created_at, updated_at` |
 | template_catalog | Read active | Read active |
 | subscription_accounts, ai_generation_logs | Owner read | None |
-| media_assets + `career-assets` | Owner folder | None |
+| media_assets + `career-assets` | Owner folder | Read objects referenced by a published snapshot |
+| publication_slug_redirects | Owner read/write | Resolve via `resolve_public_slug` only |
+| portfolio_view_counts | Owner read | Increment via `record_portfolio_view` |
+| portfolio_view_dedup | None | None |
 
 Public policies are anon-only (`20261221050000`). Public pages use `createPublicClient()` so a signed-in visitor does not query through the authenticated role (`src/lib/supabase/public-server.ts:4-16`).
 
@@ -104,8 +114,9 @@ Public policies are anon-only (`20261221050000`). Public pages use `createPublic
 
 1. Owner edits `website_publications.draft_content`.
 2. Publish saves, then copies `draft_content` into `published_snapshot` and sets `visibility = 'public'` (`website-builder.tsx:117-126`).
-3. `/p/[slug]` reads `published_snapshot` where `visibility = 'public'`.
-4. Unpublish sets `visibility = 'private'` and clears the snapshot.
+3. `/p/[slug]` resolves the current slug, including redirects from `publication_slug_redirects`, then reads `published_snapshot` where `visibility = 'public'`.
+4. Unpublish sets `visibility = 'private'` and clears the snapshot. Old slugs then 404.
+5. A published page records one daily view per hashed visitor when `VIEW_HASH_SECRET` is set. Raw IPs are not stored.
 
 After `20261229020000`, profile, experience, education, and project changes refresh `website_publications.draft_content`. If the site is public, the same payload is written to `published_snapshot`. Custom title, headline, about, theme, section selection, and custom projects stay in place.
 
@@ -118,7 +129,8 @@ From `.env.example`:
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes |
 | `NEXT_PUBLIC_APP_URL` | Yes, OAuth and email redirects |
-| `SUPABASE_SERVICE_ROLE_KEY` | No |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes, server-only account deletion |
+| `VIEW_HASH_SECRET` | Yes, hashes portfolio visitors; counting skips if unset |
 | `AI_PROVIDER_API_KEY` | No |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | No |
 
@@ -133,5 +145,6 @@ Empty Supabase URL/key keeps the public demo working and disables account featur
 - `src/lib/supabase/client.ts` — browser client; throws if env is missing.
 - `src/lib/supabase/server.ts` — cookie client for server components and actions.
 - `src/lib/supabase/public-server.ts` — anon client, `server-only`, no session persistence.
+- `src/lib/supabase/admin.ts` — service-role client, `server-only`. Used only for account deletion.
 
 None of the three pass the generated `Database` generic.
