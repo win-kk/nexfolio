@@ -52,7 +52,23 @@ The generated TypeScript schema in `src/lib/supabase/database.types.ts` matches 
 
 ## 3. Configure authentication
 
-In **Authentication → URL Configuration**, set the Site URL to the deployed Nexfolio URL. Ensure `NEXT_PUBLIC_APP_URL` matches that URL. Add the production URL and required Vercel preview URLs to allowed redirect URLs. Enable the sign-in providers you intend to support. Configure SMTP before relying on email confirmation for real users.
+In **Authentication → URL Configuration**, set the Site URL to the deployed Nexfolio URL. Ensure `NEXT_PUBLIC_APP_URL` matches that URL. Add the production URL and required Vercel preview URLs to allowed redirect URLs. Enable the sign-in providers you intend to support. Until custom SMTP is configured, keep the Supabase mailer on autoconfirm so local and early deploys can sign in without a confirmation email. Turn confirmation on only after SMTP is ready.
+
+## 4. Load sample data (local only)
+
+`supabase/seed.sql` inserts one sample account with the same Alex Morgan career history used by the browser demo: profile, experience, education, projects, skills, two resumes, and a published portfolio.
+
+1. Apply every migration first.
+2. Open the **local** or development project's SQL editor. Do not run this file on production.
+3. Paste and run `supabase/seed.sql`.
+4. Sign in with `alex.morgan@example.com` and password `nexfolio-local-demo`.
+
+The script is idempotent for that sample user id. Re-running it replaces the sample rows. Public URLs after a successful load:
+
+- `/p/alex-morgan`
+- `/r/alex-morgan-resume`
+
+If you use the Supabase CLI locally, `supabase db reset` applies migrations and then `supabase/seed.sql`.
 
 ## Implementation boundary
 

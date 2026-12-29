@@ -1,9 +1,12 @@
-import { test, expect } from "./fixtures";
-import { uniqueEmail } from "./helpers";
+import { test, expect, type CreatedAccount } from "./fixtures";
+import { envGatedTargetUsesProductionData, uniqueEmail } from "./helpers";
 
 const password = "NexfolioE2E!234";
 
-async function signUpAndOpenDashboard(page: import("@playwright/test").Page) {
+async function signUpAndOpenDashboard(
+  page: import("@playwright/test").Page,
+  createdAccount: { current: CreatedAccount | null },
+) {
   const email = process.env.E2E_USER_EMAIL ?? uniqueEmail("nexfolio.publish");
   const accountPassword = process.env.E2E_USER_PASSWORD ?? password;
 
@@ -22,7 +25,8 @@ async function signUpAndOpenDashboard(page: import("@playwright/test").Page) {
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(accountPassword);
   await page.getByRole("button", { name: "Create free account" }).click();
-    const landed = await page.waitForURL(/\/dashboard\/?$/, { timeout: 15_000 }).then(() => true).catch(() => false);
+  createdAccount.current = { email, password: accountPassword };
+  const landed = await page.waitForURL(/\/dashboard\/?$/, { timeout: 15_000 }).then(() => true).catch(() => false);
   test.skip(!landed, "Signup requires email confirmation, so publish cannot continue without a confirmed test account.");
 }
 
@@ -55,11 +59,15 @@ async function saveAccountProfile(page: import("@playwright/test").Page) {
 test.describe("publish and unpublish @env", () => {
   test.beforeEach(({ configuredDeploy }) => {
     test.skip(!configuredDeploy, "Publishing needs a real Supabase project.");
+    test.skip(
+      envGatedTargetUsesProductionData(),
+      "Env-gated publish must target a preview or local Supabase that is not the production database.",
+    );
   });
 
-  test("publishes a resume and portfolio, then unpublish returns 404 for signed-out visitors", async ({ page, browser }) => {
+  test("publishes a resume and portfolio, then unpublish returns 404 for signed-out visitors", async ({ page, browser, createdAccount }) => {
     test.setTimeout(120_000);
-    await signUpAndOpenDashboard(page);
+    await signUpAndOpenDashboard(page, createdAccount);
     await saveAccountProfile(page);
 
     await page.goto("/dashboard/resumes");

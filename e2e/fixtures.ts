@@ -1,14 +1,26 @@
 import { test as base, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { detectConfiguredDeploy } from "./helpers";
+import { deleteCreatedAccount, detectConfiguredDeploy } from "./helpers";
+
+export type CreatedAccount = {
+  email: string;
+  password: string;
+};
 
 type Fixtures = {
   configuredDeploy: boolean;
+  createdAccount: { current: CreatedAccount | null };
 };
 
 export const test = base.extend<Fixtures>({
   configuredDeploy: async ({ request }, use) => {
     await use(await detectConfiguredDeploy(request));
+  },
+  createdAccount: async ({ page }, use) => {
+    const slot: { current: CreatedAccount | null } = { current: null };
+    await use(slot);
+    if (!slot.current) return;
+    await deleteCreatedAccount(page, slot.current.email, slot.current.password);
   },
 });
 
