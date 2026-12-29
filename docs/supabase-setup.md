@@ -12,7 +12,9 @@ The live schema is the `20261221*` migration series in `supabase/migrations/`. A
 4. In Vercel, open the Nexfolio project → **Settings → Environment Variables**.
 5. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 6. Add `NEXT_PUBLIC_APP_URL` with the deployed Nexfolio URL (for example, your Vercel production URL); signup and Google OAuth use it for callback redirects.
-7. Add the same values to `.env.local` only if you later run the project locally, using `http://localhost:3000` for `NEXT_PUBLIC_APP_URL` there.
+7. Add `SUPABASE_SERVICE_ROLE_KEY` as a server-only Vercel variable. Account deletion fails closed without it.
+8. Add `VIEW_HASH_SECRET` as a server-only Vercel variable. Portfolio view counting skips until it is set.
+9. Add the same values to `.env.local` only if you later run the project locally, using `http://localhost:3000` for `NEXT_PUBLIC_APP_URL` there.
 
 The public anon key is designed for browser applications. Row Level Security (RLS) is mandatory. Never put a service-role key in client code or a `NEXT_PUBLIC_*` variable.
 
@@ -28,6 +30,9 @@ In the Supabase SQL editor, apply every file in `supabase/migrations/` in ascend
 6. `20261221050000_refine_public_snapshot_policies.sql`
 7. `20261229010000_profile_date_present_and_normalization.sql`
 8. `20261229020000_publication_privacy_and_portfolio_sync.sql`
+9. `20261229030000_media_uploads_and_published_asset_reads.sql`
+10. `20261229040000_vanity_slugs_and_redirects.sql`
+11. `20261229050000_portfolio_view_counts.sql`
 
 If later timestamped migrations are present, apply those next, still in filename order.
 
@@ -63,3 +68,5 @@ These features still require a configured Supabase project and end-to-end testin
 - Published resume snapshots omit email, location, and website unless the owner opted in. The database rewrites `public_content` on publish so this does not depend on the browser.
 - Profile edits refresh `website_publications.draft_content` and, when the site is public, `published_snapshot`.
 - Unpublishing a resume sets `is_public = false`. Unpublishing a portfolio sets `visibility = 'private'` and clears the snapshot. Public routes must stop returning the document.
+- Career images stay in the private `career-assets` bucket. Owners can write their own folder. Anonymous readers can fetch an object only when a published snapshot references that path.
+- Portfolio views store a daily visitor hash, never a raw IP. Only the owner can read the count.

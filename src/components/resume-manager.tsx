@@ -36,6 +36,7 @@ function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], p
       website_url: profile?.website_url ?? "",
       summary: profile?.summary ?? "",
       skills: Array.isArray(profile?.skills) ? profile.skills : [],
+      avatar_path: profile?.avatar_path ?? "",
     },
     experiences: work.map((item) => ({
       role: item.role ?? "", company: item.company ?? "", location: item.location ?? "",
@@ -46,7 +47,7 @@ function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], p
       start_date: item.start_date ?? "", end_date: item.end_date ?? "",
     })),
     projects: projects.map((item) => ({
-      title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "",
+      title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "", image_path: item.image_path ?? "",
     })),
   };
 }

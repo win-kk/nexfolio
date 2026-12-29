@@ -31,9 +31,8 @@ The current production deploy has been observed without Supabase credentials, so
 ## Not implemented yet
 
 - AI-provider integration
-- Media uploads, analytics, custom domains, multi-page sites
-- Password reset, account export/delete
-- Payments
+- Custom domains, multi-page sites
+- Payments (skipped until a paid feature exists)
 
 ## Stack
 
@@ -64,7 +63,7 @@ Open [http://localhost:3000](http://localhost:3000). Leave the Supabase variable
 5. In Supabase Auth URL settings, set the Site URL to `NEXT_PUBLIC_APP_URL` and allow `/auth/callback`.
 6. Restart `npm run dev`, then sign up at `/signup`.
 
-Never put `SUPABASE_SERVICE_ROLE_KEY` in a `NEXT_PUBLIC_*` variable. The app does not use the service role, AI, or Stripe keys yet.
+Never put `SUPABASE_SERVICE_ROLE_KEY` or `VIEW_HASH_SECRET` in a `NEXT_PUBLIC_*` variable. Account deletion needs the service role key. Portfolio view counting needs `VIEW_HASH_SECRET`. The app does not use the AI or Stripe keys yet.
 
 ## Quality checks
 

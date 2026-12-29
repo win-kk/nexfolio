@@ -201,6 +201,75 @@ export type Database = {
         }
         Relationships: []
       }
+      publication_slug_redirects: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          old_slug: string
+          resource_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          old_slug: string
+          resource_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          old_slug?: string
+          resource_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      portfolio_view_counts: {
+        Row: {
+          publication_id: string
+          updated_at: string
+          user_id: string
+          view_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          publication_id: string
+          updated_at?: string
+          user_id: string
+          view_count?: number
+        }
+        Update: {
+          publication_id?: string
+          updated_at?: string
+          user_id?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
+      portfolio_view_dedup: {
+        Row: {
+          publication_id: string
+          viewed_on: string
+          visitor_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          publication_id: string
+          viewed_on: string
+          visitor_hash: string
+        }
+        Update: {
+          publication_id?: string
+          viewed_on?: string
+          visitor_hash?: string
+        }
+        Relationships: []
+      }
       media_assets: {
         Row: {
           bucket_path: string
@@ -305,6 +374,7 @@ export type Database = {
           description: string | null
           end_date: string | null
           id: string
+          image_path: string | null
           is_featured: boolean
           project_url: string | null
           repository_url: string | null
@@ -322,6 +392,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           id?: string
+          image_path?: string | null
           is_featured?: boolean
           project_url?: string | null
           repository_url?: string | null
@@ -338,6 +409,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           id?: string
+          image_path?: string | null
           is_featured?: boolean
           project_url?: string | null
           repository_url?: string | null
@@ -639,7 +711,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      career_asset_is_published: { Args: { p_name: string }; Returns: boolean }
       nexfolio_parse_date: { Args: { p_value: string }; Returns: string }
+      record_portfolio_view: { Args: { p_slug: string; p_visitor_hash: string }; Returns: undefined }
+      resolve_public_slug: { Args: { p_kind: string; p_slug: string }; Returns: string | null }
       save_master_profile: {
         Args: {
           p_educations?: Json
@@ -648,6 +723,10 @@ export type Database = {
           p_projects?: Json
         }
         Returns: undefined
+      }
+      set_publication_slug: {
+        Args: { p_kind: string; p_resource_id: string; p_slug: string }
+        Returns: string
       }
     }
     Enums: {

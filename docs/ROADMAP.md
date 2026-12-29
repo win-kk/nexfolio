@@ -63,11 +63,11 @@ Follow `docs/DESIGN.md`. One visual language.
 | ID | Work | Owner | Depends | Done when |
 | --- | --- | --- | --- | --- |
 | 4.1 | Drive template gallery from `template_catalog` or delete unused catalog rows. | frontend | 2.5 | Gallery count equals renderable templates |
-| 4.2 | Media uploads to `career-assets` with owner-only storage policies. | backend | 1.9 | Public portfolio can show an uploaded image; signed-out user cannot read a private object |
-| 4.3 | Vanity slug or custom domain for portfolios. | backend | 1.8 | Owner can change slug; old slug 404s or redirects |
-| 4.4 | Account export and delete. | backend | 1.1 | Delete removes profile, resumes, publications, and storage objects |
-| 4.5 | Portfolio analytics: view counts, no third-party pixels by default. | backend | 1.8 | Owner sees view count for their slug only |
-| 4.6 | Payments only after a paid feature exists. Wire Stripe webhooks to `subscription_accounts`. | backend | 4.1 or 4.3 | Test checkout flips `tier`; unpaid user cannot use the paid feature |
+| 4.2 | Media uploads to `career-assets` with owner-only storage policies. | backend | 1.9 | done in code; apply `20261229030000` | Public portfolio can show an uploaded image; signed-out user cannot read a private object |
+| 4.3 | Vanity slug or custom domain for portfolios. | backend | 1.8 | done in code; apply `20261229040000`. Custom domains stay out of scope. | Owner can change slug; old slug 404s or redirects |
+| 4.4 | Account export and delete. | backend | 1.1 | done in code; delete needs `SUPABASE_SERVICE_ROLE_KEY` | Delete removes profile, resumes, publications, and storage objects |
+| 4.5 | Portfolio analytics: view counts, no third-party pixels by default. | backend | 1.8 | done in code; apply `20261229050000` and set `VIEW_HASH_SECRET` | Owner sees view count for their slug only |
+| 4.6 | Payments only after a paid feature exists. Wire Stripe webhooks to `subscription_accounts`. | backend | 4.1 or 4.3 | skipped: no paid feature exists | Test checkout flips `tier`; unpaid user cannot use the paid feature |
 | 4.7 | Public page visual design: type, project media, optional footer. | frontend | 2.6, 4.2 | Published portfolio is presentable as a personal site, not a default article |
 | 4.8 | Resolve Next/PostCSS audit findings without an unplanned Next 16 jump, or schedule that upgrade. | security | 1.4 | `npm audit` high findings addressed or explicitly accepted |
 
