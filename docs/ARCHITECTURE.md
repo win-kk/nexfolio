@@ -17,8 +17,7 @@ Next.js 15 App Router, React 19, Tailwind 3, optional Supabase. App code lives u
 | `src/components/*` | Editors and shell |
 | `src/hooks/use-demo-state.ts` | `localStorage` demo persistence |
 | `src/lib/supabase/*` | Browser, cookie server, and public anon clients |
-| `src/middleware.ts` | Session refresh. **This is the file Next compiles.** |
-| `middleware.ts` | Duplicate. Unused. See Middleware. |
+| `src/middleware.ts` | Session refresh. This is the only middleware file. |
 
 ## Data flow
 
@@ -55,27 +54,13 @@ There is no password-reset route.
 
 ## Middleware
 
-Both `middleware.ts` and `src/middleware.ts` exist.
+`src/middleware.ts` is the only middleware file. Next.js compiles it because the app directory is `src/app`.
 
-Next.js 15.5.31 looks for middleware beside `app`. This project’s app dir is `src/app`, so the bundler root is `src/` (`next/dist/build/index.js`: `rootDir = pagesDir || appDir + '/..'`). A production build wrote:
-
-- `.next/server/middleware-manifest.json` → `"name": "src/middleware"`
-- source map entry `webpack://_N_E/./src/middleware.ts` containing `getUser()`
-
-**Next uses `src/middleware.ts`.** Root `middleware.ts` is dead code. The later `getClaims()` edit (`d3767ee`) landed on the unused file.
-
-`src/middleware.ts` refreshes the session with `supabase.auth.getUser()` when env vars exist. It does not protect `/dashboard`. If env vars are missing, it returns `NextResponse.next()`.
+It refreshes the session with `supabase.auth.getUser()` when env vars exist. `getUser()` is used instead of `getClaims()` so the Auth server validates the session and a revoked token cannot keep a stale cookie alive. Middleware does not protect `/dashboard`. If env vars are missing, it returns `NextResponse.next()`.
 
 ## Schema: which migrations are authoritative
 
-Two series live in `supabase/migrations/`:
-
-| Series | Created | App uses it? |
-| --- | --- | --- |
-| `20261221000000` … `20261221050000` | First schema commit `09a9a7d` (2026-12-21) | **Yes.** Matches `database.types.ts` and current queries. |
-| `0001` … `0006` | Added later the same day in `fc6cb8e` | **No.** Defines `websites`, text dates, jsonb languages. Leftover. |
-
-**Apply only the `20261221*` series on a new project**, in filename order. Do not run `0001`–`0006` on top of it, and do not follow `docs/supabase-setup.md` until that file is rewritten.
+`supabase/migrations/` contains one series: `20261221000000` onward. Apply every file in filename order on a new project. The live tables match `src/lib/supabase/database.types.ts`. Setup steps are in `docs/supabase-setup.md`.
 
 ### `20261221*` tables the app uses
 
@@ -140,7 +125,7 @@ Empty Supabase URL/key keeps the public demo working and disables account featur
 
 ## CI
 
-`.github/workflows/ci.yml`: Node 20, `npm install`, `npm run lint`, `npm run build` on PRs and `main`. No typecheck step, no tests, no lockfile in the repository at audit time.
+`.github/workflows/ci.yml`: Node 20, `npm ci`, `npm run lint`, `npm run typecheck`, and `npm run build` on PRs and `main`.
 
 ## Clients
 

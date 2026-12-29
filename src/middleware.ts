@@ -20,7 +20,9 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  // Refresh and validate the auth token. Authorization must use getUser(), not getSession().
+  // Refresh the session cookie and verify the user with the Auth server.
+  // getUser() is used instead of getClaims() so a revoked or invalid session
+  // cannot keep a stale cookie alive on the next request.
   await supabase.auth.getUser();
   return response;
 }

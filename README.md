@@ -15,7 +15,7 @@ Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Data flow, schema, RLS, auth, middleware, publishing |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phased, PR-sized implementation plan |
 | [docs/AUDIT.md](docs/AUDIT.md) | Ranked findings and lint/typecheck/build results |
-| [docs/supabase-setup.md](docs/supabase-setup.md) | Older Supabase notes. Prefer ARCHITECTURE.md for which migrations to apply |
+| [docs/supabase-setup.md](docs/supabase-setup.md) | Environment variables, `20261221*` migrations, auth redirects, privacy |
 
 ## What works today
 
@@ -46,7 +46,7 @@ The current production deploy has been observed without Supabase credentials, so
 Requirements: Node.js 20+ and npm.
 
 ```bash
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -60,14 +60,7 @@ Open [http://localhost:3000](http://localhost:3000). Leave the Supabase variable
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `NEXT_PUBLIC_APP_URL=http://localhost:3000`
-3. In the Supabase SQL editor, apply **only** these files, in order:
-   - `supabase/migrations/20261221000000_initial_schema.sql`
-   - `supabase/migrations/20261221010000_security_performance_hardening.sql`
-   - `supabase/migrations/20261221020000_align_application_and_atomic_profile_save.sql`
-   - `supabase/migrations/20261221030000_portfolio_publications_and_profile_date_handling.sql`
-   - `supabase/migrations/20261221040000_restrict_public_snapshot_column_access.sql`
-   - `supabase/migrations/20261221050000_refine_public_snapshot_policies.sql`
-4. Do **not** also apply `0001_initial_schema.sql` … `0006_public_resume_content_snapshots.sql`. That older series defines a different schema. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+3. In the Supabase SQL editor, apply every file in `supabase/migrations/` in filename order. The series starts with `20261221000000_initial_schema.sql`. Details: [docs/supabase-setup.md](docs/supabase-setup.md).
 5. In Supabase Auth URL settings, set the Site URL to `NEXT_PUBLIC_APP_URL` and allow `/auth/callback`.
 6. Restart `npm run dev`, then sign up at `/signup`.
 
@@ -76,9 +69,10 @@ Never put `SUPABASE_SERVICE_ROLE_KEY` in a `NEXT_PUBLIC_*` variable. The app doe
 ## Quality checks
 
 ```bash
+npm ci
 npm run lint
-npx tsc --noEmit
+npm run typecheck
 npm run build
 ```
 
-GitHub Actions currently runs lint and build on Node 20. There is no committed lockfile and no browser test suite. Auth, RLS, and publishing still need a configured Supabase project.
+GitHub Actions runs lint, typecheck, and build on Node 20 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.

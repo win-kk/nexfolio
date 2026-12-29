@@ -1,8 +1,8 @@
 # Supabase setup
 
-> **Correction (see [ARCHITECTURE.md](ARCHITECTURE.md) and [AUDIT.md](AUDIT.md)):** the live app uses the `20261221000000`–`20261221050000` migrations. Do not apply `0001`–`0006` on a new project, and do not apply both series. The steps below that mention `0001`–`0006` are outdated.
-
 Nexfolio keeps its public browser demo independent from Supabase. The authenticated workspace becomes available after a project is configured.
+
+The live schema is the `20261221*` migration series in `supabase/migrations/`. Apply those files in filename order. Do not apply any other series.
 
 ## 1. Create a project
 
@@ -18,9 +18,28 @@ The public anon key is designed for browser applications. Row Level Security (RL
 
 ## 2. Create the database
 
-In Supabase, open **SQL Editor → New query** and run the SQL migrations in `supabase/migrations/` in ascending version order. Run `0001_initial_schema.sql` through `0006_public_resume_content_snapshots.sql` in sequence. The additional `20261221000000_initial_schema.sql` migration is a supplemental schema foundation for future platform capabilities; apply it last when setting up a new project. Do not reorder migrations.
+In the Supabase SQL editor, apply every file in `supabase/migrations/` in ascending filename order:
 
-The migration creates one master profile per user, structured experience/education/project records, multiple independent resumes, one portfolio website per user, owner-only RLS policies, explicit public-read policies for published documents, and an empty-profile signup trigger.
+1. `20261221000000_initial_schema.sql`
+2. `20261221010000_security_performance_hardening.sql`
+3. `20261221020000_align_application_and_atomic_profile_save.sql`
+4. `20261221030000_portfolio_publications_and_profile_date_handling.sql`
+5. `20261221040000_restrict_public_snapshot_column_access.sql`
+6. `20261221050000_refine_public_snapshot_policies.sql`
+
+If later timestamped migrations are present, apply those next, still in filename order.
+
+A fresh apply creates:
+
+- one master profile per user
+- structured experience, education, and project records
+- multiple independent resumes
+- one `website_publications` row per user for portfolio drafts and published snapshots
+- owner-only RLS policies
+- public-read policies for published resume and portfolio snapshots
+- an empty-profile signup trigger
+
+The generated TypeScript schema in `src/lib/supabase/database.types.ts` matches this series.
 
 ## 3. Configure authentication
 
@@ -28,12 +47,15 @@ In **Authentication → URL Configuration**, set the Site URL to the deployed Ne
 
 ## Implementation boundary
 
-Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. This foundation adds the durable database schema and session-refresh middleware. The master Profile editor loads and saves the authenticated user’s profile, experience, and education records through an atomic database function. Resume creation, editing, deletion, profile refresh, and independent content snapshots persist in Supabase. The one-per-user portfolio is also stored in Supabase, with an explicit Save changes action. Database triggers keep profile-linked website fields and career sections synchronized immediately when the master profile changes, while preserving custom website copy and projects. The profile-first workspace gate checks the authenticated account rather than relying only on browser-local state. Public resume and portfolio routes now read only explicitly published content. Public pages use a cookie-free anonymous server client. Public resume reads are restricted to a separate section-filtered JSON snapshot; anonymous database access cannot select private resume editor JSON or internal owner metadata. Public resumes include a print-to-PDF action. These features still require a configured Supabase project and end-to-end testing before production use.
+Email/password sign-in, signup, Google OAuth initiation, and the auth callback UI/routes already exist in the repository. Session refresh runs in `src/middleware.ts`. The master Profile editor loads and saves the authenticated user’s profile, experience, and education records through `save_master_profile`. Resume creation, editing, deletion, profile refresh, and independent content snapshots persist in Supabase. The one-per-user portfolio is stored in `website_publications`. Public resume and portfolio routes read only explicitly published snapshots through a cookie-free anonymous server client.
+
+These features still require a configured Supabase project and end-to-end testing before production use.
 
 ## Privacy model
 
 - Profiles and career history are private and owner-only.
 - A resume is public only when `is_public = true` and it has a non-null slug.
-- A website is public only when `is_public = true` and it has a non-null slug.
-- Public pages read dedicated resume/website content snapshots, never private profile tables directly. Portfolio snapshots are minimized to rendered fields and omit internal owner IDs, row IDs, and timestamps. Public resumes use a separate sanitized snapshot and column-level grants so anonymous clients cannot read private editor content. Disabled sections are also scrubbed from stored public JSON, not merely hidden by the page renderer.
-- Unpublishing sets `is_public = false`; public routes must stop returning the document.
+- A portfolio is public only when `website_publications.visibility = 'public'` and it has a non-null slug.
+- Public pages read `resumes.public_content` and `website_publications.published_snapshot`, never private profile tables.
+- Anonymous clients cannot select resume `content`, portfolio `draft_content`, or `password_hash`.
+- Unpublishing a resume sets `is_public = false`. Unpublishing a portfolio sets `visibility = 'private'` and clears the snapshot. Public routes must stop returning the document.
