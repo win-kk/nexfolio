@@ -36,6 +36,8 @@ Updated on the foundation branch. Items below that are not listed here keep thei
 | M4 date round-trip format | Fixed in the editor. Reloaded experience dates show `MM/YYYY`; education dates show `YYYY`. |
 | M12 CI / lockfile | Partially fixed. Lockfile committed; CI runs `npm ci`, lint, typecheck, unit tests, and build. |
 | L10 duplicate middleware files | Fixed with H3. |
+| M6 SEO surface | Fixed. Per-page metadata, `generateMetadata` on `/p/[slug]` and `/r/[slug]`, `robots.ts`, `sitemap.ts`, canonical URLs, and Open Graph images. |
+| M12 PostCSS audit | Fixed without Next 16. `postcss` is overridden to 8.5.35; `npm audit` reports 0 vulnerabilities. |
 
 ## Findings
 
@@ -85,7 +87,7 @@ Editor preview renders projects and placeholder copy for other sections (`src/co
 `docs/supabase-setup.md` describes `0001`–`0006` as the main schema and claims profile-linked website fields sync immediately via triggers. Current code uses `website_publications` and client-side draft refresh. README quality checks omit typecheck.
 
 **M6. No SEO surface for public pages.**  
-Root metadata only (`src/app/layout.tsx:4-7`). No `generateMetadata` on `/p/[slug]` or `/r/[slug]`. No `robots.txt`, sitemap, or Open Graph images. Public pages 404 on the current production deploy (C1).
+Fixed on the platform branch. Public portfolio and resume pages export `generateMetadata` with the person’s name and headline. `src/app/robots.ts` and `src/app/sitemap.ts` list published slugs. Canonical URLs use `NEXT_PUBLIC_APP_URL`. Unconfigured deploys serve demo pages at `/p/demo` and `/r/demo`. Production still needs this branch deployed.
 
 **M7. Dead and leftover UI.**  
 `src/app/dashboard/[section]/page.tsx` is a “Coming in development” stub. Static routes win, so it only serves unknown sections. `template_catalog` seeds 14 templates (`20261221000000_initial_schema.sql:270-285`); the UI hardcodes four (`src/components/template-gallery.tsx:11-16`). Resume CSS still defines unused theme classes (`globals.css:67-80`).
@@ -103,7 +105,7 @@ Profile, resume, and website editors talk to Supabase from the browser with the 
 Each save wipes experiences, educations, projects, and skills (`20261221030000_...sql:60-82`). Row IDs change. Resume documents keep their own JSON copies, so existing resumes do not break, but any future foreign key to those IDs would.
 
 **M12. CI and dependency hygiene.**  
-CI runs `npm install`, lint, and build. No typecheck, no tests, no lockfile in git. `npm audit` reports PostCSS advisories through Next 15.5.31; the suggested fix is a Next 16 major bump.
+CI now runs `npm ci`, lint, typecheck, unit tests, and build. The remaining PostCSS advisories were in Next 15.5.31’s nested `postcss@8.4.31`. The platform branch overrides PostCSS to 8.5.35 and keeps Next on 15.5.31. `npm audit` reports 0 vulnerabilities. Next 16 remains an optional later upgrade.
 
 ### Low
 
@@ -137,6 +139,7 @@ CI runs `npm install`, lint, and build. No typecheck, no tests, no lockfile in g
 - Auth callback checks `next` is a same-origin path (`src/app/auth/callback/route.ts:12-16`).
 - External links on public pages allow only `http`/`https`.
 - Lint, `tsc`, and production build currently pass.
+- Local Lighthouse scores are recorded in `docs/perf.md`.
 
 ## Out of scope for this audit run
 

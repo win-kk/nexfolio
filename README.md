@@ -15,6 +15,7 @@ Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Data flow, schema, RLS, auth, middleware, publishing |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phased, PR-sized implementation plan |
 | [docs/AUDIT.md](docs/AUDIT.md) | Ranked findings and lint/typecheck/build results |
+| [docs/perf.md](docs/perf.md) | Lighthouse method and scores |
 | [docs/supabase-setup.md](docs/supabase-setup.md) | Environment variables, `20261221*` migrations, auth redirects, privacy |
 
 ## What works today
@@ -26,7 +27,7 @@ Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app
 - **Portfolio website:** edit a one-page site, pick an accent theme, preview, and publish when Supabase is configured.
 - **Career assistant:** signed-in users get profile-grounded job match and resume tailoring through server routes. The signed-out demo uses sample responses and never calls an AI provider.
 
-The current production deploy has been observed without Supabase credentials, so it runs as the browser demo. Public `/p/[slug]` and `/r/[slug]` pages need a configured project.
+The current production deploy has been observed without Supabase credentials, so it runs as the browser demo. Published `/p/[slug]` and `/r/[slug]` pages need a configured project. Without credentials, `/p/demo` and `/r/demo` still render showcase pages.
 
 ## Not implemented yet
 

@@ -6,6 +6,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Update password",
+  description: "Choose a new password for your Nexfolio account.",
+  robots: { index: false, follow: false },
+};
 
 type PageProps = { searchParams: Promise<{ error?: string }> };
 

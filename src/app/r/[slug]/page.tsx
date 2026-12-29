@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { createPublicClient } from "@/lib/supabase/public-server";
 import PrintButton from "@/components/print-button";
 import { ResumeDocument } from "@/components/resume-document";
 import { demoResumeDocument } from "@/lib/demo-content";
-import { resolvePublicSlug } from "@/lib/public-slug";
+import { getPublicResume, resumeDisplayName, resumeHeadline } from "@/lib/public-publications";
 import { resumeIncludesContact } from "@/lib/resume-snapshot";
+import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -30,6 +31,28 @@ function PublicResumeChrome({
   );
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const resume = await getPublicResume(slug);
+  if (!resume) {
+    return { title: "Resume not found", robots: { index: false, follow: false } };
+  }
+
+  const name = resumeDisplayName(resume);
+  const headline = resumeHeadline(resume);
+  const title = headline ? `${name} — ${headline}` : name;
+  const description = headline || `${name} resume on ${SITE_NAME}`;
+  const url = absoluteUrl(`/r/${resume.slug}`);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "profile" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
 export default async function PublicResumePage({ params }: PageProps) {
   const { slug } = await params;
 
@@ -42,20 +65,11 @@ export default async function PublicResumePage({ params }: PageProps) {
     );
   }
 
-  const resolved = await resolvePublicSlug("resume", slug);
-  if (!resolved) notFound();
-  if (resolved !== slug) redirect(`/r/${resolved}`);
+  const resume = await getPublicResume(slug);
+  if (!resume) notFound();
+  if (resume.slug !== slug) redirect(`/r/${resume.slug}`);
 
   try {
-    const supabase = createPublicClient();
-    const { data: resume } = await supabase
-      .from("resumes")
-      .select("name,target_role,template,public_content,updated_at")
-      .eq("slug", resolved)
-      .eq("is_public", true)
-      .maybeSingle();
-
-    if (!resume) notFound();
     const content: Record<string, any> = resume.public_content ?? {};
 
     return (
@@ -64,7 +78,7 @@ export default async function PublicResumePage({ params }: PageProps) {
           document={content}
           template={resume.template || "Professional"}
           fallbackName={resume.name}
-          fallbackRole={resume.target_role}
+          fallbackRole={resume.target_role ?? undefined}
           showContact={resumeIncludesContact(content)}
         />
       </PublicResumeChrome>

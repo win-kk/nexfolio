@@ -23,6 +23,9 @@ Next.js 15 App Router, React 19, Tailwind 3, optional Supabase. App code lives u
 | `src/hooks/use-demo-state.ts` | `localStorage` demo persistence |
 | `src/lib/supabase/*` | Browser, cookie server, and public anon clients |
 | `src/middleware.ts` | Session refresh. This is the only middleware file. |
+| `src/app/robots.ts`, `sitemap.ts` | Crawl rules and published public slugs |
+| `src/app/opengraph-image.tsx` and public OG routes | Dynamic share images |
+| `next.config.ts` | Security headers, image formats, blocking metadata for crawlers |
 
 ## Data flow
 
@@ -133,14 +136,18 @@ From `.env.example`:
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes |
-| `NEXT_PUBLIC_APP_URL` | Yes, OAuth and email redirects |
+| `NEXT_PUBLIC_APP_URL` | Yes, OAuth, email redirects, and canonical URLs |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes, server-only account deletion |
 | `VIEW_HASH_SECRET` | Yes, hashes portfolio visitors; counting skips if unset |
 | `AI_PROVIDER_API_KEY` | No. Live AI uses Vercel AI Gateway. |
 | `AI_GATEWAY_API_KEY` | Local live AI only. Vercel deployments use OIDC. Never expose this to the browser. |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | No |
 
-Empty Supabase URL/key keeps the public demo working and disables account features.
+Empty Supabase URL/key keeps the public demo working and disables account features. Unconfigured deploys still serve `/p/demo` and `/r/demo` as public showcase pages.
+
+## Platform headers and SEO
+
+`next.config.ts` sets CSP, HSTS on HTTPS hosts, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and `frame-ancestors 'none'`. CSP allows self-hosted assets, `/api/career-assets` images, HTTPS image URLs used by public portfolios, and Supabase HTTPS/WSS including storage image URLs. The assistant page talks only to same-origin `/api/ai` routes. AI Gateway calls stay on the server, so the browser CSP does not allow Gateway hosts. Canonical URLs, Open Graph tags, `robots.txt`, and the sitemap use `NEXT_PUBLIC_APP_URL`.
 
 ## CI
 

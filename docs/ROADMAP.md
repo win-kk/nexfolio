@@ -18,6 +18,7 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 | 2.6 | done | Shared portfolio renderer covers editor preview and `/p/[slug]`. |
 | 2.7 | done | Resume card actions are in a menu. Preview and edit use the shared focus-trapped Dialog. |
 | 2.8 | done | Public resume contact is opt-in and off by default. Publish still uses `makePublicResumeDocument`. |
+| 2.9 | done | Public pages set the person’s name and headline. `/robots.txt` and `/sitemap.xml` return 200. Canonical URLs use `NEXT_PUBLIC_APP_URL`. |
 | 3.1 | done | Server routes under `/api/ai` call Vercel AI Gateway. The model id is `google/gemini-3.5-flash-lite`. Usage is logged to `ai_generation_logs`. |
 | 3.2 | done | Job match streams matched and missing skills with profile citations. The UI still says the result is not a hiring score. |
 | 3.3 | done | Resume tailoring returns per-edit diffs. Accept writes only that resume document. |
@@ -29,6 +30,7 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 | 4.4 | done in code | Account export and delete. Delete needs `SUPABASE_SERVICE_ROLE_KEY`. |
 | 4.5 | done in code | Portfolio view counts. Apply `20261229050000` and set `VIEW_HASH_SECRET`. |
 | 4.7 | done | Public portfolio has stronger type, optional image slots, optional footer, and Minimal serif / Modern sans / Dark themes. |
+| 4.8 | done | `npm audit` is clean after a PostCSS override. Next stays on 15.5.31. |
 
 ## Phase 1 — Foundation and cleanup
 
@@ -59,7 +61,7 @@ Follow `docs/DESIGN.md`. Marketing, workspace, and public pages use separate tie
 | 2.6 | Shared portfolio renderer for editor preview and `/p/[slug]`. | frontend | 2.1 | open | Enabled sections in preview match the public page |
 | 2.7 | Resume card actions into a menu; dialog focus trap. | frontend | 2.5 | open | Keyboard can open, tab, Escape, and close the preview |
 | 2.8 | Public resume contact opt-in. | frontend | 2.5 | server/DB done | Default publish omits email unless the owner enables contact |
-| 2.9 | Per-page metadata, `robots.txt`, sitemap for public slugs. | frontend | 1.8 | open | `/r/[slug]` title includes the person’s name; `/robots.txt` 200 |
+| 2.9 | Per-page metadata, `robots.txt`, sitemap for public slugs. | frontend | 1.8 | done | `/r/[slug]` title includes the person’s name; `/robots.txt` 200 |
 | 2.10 | Accessibility pass: 12px minimum labels, contrast, skip link, reduced motion already present. | QA | 2.1–2.7 | open | Checklist on landing, auth, profile, resume, public pages |
 | 2.11 | Browser tests for demo profile unlock and, on staging, login + publish. | QA | 1.8, 2.5 | open | CI or a documented staging job runs the flows |
 
@@ -85,7 +87,7 @@ Follow `docs/DESIGN.md`. Marketing, workspace, and public pages use separate tie
 | 4.5 | Portfolio analytics: view counts, no third-party pixels by default. | backend | 1.8 | done in code; apply `20261229050000` and set `VIEW_HASH_SECRET` | Owner sees view count for their slug only |
 | 4.6 | Payments only after a paid feature exists. Wire Stripe webhooks to `subscription_accounts`. | backend | 4.1 or 4.3 | skipped: no paid feature exists | Test checkout flips `tier`; unpaid user cannot use the paid feature |
 | 4.7 | Public page visual design: type, project media, optional footer. | frontend | 2.6, 4.2 | Published portfolio is presentable as a personal site, not a default article |
-| 4.8 | Resolve Next/PostCSS audit findings without an unplanned Next 16 jump, or schedule that upgrade. | security | 1.4 | `npm audit` high findings addressed or explicitly accepted |
+| 4.8 | Resolve Next/PostCSS audit findings without an unplanned Next 16 jump, or schedule that upgrade. | security | 1.4 | Done. `npm audit` is clean after overriding PostCSS to 8.5.35; Next stays on 15.5.31 |
 
 ## Suggested first three implementation PRs
 

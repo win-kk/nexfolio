@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DashboardShell from "@/components/dashboard-shell";
 import { DEMO_COOKIE, isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Workspace",
+  description: "Your Nexfolio career workspace.",
+  robots: { index: false, follow: false },
+};
 
 export default async function DashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const configured = isSupabaseConfigured();
