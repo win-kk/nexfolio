@@ -46,9 +46,9 @@ export default async function PublicResumePage({ params }: PageProps) {
             <h1 className="text-3xl font-bold tracking-tight">{fullName}</h1>
             <p className="mt-2 text-sm font-semibold text-slate-600">{profile.headline || snapshot.headline || resume.target_role}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-              {profile.email && <span>{profile.email}</span>}
-              {profile.location && <span>{profile.location}</span>}
-              {safeExternalUrl(profile.website_url) && <a href={safeExternalUrl(profile.website_url) ?? undefined} target="_blank" rel="noopener noreferrer" className="underline">{profile.website_url}</a>}
+              {content.includeContact === true && profile.email && <span>{profile.email}</span>}
+              {content.includeContact === true && profile.location && <span>{profile.location}</span>}
+              {content.includeContact === true && safeExternalUrl(profile.website_url) && <a href={safeExternalUrl(profile.website_url) ?? undefined} target="_blank" rel="noopener noreferrer" className="underline">{profile.website_url}</a>}
             </div>
           </header>
           {(selectedSections.includes("Professional summary") || selectedSections.includes("Profile")) && (profile.summary || snapshot.summary) && <section className="mt-7"><h2 className="text-xs font-bold uppercase tracking-widest">Profile</h2><p className="mt-3 whitespace-pre-line text-sm leading-7 text-slate-700">{profile.summary || snapshot.summary}</p></section>}
