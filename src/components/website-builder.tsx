@@ -14,7 +14,10 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PortfolioDocument, resolvePortfolioTheme } from "@/components/portfolio-document";
+import { setWebsitePublication } from "@/app/dashboard/website/actions";
 import { demoPortfolioContent, demoResumeDocument } from "@/lib/demo-content";
+import { DEFAULT_WEBSITE_SECTIONS } from "@/lib/website-snapshot";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type Project = { id: number; title: string; description: string; link: string };
 type ExperienceRow = { role: string | null; company: string | null; location: string | null; start_date: string | null; end_date: string | null; description: string | null };
@@ -22,40 +25,56 @@ type EducationRow = { school: string | null; degree: string | null; field: strin
 type ProfileProjectRow = { title: string | null; description: string | null; project_url: string | null; image_path?: string | null };
 const sections = ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"];
 
+const configuredAccount = isSupabaseConfigured();
+const demoProjects: Project[] = [
+  { id: 201, title: "Campus Connect", description: "A student community platform prototype designed to make campus resources and events easier to discover.", link: "https://github.com" },
+  { id: 202, title: "Study Planner", description: "A responsive study planning tool with task organization, progress tracking, and a clean dashboard.", link: "https://github.com" },
+];
+
 function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void }) {
   const [accountMode, setAccountMode] = useState(false);
   const [tab, setTab] = useState<"editor" | "preview">("editor");
   const [accountLoading, setAccountLoading] = useState(true);
+  const [portfolioReady, setPortfolioReady] = useState(!configuredAccount);
+  const demoEnabled = !configuredAccount || (!accountLoading && !accountMode);
   const [saving, setSaving] = useState(false);
   const [accountError, setAccountError] = useState("");
   const [publicSlug, setPublicSlug] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
-  const [title, setTitle] = useDemoState("nexfolio-demo-site-title", "Alex Morgan", !accountMode);
-  const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", "Software Engineering Student & Full-stack Developer", !accountMode);
-  const [about, setAbout] = useDemoState("nexfolio-demo-site-about", "I enjoy turning ideas into useful digital products. I work across frontend and backend development, with a focus on accessible interfaces, maintainable code, and thoughtful user experiences.", !accountMode);
-  const [theme, setTheme] = useDemoState("nexfolio-demo-site-theme", "modern", !accountMode);
-  const [visibility, setVisibility] = useDemoState("nexfolio-demo-site-visibility", "Private", !accountMode);
-  const [enabled, setEnabled] = useDemoState<string[]>("nexfolio-demo-site-sections", ["About me", "Experience", "Education", "Skills", "Selected projects", "Contact"], !accountMode);
-  const [projects, setProjects] = useDemoState<Project[]>("nexfolio-demo-site-projects", [{ id: 201, title: "Campus Connect", description: "A student community platform prototype designed to make campus resources and events easier to discover.", link: "https://github.com" }, { id: 202, title: "Study Planner", description: "A responsive study planning tool with task organization, progress tracking, and a clean dashboard.", link: "https://github.com" }], !accountMode);
-  const [publishedPreview, setPublishedPreview] = useDemoState("nexfolio-demo-site-published", false, !accountMode);
+  const [title, setTitle] = useDemoState("nexfolio-demo-site-title", configuredAccount ? "" : "Alex Morgan", demoEnabled);
+  const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", configuredAccount ? "" : "Software Engineering Student & Full-stack Developer", demoEnabled);
+  const [about, setAbout] = useDemoState("nexfolio-demo-site-about", configuredAccount ? "" : "I enjoy turning ideas into useful digital products. I work across frontend and backend development, with a focus on accessible interfaces, maintainable code, and thoughtful user experiences.", demoEnabled);
+  const [theme, setTheme] = useDemoState("nexfolio-demo-site-theme", "modern", demoEnabled);
+  const [visibility, setVisibility] = useDemoState("nexfolio-demo-site-visibility", "Private", demoEnabled);
+  const [enabled, setEnabled] = useDemoState<string[]>("nexfolio-demo-site-sections", DEFAULT_WEBSITE_SECTIONS, demoEnabled);
+  const [projects, setProjects] = useDemoState<Project[]>("nexfolio-demo-site-projects", configuredAccount ? [] : demoProjects, demoEnabled);
+  const [publishedPreview, setPublishedPreview] = useDemoState("nexfolio-demo-site-published", false, demoEnabled);
   const [notice, setNotice] = useState("");
-  const [profileFirst] = useDemoState("nexfolio-demo-first-name", "Alex", !accountMode);
-  const [profileLast] = useDemoState("nexfolio-demo-last-name", "Morgan", !accountMode);
-  const [profileHeadline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer", !accountMode);
-  const [profileSummary] = useDemoState("nexfolio-demo-summary", "Add a short professional summary to your profile.", !accountMode);
-  const [titleLinked, setTitleLinked] = useDemoState("nexfolio-demo-site-title-linked", true, !accountMode);
-  const [headlineLinked, setHeadlineLinked] = useDemoState("nexfolio-demo-site-headline-linked", true, !accountMode);
-  const [aboutLinked, setAboutLinked] = useDemoState("nexfolio-demo-site-about-linked", true, !accountMode);
+  const [profileFirst] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", demoEnabled);
+  const [profileLast] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", demoEnabled);
+  const [profileHeadline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", demoEnabled);
+  const [profileSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Add a short professional summary to your profile.", demoEnabled);
+  const [titleLinked, setTitleLinked] = useDemoState("nexfolio-demo-site-title-linked", true, demoEnabled);
+  const [headlineLinked, setHeadlineLinked] = useDemoState("nexfolio-demo-site-headline-linked", true, demoEnabled);
+  const [aboutLinked, setAboutLinked] = useDemoState("nexfolio-demo-site-about-linked", true, demoEnabled);
+  const [accountPreview, setAccountPreview] = useState<{
+    experiences: typeof demoResumeDocument.experiences;
+    education: typeof demoResumeDocument.education;
+    skills: string[];
+    email: string;
+    website_url: string;
+  } | null>(null);
   useEffect(() => {
     let active = true;
     async function loadWebsite() {
-      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) { setAccountLoading(false); return; }
+      if (!configuredAccount) { setAccountLoading(false); setPortfolioReady(true); return; }
       try {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (!active) return;
-        if (!user) { setAccountLoading(false); return; }
+        if (!user) { setAccountLoading(false); setPortfolioReady(true); return; }
         setAccountMode(true);
+        setTitle(""); setHeadline(""); setAbout(""); setProjects([]); setEnabled(DEFAULT_WEBSITE_SECTIONS);
         const [{ data, error }, { data: accountProfile, error: profileError }, { data: work, error: workError }, { data: study, error: studyError }, { data: profileProjects, error: projectsError }] = await Promise.all([
           supabase.from("website_publications").select("*").eq("user_id", user.id).maybeSingle(),
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
@@ -104,7 +123,21 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
           const { error: syncError } = await supabase.from("website_publications").update({ title: refreshedContent.title, draft_content: refreshedContent, selected_sections: visibleSections }).eq("user_id", user.id);
           if (syncError) throw syncError;
           if (typeof saved.publishedPreview === "boolean") setPublishedPreview(saved.publishedPreview);
+        } else if (accountProfile) {
+          setTitle([accountProfile.first_name, accountProfile.last_name].filter(Boolean).join(" "));
+          setHeadline(accountProfile.headline ?? "");
+          setAbout(accountProfile.summary ?? "");
+          setEnabled(DEFAULT_WEBSITE_SECTIONS);
+          setProjects([]);
         }
+        setAccountPreview({
+          experiences: (work ?? []).map((item: ExperienceRow) => ({ role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "" })),
+          education: (study ?? []).map((item: EducationRow) => ({ school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start_date: item.start_date ?? "", end_date: item.end_date ?? "" })),
+          skills: Array.isArray(accountProfile?.skills) ? accountProfile.skills : [],
+          email: accountProfile?.email ?? "",
+          website_url: accountProfile?.website_url ?? "",
+        });
+        if (active) setPortfolioReady(true);
       } catch (cause) {
         if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your portfolio.");
       } finally { if (active) setAccountLoading(false); }
@@ -115,24 +148,17 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
   
 
   async function toggleWebsitePublication() {
-    if (!accountMode) { setAccountError("Public publishing requires a connected account."); return; }
+    if (!accountMode || !portfolioReady || accountLoading) { setAccountError("Public publishing requires a connected account."); return; }
     try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Your session expired. Sign in again.");
-      const slug = publicSlug || (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
       const nextPublic = !isPublic;
       // Publishing must persist the exact editor state being made public.
       if (nextPublic) {
         const saved = await saveWebsite();
         if (!saved) throw new Error("Your portfolio could not be saved, so it was not published. Fix the save error and try again.");
       }
-      const { data: existingWebsite, error: lookupError } = await supabase.from("website_publications").select("id,draft_content").eq("user_id", user.id).maybeSingle();
-      if (lookupError) throw lookupError;
-      if (!existingWebsite) throw new Error("Save your portfolio before changing its publishing settings.");
-      const { error } = await supabase.from("website_publications").update({ slug, visibility: nextPublic ? "public" : "private", published_snapshot: nextPublic ? existingWebsite.draft_content : null, published_at: nextPublic ? new Date().toISOString() : null }).eq("user_id", user.id);
-      if (error) throw error;
-      setPublicSlug(slug); setIsPublic(nextPublic);
+      const result = await setWebsitePublication(nextPublic);
+      if (result.error || !result.slug) throw new Error(result.error || "Could not update publishing settings.");
+      setPublicSlug(result.slug); setIsPublic(Boolean(result.isPublic));
       setNotice(nextPublic ? "Your portfolio is published. Anyone with the link can view it." : "Your portfolio is now private. The public link no longer displays it.");
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not update publishing settings.");
@@ -140,6 +166,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
   }
 
   async function saveWebsite(): Promise<boolean> {
+    if (accountLoading || (configuredAccount && !portfolioReady)) return false;
     if (!accountMode) { setNotice("Demo changes are saved in this browser only."); onThemeSaved(theme); return true; }
     setSaving(true); setAccountError("");
     try {
@@ -210,13 +237,13 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
   const previewContent = {
     title, headline, about, theme, enabled, showFooter: true,
     projects: projects.map(({ title, description, link }) => ({ title, description, link })),
-    experiences: demoResumeDocument.experiences,
-    education: demoResumeDocument.education,
+    experiences: accountMode ? accountPreview?.experiences ?? [] : demoResumeDocument.experiences,
+    education: accountMode ? accountPreview?.education ?? [] : demoResumeDocument.education,
     profile: {
-      skills: demoPortfolioContent.profile.skills,
+      skills: accountMode ? accountPreview?.skills ?? [] : demoPortfolioContent.profile.skills,
       certifications: [],
-      email: enabled.includes("Contact") ? demoPortfolioContent.profile.email : "",
-      website_url: enabled.includes("Contact") ? demoPortfolioContent.profile.website_url : "",
+      email: enabled.includes("Contact") ? (accountMode ? accountPreview?.email ?? "" : demoPortfolioContent.profile.email) : "",
+      website_url: enabled.includes("Contact") ? (accountMode ? accountPreview?.website_url ?? "" : demoPortfolioContent.profile.website_url) : "",
     },
   };
 
@@ -232,6 +259,11 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
     setProjects((items)=>items.map((item)=>item.id===id?{...item,[key]:value}:item));
   }
 
+  if (configuredAccount && accountError && !portfolioReady) return <Alert tone="danger">{accountError}</Alert>;
+  if (configuredAccount && (!portfolioReady || accountLoading)) {
+    return <Alert>Loading your saved portfolio…</Alert>;
+  }
+
   return <div className="space-y-7">
     {accountLoading ? <Alert>Loading your saved portfolio…</Alert> : null}{accountError ? <Alert tone="danger">{accountError}</Alert> : null}
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[0.16em] text-muted">Publishing studio</p><h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">A home for your work.</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Build a shareable digital resume and turn your projects into a portfolio as your career grows.</p></div><Button variant="secondary" size="sm" onClick={()=>{setTitleLinked(true);setHeadlineLinked(true);setAboutLinked(true);setNotice("Profile-linked fields will use your latest master profile details.");}}>Sync profile details</Button><span className="inline-flex w-fit items-center gap-2 rounded-pill border border-hairline bg-white px-3 py-2 text-sm font-bold"><Globe2 size={13}/> Free · One-page digital resume</span></div>
@@ -239,7 +271,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
     <Alert tone="warning">Edit your portfolio and preview your changes. Profile-linked details follow your master profile; custom sections stay independent. Media uploads are not connected yet, so project cards show a media slot.</Alert>
     {notice ? <Alert tone="success">{notice}</Alert> : null}
 
-    <Card className="flex flex-col gap-3 p-2 sm:flex-row sm:items-center sm:justify-between"><div className="flex gap-1"><Button variant={tab==="editor"?"primary":"ghost"} size="sm" onClick={()=>setTab("editor")}><Settings2 size={13}/> Editor</Button><Button data-testid="website-preview-tab" variant={tab==="preview"?"primary":"ghost"} size="sm" onClick={()=>setTab("preview")}><Eye size={13}/> Preview</Button></div><div className="flex items-center gap-2 px-2"><span className="text-sm font-bold text-muted">{accountMode ? "Account portfolio" : "Saved in this browser"}</span><Button onClick={saveWebsite} disabled={saving || accountLoading} size="sm">{saving ? "Saving…" : "Save changes"}</Button></div></Card>
+    <Card className="flex flex-col gap-3 p-2 sm:flex-row sm:items-center sm:justify-between"><div className="flex gap-1"><Button variant={tab==="editor"?"primary":"ghost"} size="sm" onClick={()=>setTab("editor")}><Settings2 size={13}/> Editor</Button><Button data-testid="website-preview-tab" variant={tab==="preview"?"primary":"ghost"} size="sm" onClick={()=>setTab("preview")}><Eye size={13}/> Preview</Button></div><div className="flex items-center gap-2 px-2"><span className="text-sm font-bold text-muted">{accountMode ? "Account portfolio" : "Saved in this browser"}</span><Button onClick={saveWebsite} disabled={saving || accountLoading || !portfolioReady} size="sm">{saving ? "Saving…" : "Save changes"}</Button></div></Card>
 
     {tab==="editor"?<div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="space-y-5">
@@ -251,7 +283,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
 
         <Card className="p-5 sm:p-6"><h2 className="text-lg font-semibold">Visual identity</h2><p className="mt-1 text-sm text-muted">Choose one of three portfolio themes.</p><div className="mt-4 grid gap-3 sm:grid-cols-3">{themeOptions.map((option)=><button key={option.id} onClick={()=>setTheme(option.id)} aria-label={option.name+" theme"} aria-pressed={selectedTheme===option.id} className={`rounded-[10px] border p-3 text-left ${selectedTheme===option.id ?"border-ink/30 bg-[#EFEBE3]":"border-hairline"}`}><p className="text-sm font-bold">{option.name}</p><p className="mt-1 text-sm text-muted">{option.description}</p>{(selectedTheme===option.id)&&<Check size={12} className="mt-2"/>}</button>)}</div></Card>
       </div>
-      <aside className="space-y-4 xl:sticky xl:top-28"><Card className="p-5"><h2 className="text-sm font-bold">Publishing settings</h2><div className="mt-4 rounded-[16px] bg-canvas p-3"><p className="text-sm font-bold">Privacy</p><p className="mt-1 text-sm leading-5 text-muted">{isPublic ? "Your portfolio is public. Anyone with its link can view it." : "Your portfolio is private until you publish it."}</p></div><div className="mt-4 rounded-[16px] bg-canvas p-3"><p className="text-sm font-bold">Your Nexfolio URL</p><p className="mt-1 break-all text-sm font-bold">{publicSlug ? `/p/${publicSlug}` : "/p/your-portfolio-slug"}</p></div><Button onClick={toggleWebsitePublication} disabled={!accountMode || saving} className="mt-4 w-full">{isPublic ? "Unpublish website" : "Publish website"}</Button>{isPublic && publicSlug ? <a href={`/p/${publicSlug}`} target="_blank" rel="noreferrer" className="mt-3 block break-all text-center text-sm font-bold underline">Open public website</a> : <p className="mt-2 text-center text-sm text-muted">{accountMode ? "Publishing is optional. Your site starts private." : "Connect Supabase to publish a public link."}</p>}</Card><Card tone="purple" className="p-5"><div className="flex items-center gap-2"><LockKeyhole size={15}/><p className="text-sm font-bold">Unlock a full portfolio</p></div><p className="mt-2 text-sm leading-6">Premium adds multi-page websites, detailed project pages, richer media, advanced design controls, and analytics.</p><span className="mt-3 inline-flex items-center text-sm font-bold">Premium feature <ArrowUpRight size={12} className="ml-1"/></span></Card></aside>
+      <aside aria-label="Publishing settings" className="space-y-4 xl:sticky xl:top-28"><Card className="p-5"><h2 className="text-sm font-bold">Publishing settings</h2><div className="mt-4 rounded-[16px] bg-canvas p-3"><p className="text-sm font-bold">Privacy</p><p className="mt-1 text-sm leading-5 text-muted">{isPublic ? "Your portfolio is public. Anyone with its link can view it." : "Your portfolio is private until you publish it."}</p></div><div className="mt-4 rounded-[16px] bg-canvas p-3"><p className="text-sm font-bold">Your Nexfolio URL</p><p className="mt-1 break-all text-sm font-bold">{publicSlug ? `/p/${publicSlug}` : "/p/your-portfolio-slug"}</p></div><Button onClick={toggleWebsitePublication} disabled={!accountMode || saving || accountLoading || !portfolioReady} className="mt-4 w-full">{isPublic ? "Unpublish website" : "Publish website"}</Button>{isPublic && publicSlug ? <a href={`/p/${publicSlug}`} target="_blank" rel="noreferrer" className="mt-3 block break-all text-center text-sm font-bold underline">Open public website</a> : <p className="mt-2 text-center text-sm text-muted">{accountMode ? "Publishing is optional. Your site starts private." : "Connect Supabase to publish a public link."}</p>}</Card><Card tone="purple" className="p-5"><div className="flex items-center gap-2"><LockKeyhole size={15}/><p className="text-sm font-bold">Unlock a full portfolio</p></div><p className="mt-2 text-sm leading-6">Premium adds multi-page websites, detailed project pages, richer media, advanced design controls, and analytics.</p><span className="mt-3 inline-flex items-center text-sm font-bold">Premium feature <ArrowUpRight size={12} className="ml-1"/></span></Card></aside>
     </div>:<Card className="overflow-hidden"><div className="flex items-center justify-between border-b border-hairline px-5 py-3"><span className="text-sm font-bold">VISITOR PREVIEW</span><span className="text-sm text-muted">Same renderer as the public page</span></div><PortfolioDocument content={previewContent} theme={theme} preview /></Card>}
   </div>;
 }
@@ -269,11 +301,15 @@ export default function WebsiteBuilder() {
   const [editing, setEditing] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [theme, setTheme] = useDemoState("nexfolio-demo-site-theme", "modern");
-  const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex");
-  const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan");
-  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer");
-  const [summary] = useDemoState("nexfolio-demo-summary", "Add a short professional summary to your profile.");
   const [accountProfile, setAccountProfile] = useState<{first_name:string;last_name:string;headline:string;summary:string} | null>(null);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const [accountMode, setAccountMode] = useState(false);
+  const [accountError, setAccountError] = useState("");
+  const parentDemoEnabled = !configuredAccount || (!accountLoading && !accountMode);
+  const [firstName] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", parentDemoEnabled);
+  const [lastName] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", parentDemoEnabled);
+  const [headline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", parentDemoEnabled);
+  const [summary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Add a short professional summary to your profile.", parentDemoEnabled);
   useEffect(() => {
     let active = true;
     async function loadAccountWebsite() {
@@ -359,18 +395,14 @@ export default function WebsiteBuilder() {
     } catch (cause) { setAccountError(cause instanceof Error ? cause.message : "Could not create your portfolio."); }
   }
 
-  const [accountMode, setAccountMode] = useState(false);
-  const [accountLoading, setAccountLoading] = useState(true);
-  const [accountError, setAccountError] = useState("");
-
   if (accountLoading) return <Alert>Loading your portfolio…</Alert>;
   if (accountError) return <Alert tone="danger">{accountError}</Alert>;
   if (!profileCreated) return <Card className="mx-auto max-w-2xl p-7 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-[16px] border border-hairline bg-canvas"><LockKeyhole size={21}/></span><h1 className="mt-4 font-display text-3xl font-semibold">Your website is next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Complete the essential details in your master profile before creating your portfolio website.</p><ButtonLink href="/dashboard/profile" className="mt-5">Complete your profile <ArrowUpRight size={14}/></ButtonLink></Card>;
 
-  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Portfolio studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Choose your website style</h1><p className="mt-2 text-sm text-muted">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{websiteTemplates.map((template)=> <button key={template.id} onClick={()=>setSelectedTemplate(template.id)} className={`rounded-[12px] border bg-white p-3 text-left ${resolvePortfolioTheme(selectedTemplate)===template.id?"border-ink/30":"border-hairline"}`}><div className="overflow-hidden rounded-[16px] border border-hairline"><PortfolioDocument content={{...demoPortfolioContent, title: `${firstName} ${lastName}`, headline, about: summary, theme: template.id}} theme={template.id} preview /></div><p className="mt-3 text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.description}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold">{resolvePortfolioTheme(selectedTemplate)===template.id?<><Check size={12}/> Selected</>:"Preview design"}</span></button>)}</div><div className="flex flex-wrap justify-end gap-2">{websiteCreated ? <Button variant="secondary" onClick={()=>{setSelectedTemplate(theme);setShowTemplates(false);}}>Cancel</Button> : null}<Button onClick={()=>createAccountWebsite(selectedTemplate)}>{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></Button></div></div>;
+  if (!websiteCreated || showTemplates) return <div className="space-y-6"><header><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Portfolio studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Choose your website style</h1><p className="mt-2 text-sm text-muted">Preview a design, then create your one main portfolio website from your master profile.</p></header><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{websiteTemplates.map((template)=> <article key={template.id} className={`relative rounded-[12px] border bg-white p-3 text-left ${resolvePortfolioTheme(selectedTemplate)===template.id?"border-ink/30":"border-hairline"}`}><div inert aria-hidden="true" className="pointer-events-none overflow-hidden rounded-[16px] border border-hairline"><PortfolioDocument content={accountMode ? { title: `${accountProfile?.first_name ?? ""} ${accountProfile?.last_name ?? ""}`.trim(), headline: accountProfile?.headline ?? "", about: accountProfile?.summary ?? "", theme: template.id, enabled: DEFAULT_WEBSITE_SECTIONS, projects: [], profile: { skills: [], certifications: [], email: "", website_url: "" } } : {...demoPortfolioContent, title: `${firstName} ${lastName}`, headline, about: summary, theme: template.id}} theme={template.id} preview /></div><p className="mt-3 text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.description}</p><button type="button" aria-pressed={resolvePortfolioTheme(selectedTemplate)===template.id} onClick={()=>setSelectedTemplate(template.id)} className="mt-2 inline-flex items-center gap-1 text-sm font-bold after:absolute after:inset-0 after:content-['']">{resolvePortfolioTheme(selectedTemplate)===template.id?<><Check size={12}/> Selected</>:"Preview design"}</button></article>)}</div><div className="flex flex-wrap justify-end gap-2">{websiteCreated ? <Button variant="secondary" onClick={()=>{setSelectedTemplate(theme);setShowTemplates(false);}}>Cancel</Button> : null}<Button onClick={()=>createAccountWebsite(selectedTemplate)}>{websiteCreated?"Apply template":"Create website"} <ArrowUpRight size={14}/></Button></div></div>;
 
   if (editing) return <div className="space-y-4"><Button variant="ghost" size="sm" onClick={()=>setEditing(false)}>← Back to website overview</Button><WebsiteEditor onThemeSaved={(value)=>{setSelectedTemplate(value);setTheme(value);}}/></div>;
 
   const template = websiteTemplates.find((item)=>item.id===resolvePortfolioTheme(selectedTemplate)) ?? websiteTemplates[1];
-  return <div className="space-y-6"><header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Your portfolio</p><h1 className="mt-2 font-display text-4xl font-semibold">My Website</h1><p className="mt-2 text-sm text-muted">One portfolio website, connected to your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=website" variant="secondary"><Sparkles size={14}/> Career assistant</ButtonLink><Button variant="secondary" onClick={()=>setShowTemplates(true)}>Change template</Button><Button onClick={()=>setEditing(true)}>Edit Website <ArrowUpRight size={14}/></Button></div></header><Card className="overflow-hidden"><div className="border-b border-hairline px-5 py-3 text-sm font-bold">Website preview · {template.name} template</div><PortfolioDocument content={{...demoPortfolioContent, title: `${accountProfile?.first_name ?? firstName} ${accountProfile?.last_name ?? lastName}`, headline: accountProfile?.headline ?? headline, about: accountProfile?.summary ?? summary, theme: selectedTemplate}} theme={selectedTemplate} preview /></Card><p className="text-sm text-muted">Profile-linked details update automatically. Your custom website sections and design are preserved.</p></div>;
+  return <div className="space-y-6"><header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Your portfolio</p><h1 className="mt-2 font-display text-4xl font-semibold">My Website</h1><p className="mt-2 text-sm text-muted">One portfolio website, connected to your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=website" variant="secondary"><Sparkles size={14}/> Career assistant</ButtonLink><Button variant="secondary" onClick={()=>setShowTemplates(true)}>Change template</Button><Button onClick={()=>setEditing(true)}>Edit Website <ArrowUpRight size={14}/></Button></div></header><Card className="overflow-hidden"><div className="border-b border-hairline px-5 py-3 text-sm font-bold">Website preview · {template.name} template</div><PortfolioDocument content={accountMode ? { title: `${accountProfile?.first_name ?? ""} ${accountProfile?.last_name ?? ""}`.trim(), headline: accountProfile?.headline ?? "", about: accountProfile?.summary ?? "", theme: selectedTemplate, enabled: DEFAULT_WEBSITE_SECTIONS, projects: [], profile: { skills: [], certifications: [], email: "", website_url: "" } } : {...demoPortfolioContent, title: `${firstName} ${lastName}`, headline, about: summary, theme: selectedTemplate}} theme={selectedTemplate} preview /></Card><p className="text-sm text-muted">Profile-linked details update automatically. Your custom website sections and design are preserved.</p></div>;
 }

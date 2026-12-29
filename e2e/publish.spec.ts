@@ -13,7 +13,7 @@ async function signUpAndOpenDashboard(page: import("@playwright/test").Page) {
     await page.getByLabel("Password").fill(accountPassword);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/dashboard\/?$/);
-    return;
+    return email;
   }
 
   await page.goto("/signup");
@@ -24,6 +24,7 @@ async function signUpAndOpenDashboard(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Create free account" }).click();
     const landed = await page.waitForURL(/\/dashboard\/?$/, { timeout: 15_000 }).then(() => true).catch(() => false);
   test.skip(!landed, "Signup requires email confirmation, so publish cannot continue without a confirmed test account.");
+  return email;
 }
 
 async function saveAccountProfile(page: import("@playwright/test").Page) {
@@ -59,7 +60,7 @@ test.describe("publish and unpublish @env", () => {
 
   test("publishes a resume and portfolio, then unpublish returns 404 for signed-out visitors", async ({ page, browser }) => {
     test.setTimeout(120_000);
-    await signUpAndOpenDashboard(page);
+    const accountEmail = await signUpAndOpenDashboard(page);
     await saveAccountProfile(page);
 
     await page.goto("/dashboard/resumes");
@@ -87,16 +88,15 @@ test.describe("publish and unpublish @env", () => {
 
     await page.goto("/dashboard/website");
     await expect(page.getByText("Loading your portfolio…")).toHaveCount(0);
-    await expect(page.getByText("Loading your saved portfolio…")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /Choose your website style|My Website|A home for your work/ })).toBeVisible();
     if (await page.getByRole("button", { name: /Create website/ }).isVisible()) {
       await page.getByRole("button", { name: /Create website/ }).click();
     }
-    if (await page.getByRole("button", { name: /Edit Website/ }).isVisible()) {
-      await page.getByRole("button", { name: /Edit Website/ }).click();
-    }
-    await expect(page.getByRole("button", { name: "Publish website" })).toBeVisible();
-    await page.getByRole("button", { name: "Publish website" }).click();
+    // Click Publish as soon as the editor can accept it. The public page must
+    // show the saved account profile, never the demo fixture or the account email.
+    const publishButton = page.getByRole("button", { name: "Publish website" });
+    await expect(publishButton).toBeEnabled({ timeout: 20_000 });
+    await publishButton.click();
     await expect(page.getByText("portfolio is published")).toBeVisible();
     const publicSite = page.getByRole("link", { name: "Open public website" });
     await expect(publicSite).toBeVisible();
@@ -111,7 +111,12 @@ test.describe("publish and unpublish @env", () => {
 
     const portfolioResponse = await visitorPage.goto(portfolioHref!);
     expect(portfolioResponse?.ok()).toBeTruthy();
-    await expect(visitorPage.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(visitorPage.getByRole("heading", { level: 1, name: "Publish Tester" })).toBeVisible();
+    await expect(visitorPage.getByText("Alex Morgan")).toHaveCount(0);
+    await expect(visitorPage.getByText("Campus Connect")).toHaveCount(0);
+    await expect(visitorPage.getByText("Study Planner")).toHaveCount(0);
+    await expect(visitorPage.getByText("publish.tester@example.com")).toHaveCount(0);
+    if (accountEmail) await expect(visitorPage.getByText(accountEmail)).toHaveCount(0);
     await visitor.close();
 
     await page.goto("/dashboard/resumes");

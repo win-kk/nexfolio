@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { formatEducationEnd, formatExperienceEnd, formatMonthYear, formatYear } from "@/lib/dates";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
@@ -33,24 +34,26 @@ const sections = [
 ];
 
 export default function ProfileEditor() {
+  const configuredAccount = isSupabaseConfigured();
   const [accountMode, setAccountMode] = useState(false);
-  const [firstName, setFirstName] = useDemoState("nexfolio-demo-first-name", "Alex", !accountMode);
-  const [lastName, setLastName] = useDemoState("nexfolio-demo-last-name", "Morgan", !accountMode);
-  const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer", !accountMode);
-  const [email, setEmail] = useDemoState("nexfolio-demo-email", "alex.morgan@example.com", !accountMode);
-  const [location, setLocation] = useDemoState("nexfolio-demo-location", "Chiang Mai, Thailand", !accountMode);
-  const [website, setWebsite] = useDemoState("nexfolio-demo-website", "https://github.com", !accountMode);
-  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.", !accountMode);
-  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving", !accountMode);
-  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "", !accountMode);
-  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", [], !accountMode);
-  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "", !accountMode);
-  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "", !accountMode);
-  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "", !accountMode);
-  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }], !accountMode);
-  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }], !accountMode);
-  const [saved, setSaved] = useState(false);
   const [accountLoading, setAccountLoading] = useState(true);
+  const demoEnabled = !configuredAccount || (!accountLoading && !accountMode);
+  const [firstName, setFirstName] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", demoEnabled);
+  const [lastName, setLastName] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", demoEnabled);
+  const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", demoEnabled);
+  const [email, setEmail] = useDemoState("nexfolio-demo-email", configuredAccount ? "" : "alex.morgan@example.com", demoEnabled);
+  const [location, setLocation] = useDemoState("nexfolio-demo-location", configuredAccount ? "" : "Chiang Mai, Thailand", demoEnabled);
+  const [website, setWebsite] = useDemoState("nexfolio-demo-website", configuredAccount ? "" : "https://github.com", demoEnabled);
+  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.", demoEnabled);
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", configuredAccount ? "" : "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving", demoEnabled);
+  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "", demoEnabled);
+  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", [], demoEnabled);
+  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "", demoEnabled);
+  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "", demoEnabled);
+  const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "", demoEnabled);
+  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", configuredAccount ? [] : [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }], demoEnabled);
+  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", configuredAccount ? [] : [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }], demoEnabled);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [accountError, setAccountError] = useState("");
   const [profileCreated, setProfileCreated] = useProfileStatus();
@@ -178,6 +181,7 @@ export default function ProfileEditor() {
             setSaved(false); return;
           }
           setValidationMessage(""); setAccountError("");
+          if (accountLoading) return;
           if (accountMode) {
             setSaving(true);
             try {
@@ -290,7 +294,7 @@ export default function ProfileEditor() {
           </Card>
         </form>
 
-        <aside className="space-y-4 xl:sticky xl:top-28">
+        <aside aria-label="Profile summary" className="space-y-4 xl:sticky xl:top-28">
           <Card className="p-5">
             <div className="flex items-center justify-between"><h2 className="text-sm font-bold">Profile completeness</h2><span className="text-sm font-bold">{completion}%</span></div>
             <div className="mt-3 h-2 overflow-hidden rounded-pill bg-canvas"><div className="h-full rounded-pill bg-accent transition-all" style={{width: completion+"%"}}/></div>

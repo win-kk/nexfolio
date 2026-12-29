@@ -13,6 +13,7 @@ const config: Config = {
         hairline: "#E6E2D8",
         canvas: "#F7F5F1",
         accent: "#F47BB5",
+        "accent-ink": "#9B2C6B",
         "accent-2": "#8CC9F5",
         highlight: "#F7D96B",
         success: "#2F6B38",
