@@ -1,19 +1,23 @@
 import { test, expect } from "./fixtures";
-import { uniqueEmail } from "./helpers";
+import { envGatedTargetUsesProductionData, uniqueEmail } from "./helpers";
 
 const password = "NexfolioE2E!234";
 
 test.describe("auth flow @env", () => {
   test.beforeEach(({ configuredDeploy }) => {
     test.skip(!configuredDeploy, "Auth flows need a real Supabase project.");
+    test.skip(
+      envGatedTargetUsesProductionData(),
+      "Env-gated auth must target a preview or local Supabase that is not the production database.",
+    );
   });
 
-  test("signup, login, and logout against Supabase", async ({ page }) => {
+  test("signup, login, and logout against Supabase", async ({ page, createdAccount }) => {
     const email = process.env.E2E_USER_EMAIL ?? uniqueEmail();
     const accountPassword = process.env.E2E_USER_PASSWORD ?? password;
-    const createdAccount = !process.env.E2E_USER_EMAIL;
+    const ownsAccount = !process.env.E2E_USER_EMAIL;
 
-    if (createdAccount) {
+    if (ownsAccount) {
       await page.goto("/signup");
       await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
       await expect(page.getByText("Supabase credentials have not been configured yet.")).toHaveCount(0);
@@ -22,6 +26,7 @@ test.describe("auth flow @env", () => {
       await page.getByLabel("Email address").fill(email);
       await page.getByLabel("Password").fill(accountPassword);
       await page.getByRole("button", { name: "Create free account" }).click();
+      createdAccount.current = { email, password: accountPassword };
 
       const landedOnDashboard = await page
         .waitForURL(/\/dashboard\/?$/, { timeout: 15_000 })
