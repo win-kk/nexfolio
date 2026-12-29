@@ -69,6 +69,50 @@ Use [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app) after S
 
 Record the date, deploy URL, test account email, public slugs, and pass/fail for steps 7–10.
 
+## Production smoke test
+
+Run on 2026-12-29 against [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app) after production deploy `dpl_FBeUb9PZqVjzWEkhZts3k1exkykA` of `c8a7e11`. App code was not changed for this run. Throwaway accounts were deleted through Settings.
+
+| Check | Result | Notes |
+| --- | --- | --- |
+| Production deploy of `c8a7e11` is live | Pass | `/signup` has no missing-credentials banner. |
+| Signup with a throwaway email | Pass | Auto-confirmed and landed on `/dashboard`. |
+| Save master profile | Pass | Name, headline, contact, skills, and one role saved. |
+| Create resume | Pass | Professional template saved to the account. |
+| Publish resume and open `/r/[slug]` signed out | Pass | Public resume rendered the saved name and role. |
+| Resume contact hidden unless opted in | Pass | Default public resume omitted email and website. Opt-in then showed them. |
+| Publish portfolio and open `/p/[slug]` signed out | Pass | After the editor finished loading, the public page showed the saved name. |
+| Portfolio contact hidden unless opted in | Pass | After the editor finished loading, Contact stayed off and the public page omitted email. Enabling Contact then published the email. |
+| Portfolio view count increments | Pass | Settings count went from 1 to 2 after another signed-out `/p/[slug]` visit. |
+| AI assistant job match | Fail | Analyze match returned “No output generated. Check the stream for errors.” |
+| Unpublish resume and portfolio | Pass | Signed-out visitors saw “This page is not here.” |
+| Unpublished `/p` and `/r` HTTP 404 | Fail | Those URLs returned HTTP 200 with the not-found page. A missing marketing route returned HTTP 404. |
+| Delete test account | Pass | Settings delete redirected to login. The deleted credentials then failed sign-in. |
+| Security headers (`curl -I /`) | Pass | CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy, Permissions-Policy, and `X-DNS-Prefetch-Control` were present. `X-Powered-By` was absent. |
+| `robots.txt` | Pass | HTTP 200. Disallows `/dashboard`, `/auth/`, `/demo`, and `/update-password`. Sitemap URL is present. |
+| `sitemap.xml` | Pass | HTTP 200. Lists `/`, `/login`, `/signup`, and current public slugs. |
+| OG image `/opengraph-image` | Pass | HTTP 200 `image/png`, 1200×630. |
+
+### Bugs found
+
+1. **Publishing a portfolio before the editor finishes loading can publish demo content and contact details.**
+   - Repro: create an account, save a profile with a distinct name and email, open Website, click Create website, then click Publish website while the editor still shows “Loading your saved portfolio…”, demo name Alex Morgan, and Contact checked.
+   - Actual: the public URL used an `alex-morgan-…` slug. A signed-out visit showed Alex Morgan, demo projects Campus Connect and Study Planner, and the account profile email.
+   - Expected: publish stays unavailable until account portfolio data loads, and the public page uses the saved profile with contact hidden unless Contact is enabled.
+   - A second run that waited until Display name showed the saved profile published the correct private-contact page.
+
+2. **Live AI job match fails on production.**
+   - Repro: sign in, save a profile with skills, open `/dashboard/assistant`, click Analyze match.
+   - Actual: the assistant shows “No output generated. Check the stream for errors.” Runtime logs for `/api/ai/job-match` show Vercel AI Gateway `403 customer_verification_required`: free Gateway credit needs a credit card on the Vercel account.
+   - Expected: a signed-in match returns grounded skills, or the UI shows the Gateway configuration error.
+
+3. **Unpublished public resume and portfolio URLs return HTTP 200.**
+   - Repro: publish a resume or portfolio, unpublish it, then `curl -I` the old `/r/[slug]` or `/p/[slug]`.
+   - Actual: HTTP 200 and the branded “This page is not here.” page. `curl -I /this-route-does-not-exist` returned HTTP 404.
+   - Expected: unpublished public URLs return HTTP 404.
+
+Observation: `https://nexfolio-plum.vercel.app/r/publish-tester-professional-44ac5d4b` was still public during this run and listed in the sitemap. It was not created by this smoke test.
+
 ## Accessibility notes (ROADMAP 2.10)
 
 CI fails on serious or critical axe violations for login, signup, forgot-password, and the demo dashboard home. Landing still has accent color-contrast findings; those are written to the CI artifact. Profile, resume studio, website builder, templates, and assistant findings are also artifacts instead of merge blockers.
