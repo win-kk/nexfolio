@@ -24,9 +24,8 @@ async function scan(
   const violations = await collectAxeViolations(page);
   recordFinding({ page: pageName, gate, violations });
   const blocking = seriousOrCritical(violations).filter((violation) => {
-    // Existing brand contrast issues on landing and dashboard home are reported, not gated,
-    // so this suite stays green on current main while frontend workers restyle those screens.
-    if ((pageName === "landing" || pageName === "dashboard") && violation.id === "color-contrast") {
+    // Existing landing accent contrast is reported, not gated, so this suite stays green on current main.
+    if (pageName === "landing" && violation.id === "color-contrast") {
       return false;
     }
     return true;
@@ -55,7 +54,7 @@ test.describe("accessibility", () => {
     await scan("dashboard", page, "fail");
   });
 
-  test("workspace editors are scanned and reported while other workers redesign them", async ({ page }) => {
+  test("workspace editors are scanned and reported", async ({ page }) => {
     await openDemoWorkspace(page);
     await saveDemoProfile(page);
 

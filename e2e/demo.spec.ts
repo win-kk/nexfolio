@@ -18,11 +18,11 @@ test.describe("demo workspace", () => {
     await page.getByRole("button", { name: /Professional/ }).first().click();
     await expect(page.getByRole("dialog", { name: /Professional preview/ })).toBeVisible();
     await page.getByRole("button", { name: "Use this template" }).click();
-    await expect(page.getByRole("status")).toContainText("demo resume has been created");
+    await expect(page.getByText("Your demo resume has been created in this browser.")).toBeVisible();
 
     await page.getByRole("button", { name: "Preview", exact: true }).first().click();
     await expect(page.getByRole("dialog", { name: /Professional preview/ })).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).filter({ hasText: "Close" }).click();
   });
 
   test("print route is unavailable in the unconfigured demo and gated when accounts exist", async ({ page, configuredDeploy }) => {

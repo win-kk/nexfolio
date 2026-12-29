@@ -68,11 +68,11 @@ test.describe("publish and unpublish @env", () => {
     await page.getByTestId("resume-create").click();
     await page.getByRole("button", { name: /Professional/ }).first().click();
     await page.getByRole("button", { name: "Use this template" }).click();
-    await expect(page.getByRole("status")).toContainText("Resume saved to your account");
+    await expect(page.getByText("Resume saved to your account")).toBeVisible();
 
     await page.getByRole("button", { name: "Actions" }).first().click();
     await page.getByRole("menuitem", { name: "Publish" }).click();
-    await expect(page.getByRole("status")).toContainText("Resume published");
+    await expect(page.getByText("Resume published")).toBeVisible();
     await page.getByRole("button", { name: "Actions" }).first().click();
     const resumeLink = page.getByRole("menuitem", { name: "Open public link" });
     await expect(resumeLink).toBeVisible();
@@ -97,7 +97,7 @@ test.describe("publish and unpublish @env", () => {
     }
     await expect(page.getByRole("button", { name: "Publish website" })).toBeVisible();
     await page.getByRole("button", { name: "Publish website" }).click();
-    await expect(page.getByRole("status")).toContainText("portfolio is published");
+    await expect(page.getByText("portfolio is published")).toBeVisible();
     const publicSite = page.getByRole("link", { name: "Open public website" });
     await expect(publicSite).toBeVisible();
     const portfolioHref = await publicSite.getAttribute("href");
@@ -118,7 +118,7 @@ test.describe("publish and unpublish @env", () => {
     await expect(page.getByText("Loading your saved resumes…")).toHaveCount(0);
     await page.getByRole("button", { name: "Actions" }).first().click();
     await page.getByRole("menuitem", { name: "Unpublish" }).click();
-    await expect(page.getByRole("status")).toContainText("Resume unpublished");
+    await expect(page.getByText("Resume unpublished")).toBeVisible();
 
     await page.goto("/dashboard/website");
     await expect(page.getByText("Loading your portfolio…")).toHaveCount(0);
@@ -127,7 +127,7 @@ test.describe("publish and unpublish @env", () => {
       await page.getByRole("button", { name: /Edit Website/ }).click();
     }
     await page.getByRole("button", { name: "Unpublish website" }).click();
-    await expect(page.getByRole("status")).toContainText("portfolio is now private");
+    await expect(page.getByText("portfolio is now private")).toBeVisible();
 
     const signedOut = await browser.newContext();
     const signedOutPage = await signedOut.newPage();

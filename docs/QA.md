@@ -21,8 +21,8 @@ That command builds and starts the app locally when `PLAYWRIGHT_BASE_URL` is uns
 - Demo website builder preview
 - Signed-out `/dashboard` opens the demo when Supabase env is missing
 - Print route returns 404 in the unconfigured demo (print is account-only)
-- axe-core checks on landing, auth, and dashboard home. Auth pages fail CI on serious/critical violations. Existing landing and dashboard color-contrast findings are recorded and do not fail CI.
-- axe-core scans of profile, resumes, website, templates, and assistant are recorded under `test-results/a11y-*.json` and do not fail CI while those screens are being redesigned
+- axe-core checks on landing, auth, and dashboard home. Auth and dashboard home fail CI on serious/critical violations. Existing landing color-contrast findings are recorded and do not fail CI.
+- axe-core scans of profile, resumes, website, templates, and assistant are recorded under `test-results/a11y-*.json` and do not fail CI
 - Visual smoke screenshots under `test-results/visual/`
 
 ### Env-gated suite (real Supabase)
@@ -71,4 +71,4 @@ Record the date, deploy URL, test account email, public slugs, and pass/fail for
 
 ## Accessibility notes (ROADMAP 2.10)
 
-CI fails on serious or critical axe violations for login, signup, and forgot-password. Landing and dashboard home currently have brand color-contrast findings; those are written to the CI artifact. Profile, resume studio, website builder, templates, and assistant still use the older workspace styles; their findings are also artifacts instead of merge blockers.
+CI fails on serious or critical axe violations for login, signup, forgot-password, and the demo dashboard home. Landing still has accent color-contrast findings; those are written to the CI artifact. Profile, resume studio, website builder, templates, and assistant findings are also artifacts instead of merge blockers.
