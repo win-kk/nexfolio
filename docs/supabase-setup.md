@@ -1,5 +1,7 @@
 # Supabase setup
 
+> **Correction (see [ARCHITECTURE.md](ARCHITECTURE.md) and [AUDIT.md](AUDIT.md)):** the live app uses the `20261221000000`–`20261221050000` migrations. Do not apply `0001`–`0006` on a new project, and do not apply both series. The steps below that mention `0001`–`0006` are outdated.
+
 Nexfolio keeps its public browser demo independent from Supabase. The authenticated workspace becomes available after a project is configured.
 
 ## 1. Create a project
