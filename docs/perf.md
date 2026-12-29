@@ -20,7 +20,7 @@ npx lighthouse@12.8.2 http://localhost:3000 --only-categories=performance,access
 | Page | Performance | Accessibility | Best practices | SEO |
 | --- | --- | --- | --- | --- |
 | `/` | 97 | 95 | 100 | 100 |
-| `/p/demo` | 99 | 95 | 100 | 100 |
+| `/p/demo` | 98 | 95 | 100 | 100 |
 | `/r/demo` | 97 | 95 | 100 | 100 |
 
 All four categories meet the 95+ target on the landing page and both public demo pages.
