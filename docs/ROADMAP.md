@@ -35,10 +35,10 @@ Follow `docs/DESIGN.md`. One visual language.
 
 | ID | Work | Owner | Depends | Status | Done when |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | Add Tailwind tokens and shared Button, Input, Card, Dialog. Remove `.nex-app` `!important` remaps as screens migrate. | frontend | 1.10 | open | New primitives used on at least auth + profile; no navy primary buttons on those screens |
-| 2.2 | Restyle login and signup to the brand system. Add password reset. | frontend | 2.1, 1.1 | open | Auth screens match landing tokens; reset email flow works on staging |
+| 2.1 | Add Tailwind tokens and shared Button, Input, Card, Dialog. Remove `.nex-app` `!important` remaps as screens migrate. | frontend | 1.10 | partial | New primitives used on at least auth + profile; no navy primary buttons on those screens |
+| 2.2 | Restyle login and signup to the brand system. Add password reset. | frontend | 2.1, 1.1 | done | Auth screens match landing tokens; reset email flow works on staging |
 | 2.3 | Restyle profile editor; chip skills; mobile section nav; date inputs. | frontend | 2.1, 1.5 | open | Profile save still works; 375px layout usable without horizontal scroll |
-| 2.4 | Landing mobile nav, wrapping headlines, Sign in CTA. | frontend | 2.1 | open | 375px: Product / How it works / Demo / Sign in reachable |
+| 2.4 | Landing mobile nav, wrapping headlines, Sign in CTA. | frontend | 2.1 | done | 375px: Product / How it works / Demo / Sign in reachable |
 | 2.5 | Shared resume renderer for preview, print, and `/r/[slug]`. Demo create stores a full document. | frontend | 2.1 | open | Demo preview shows real sections; print matches preview |
 | 2.6 | Shared portfolio renderer for editor preview and `/p/[slug]`. | frontend | 2.1 | open | Enabled sections in preview match the public page |
 | 2.7 | Resume card actions into a menu; dialog focus trap. | frontend | 2.5 | open | Keyboard can open, tab, Escape, and close the preview |
