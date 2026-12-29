@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
 import { ArrowUpRight, CheckCircle2, FileText, Globe2, UserRound, LockKeyhole } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
 export default function DashboardPage() {
   const [profileCreated] = useProfileStatus();
@@ -34,35 +36,35 @@ export default function DashboardPage() {
   const displayLastName = accountProfile?.last_name ?? lastName;
   const displayHeadline = accountProfile?.headline ?? headline;
   const items = [
-    { title: "Master profile", description: "Build your career foundation in one place.", href: "/dashboard/profile", icon: UserRound, available: true, tone: "nx-card-pink" },
-    { title: "Your resumes", description: "Create tailored versions for different opportunities.", href: "/dashboard/resumes", icon: FileText, available: profileCreated, tone: "nx-card-blue" },
-    { title: "Portfolio website", description: "Turn your profile into a professional online presence.", href: "/dashboard/website", icon: Globe2, available: profileCreated, tone: "nx-card-green" },
+    { title: "Master profile", description: "Build your career foundation in one place.", href: "/dashboard/profile", icon: UserRound, available: true },
+    { title: "Your resumes", description: "Create tailored versions for different opportunities.", href: "/dashboard/resumes", icon: FileText, available: profileCreated },
+    { title: "Portfolio website", description: "Turn your profile into a professional online presence.", href: "/dashboard/website", icon: Globe2, available: profileCreated },
   ];
   return <div className="mx-auto max-w-6xl space-y-8">
     <header className="max-w-3xl">
-      <p className="text-label font-bold uppercase tracking-[.16em] text-muted">Your career workspace</p>
-      <h1 className="nx-display mt-2 text-4xl leading-tight sm:text-5xl">{profileCreated ? "Your next chapter starts here." : "Start with your story."}<span className="text-accent">.</span></h1>
+      <p className="text-label font-semibold uppercase tracking-[.12em] text-muted">Your career workspace</p>
+      <h1 className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">{profileCreated ? "Your next chapter starts here." : "Start with your story."}</h1>
       <p className="mt-3 text-sm leading-6 text-muted">{profileCreated ? "Your master profile is ready. Build resumes and a portfolio from one trusted source." : "Create one master profile first. Once the essentials are in place, your resume builder and portfolio website will unlock."}</p>
     </header>
-    {profileCreated && <section className="nx-card flex flex-col gap-4 bg-white p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-label font-bold uppercase tracking-[.14em] text-muted">Master profile</p><h2 className="nx-display mt-1 text-2xl">{displayFirstName} {displayLastName}</h2><p className="mt-1 text-sm text-muted">{displayHeadline}</p></div><Link href="/dashboard/profile" className="nx-button shrink-0 !px-4 !py-2.5 text-xs">Edit Profile <ArrowUpRight size={14}/></Link></section>}
-    {!profileCreated && <section className="nx-card nx-card-yellow flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-[#171717] bg-white"><UserRound size={21}/></span><div><p className="text-sm font-black">Step 1 · Create your master profile</p><p className="mt-1 max-w-xl text-xs leading-5 text-slate-700">Add your name, professional headline, at least one education or experience entry, and your skills.</p></div></div>
-      <Link href="/dashboard/profile" className="nx-button shrink-0 !px-4 !py-2.5 text-xs">Create profile <ArrowUpRight size={14}/></Link>
-    </section>}
+    {profileCreated && <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-label font-semibold uppercase tracking-[.12em] text-muted">Master profile</p><h2 className="mt-1 text-xl font-semibold">{displayFirstName} {displayLastName}</h2><p className="mt-1 text-sm text-muted">{displayHeadline}</p></div><ButtonLink href="/dashboard/profile">Edit Profile <ArrowUpRight size={14}/></ButtonLink></Card>}
+    {!profileCreated && <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] border border-hairline bg-canvas"><UserRound size={21}/></span><div><p className="text-sm font-semibold">Step 1 · Create your master profile</p><p className="mt-1 max-w-xl text-sm leading-5 text-muted">Add your name, professional headline, at least one education or experience entry, and your skills.</p></div></div>
+      <ButtonLink href="/dashboard/profile">Create profile <ArrowUpRight size={14}/></ButtonLink>
+    </Card>}
     <section className="grid gap-4 md:grid-cols-3">
-      {items.map(({title,description,href,icon:Icon,available,tone},index) => {
-        const Card = <div className={`nx-card ${tone} flex min-h-[205px] flex-col justify-between p-5 ${available ? "nx-hover" : "opacity-55 grayscale-[.35]"}`}>
-          <div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-xl border-2 border-[#171717] bg-white/75"><Icon size={21}/></span>{available ? <ArrowUpRight size={19}/> : <LockKeyhole size={17}/>}</div>
-          <div><p className="mb-2 text-label font-bold uppercase tracking-[.13em]">{index===0?"Start here":`Step ${index+1}`}</p><h2 className="nx-display text-2xl">{title}</h2><p className="mt-2 text-sm font-semibold leading-5 text-[#514a3b]">{description}</p><p className="mt-3 text-label font-bold">{available ? (index===0 && !profileCreated ? "OPEN PROFILE" : "OPEN") : "COMPLETE PROFILE TO UNLOCK"}</p></div>
-        </div>;
-        return available ? <Link href={href} key={title} className="block">{Card}</Link> : <div key={title} aria-disabled="true">{Card}</div>;
+      {items.map(({title,description,href,icon:Icon,available},index) => {
+        const body = <Card className={`flex min-h-[205px] flex-col justify-between p-5 ${available ? "" : "opacity-70"}`}>
+          <div className="flex items-center justify-between"><span className="grid h-11 w-11 place-items-center rounded-[10px] border border-hairline bg-canvas"><Icon size={21}/></span>{available ? <ArrowUpRight size={19}/> : <LockKeyhole size={17} className="text-muted"/>}</div>
+          <div><p className="mb-2 text-label font-semibold uppercase tracking-[.12em] text-muted">{index===0?"Start here":`Step ${index+1}`}</p><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm leading-5 text-muted">{description}</p><div className="mt-3">{available ? <Badge tone="green">{index===0 && !profileCreated ? "Open profile" : "Open"}</Badge> : <Badge tone="yellow">Complete profile to unlock</Badge>}</div></div>
+        </Card>;
+        return available ? <Link href={href} key={title} className="block">{body}</Link> : <div key={title} aria-disabled="true">{body}</div>;
       })}
     </section>
-    <section className="rounded-2xl border-2 border-[#171717] bg-white p-5 sm:p-6">
-      <div className="flex items-center gap-2"><CheckCircle2 size={17}/><h2 className="text-sm font-black">Your setup checklist</h2></div>
+    <Card className="p-5 sm:p-6">
+      <div className="flex items-center gap-2"><CheckCircle2 size={17}/><h2 className="text-sm font-semibold">Your setup checklist</h2></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {["Name and professional headline","At least one education or experience entry","Skills"].map((label)=><div key={label} className="flex items-center gap-2 text-sm text-muted"><span className={`grid h-5 w-5 place-items-center rounded-full border ${profileCreated?"border-emerald-500 bg-emerald-50 text-emerald-700":"border-slate-300 text-slate-300"}`}>{profileCreated?<CheckCircle2 size={13}/>:null}</span>{label}</div>)}
+        {["Name and professional headline","At least one education or experience entry","Skills"].map((label)=><div key={label} className="flex items-center gap-2 text-sm text-muted"><span className={`grid h-5 w-5 place-items-center rounded-full border ${profileCreated?"border-success bg-green/40":"border-hairline"}`}>{profileCreated?<CheckCircle2 size={13}/>:null}</span>{label}</div>)}
       </div>
-    </section>
+    </Card>
   </div>;
 }

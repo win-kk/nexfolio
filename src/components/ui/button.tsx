@@ -1,11 +1,14 @@
+"use client";
+
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { useUiTier } from "@/components/ui/tier";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "sm";
 
-const variants: Record<Variant, string> = {
+const marketingVariants: Record<Variant, string> = {
   primary:
     "border-2 border-ink bg-accent text-ink shadow-hard hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_#171717]",
   secondary:
@@ -14,23 +17,34 @@ const variants: Record<Variant, string> = {
   danger: "border-2 border-transparent bg-transparent text-danger hover:bg-[#f8e8e8]",
 };
 
+const appVariants: Record<Variant, string> = {
+  primary: "border border-transparent bg-accent text-ink hover:bg-[#ee6aa8]",
+  secondary: "border border-hairline bg-white text-ink hover:bg-canvas",
+  ghost: "border border-transparent bg-transparent text-ink hover:bg-canvas",
+  danger: "border border-transparent bg-transparent text-danger hover:bg-[#f8e8e8]",
+};
+
 const sizes: Record<Size, string> = {
   md: "min-h-10 px-5 py-2.5 text-sm",
-  sm: "min-h-10 px-4 py-2 text-xs",
+  sm: "min-h-10 px-4 py-2 text-[0.8125rem]",
 };
 
 export function buttonClass({
   variant = "primary",
   size = "md",
   className,
+  tier = "marketing",
 }: {
   variant?: Variant;
   size?: Size;
   className?: string;
+  tier?: "marketing" | "app";
 } = {}) {
+  const app = tier === "app";
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-pill font-bold transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
-    variants[variant],
+    "inline-flex items-center justify-center gap-2 font-bold transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+    app ? "rounded-[10px]" : "rounded-pill",
+    (app ? appVariants : marketingVariants)[variant],
     sizes[size],
     className,
   );
@@ -51,9 +65,10 @@ export function Button({
   children,
   ...props
 }: ButtonProps) {
+  const tier = useUiTier();
   return (
     <button
-      className={buttonClass({ variant, size, className })}
+      className={buttonClass({ variant, size, className, tier })}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...props}
@@ -69,5 +84,6 @@ type ButtonLinkProps = ComponentProps<typeof Link> & {
 };
 
 export function ButtonLink({ variant = "primary", size = "md", className, ...props }: ButtonLinkProps) {
-  return <Link className={buttonClass({ variant, size, className })} {...props} />;
+  const tier = useUiTier();
+  return <Link className={buttonClass({ variant, size, className, tier })} {...props} />;
 }

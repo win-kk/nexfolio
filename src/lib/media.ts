@@ -60,6 +60,22 @@ export function careerAssetPublicPath(storagePath: string): string {
   return `/api/career-assets/${storagePath.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+export function publishedImageSrc(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const path = value.trim();
+  if (path.startsWith("/api/career-assets/")) return path;
+  try {
+    const parsed = new URL(path);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.toString();
+  } catch {
+    // Storage paths are not absolute URLs.
+  }
+  if (!path.includes("://") && !path.startsWith("/") && !path.includes("..")) {
+    return careerAssetPublicPath(path);
+  }
+  return null;
+}
+
 export function isOwnedCareerAssetPath(path: string, userId: string): boolean {
   return path.startsWith(`${userId}/`) && !path.includes("..") && path.split("/").length >= 2;
 }

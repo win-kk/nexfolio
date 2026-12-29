@@ -1,33 +1,22 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  ArrowRight, Check, Eye, LayoutTemplate,
-} from "lucide-react";
+import { Check, Eye, LayoutTemplate } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ResumeDocument } from "@/components/resume-document";
+import { demoResumeDocument } from "@/lib/demo-content";
 
-type Template = { id: string; name: string; category: string; description: string; style: string };
+type Template = { id: string; name: string; category: string; description: string };
 
 const templates: Template[] = [
-  { id: "professional", name: "Professional", category: "Professional", description: "A trusted, structured format for any career stage.", style: "navy" },
-  { id: "modern", name: "Modern", category: "Professional", description: "A contemporary layout with clear visual hierarchy.", style: "modern" },
-  { id: "minimal", name: "Minimal", category: "Professional", description: "Quiet typography and generous whitespace.", style: "minimal" },
-  { id: "executive", name: "Executive", category: "Professional", description: "A refined two-column design for experienced professionals.", style: "executive" },
+  { id: "professional", name: "Professional", category: "Professional", description: "A trusted, structured format for any career stage." },
+  { id: "modern", name: "Modern", category: "Professional", description: "A contemporary layout with clear visual hierarchy." },
+  { id: "minimal", name: "Minimal", category: "Professional", description: "Quiet typography and generous whitespace." },
+  { id: "executive", name: "Executive", category: "Professional", description: "A refined two-column design for experienced professionals." },
 ];
 
 const categories = ["All", "Professional"];
-
-function TemplatePreview({ style }: { style: string }) {
-  return <div className={`relative h-[190px] w-[145px] overflow-hidden rounded-t-md border border-slate-200 bg-white p-3 shadow-sm template-${style}`}>
-    <div className="flex items-start gap-2"><div className="h-7 w-7 rounded-full bg-slate-200"/><div className="flex-1 pt-1"><div className="h-1.5 w-16 rounded bg-slate-700"/><div className="mt-1 h-1 w-12 rounded bg-slate-200"/></div></div>
-    <div className="mt-4 h-1 w-12 rounded bg-blue-200"/>
-    <div className="mt-2 space-y-1.5"><div className="h-1 w-full rounded bg-slate-100"/><div className="h-1 w-11/12 rounded bg-slate-100"/><div className="h-1 w-4/5 rounded bg-slate-100"/></div>
-    <div className="mt-4 h-1 w-10 rounded bg-blue-200"/>
-    <div className="mt-2 space-y-1.5"><div className="h-1 w-full rounded bg-slate-100"/><div className="h-1 w-10/12 rounded bg-slate-100"/></div>
-    <div className="mt-4 h-1 w-12 rounded bg-blue-200"/>
-    <div className="mt-2 space-y-1.5"><div className="h-1 w-11/12 rounded bg-slate-100"/><div className="h-1 w-9/12 rounded bg-slate-100"/></div>
-  </div>;
-}
 
 export default function TemplateGallery() {
   const [category, setCategory] = useState("All");
@@ -36,17 +25,41 @@ export default function TemplateGallery() {
   const current = templates.find((item) => item.id === selected) ?? templates[0];
 
   return <div className="space-y-7">
-    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-700">Template gallery</p><h1 className="mt-2 text-3xl font-semibold tracking-[-0.045em] text-[#142D52]">Choose a resume layout.</h1><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Preview one of the four supported layouts, then open the resume studio to create a saved resume with that exact template.</p></div><div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[10px] font-semibold text-slate-600"><LayoutTemplate size={14} className="text-blue-700"/> 4 free templates included</div></div>
-
-    <div className="flex flex-col gap-4 rounded-2xl border border-slate-200/80 bg-white p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-      <div className="flex flex-wrap gap-1.5">{categories.map((item)=><button key={item} onClick={()=>setCategory(item)} className={`rounded-lg px-3 py-2 text-[10px] font-bold transition ${category===item?"bg-[#142D52] text-white":"text-slate-500 hover:bg-slate-100 hover:text-slate-800"}`}>{item}</button>)}</div>
-      <p className="text-[10px] font-semibold text-slate-500">All four layouts are included free.</p>
+    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p className="text-label font-bold uppercase tracking-[0.16em] text-muted">Template gallery</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight">Choose a resume layout.</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">Preview one of the four supported layouts, then open the resume studio to create a saved resume with that exact template.</p>
+      </div>
+      <div className="flex items-center gap-2 rounded-pill border border-hairline bg-white px-3.5 py-2.5 text-sm font-bold"><LayoutTemplate size={14} /> 4 free templates included</div>
     </div>
 
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
-      <div><div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold text-[#142D52]">{category === "All" ? "All templates" : category + " templates"}</h2><span className="text-[10px] text-slate-400">{filtered.length} designs</span></div><div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{filtered.map((item)=><button key={item.id} onClick={()=>setSelected(item.id)} className={`group overflow-hidden rounded-2xl border bg-white text-left transition hover:-translate-y-0.5 hover:shadow-soft ${selected===item.id?"border-blue-400 ring-2 ring-blue-50":"border-slate-200"}`}><div className="relative flex h-52 items-center justify-center bg-[#F5F7FB] p-4"><TemplatePreview style={item.style}/><span className="absolute right-3 top-3 rounded-full bg-white px-2.5 py-1 text-[9px] font-bold text-slate-600">FREE</span>{selected===item.id&&<span className="absolute bottom-3 right-3 grid h-7 w-7 place-items-center rounded-full bg-blue-600 text-white shadow"><Check size={14}/></span>}</div><div className="p-4"><div className="flex items-center justify-between gap-2"><h3 className="text-xs font-bold text-slate-800">{item.name}</h3><span className="text-[9px] font-semibold text-slate-400">{item.category}</span></div><p className="mt-2 min-h-10 text-[10px] leading-5 text-slate-500">{item.description}</p><div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3"><span className="inline-flex items-center text-[10px] font-bold text-blue-700"><Eye size={12} className="mr-1.5"/> Preview</span><span className="text-[9px] font-semibold text-emerald-700">Included free</span></div></div></button>)}</div></div>
+    <Card className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div className="flex flex-wrap gap-1.5">{categories.map((item)=><button key={item} onClick={()=>setCategory(item)} className={`rounded-[10px] border px-3 py-2 text-sm font-medium ${category===item?"border-hairline bg-[#EFEBE3]":"border-transparent"}`}>{item}</button>)}</div>
+      <p className="text-sm font-bold text-muted">All four layouts are included free.</p>
+    </Card>
 
-      <aside className="space-y-4 xl:sticky xl:top-28 xl:self-start"><div className="rounded-2xl border border-slate-200/80 bg-white p-5"><div className="flex items-center justify-between"><p className="text-xs font-bold text-[#142D52]">Selected template</p><span className="text-[9px] font-bold text-blue-700">PREVIEW</span></div><div className="mt-4 flex justify-center rounded-xl bg-[#F5F7FB] p-5"><TemplatePreview style={current.style}/></div><h3 className="mt-4 text-sm font-bold text-[#142D52]">{current.name}</h3><p className="mt-1 text-[10px] text-slate-500">{current.category} · Free</p><p className="mt-3 text-[11px] leading-5 text-slate-600">{current.description}</p><div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50 p-3 text-[10px] font-semibold text-emerald-700"><Check size={14}/> Available on Free</div><Link href={`/dashboard/resumes?template=${encodeURIComponent(current.name)}`} className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-[#356AE6] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700">Use this template <ArrowRight size={13} className="ml-2"/></Link></div><div className="rounded-2xl border border-blue-100 bg-blue-50/70 p-5"><p className="text-xs font-bold text-[#142D52]">Your content is safe</p><p className="mt-2 text-[10px] leading-5 text-slate-600">Changing a saved resume’s template updates only its layout. Your tailored content and master profile stay untouched.</p><Link href="/dashboard/resumes" className="mt-3 inline-flex items-center text-[10px] font-bold text-blue-700">Go to my resumes <ArrowRight size={12} className="ml-1"/></Link></div></aside>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div>
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-sm font-bold">{category === "All" ? "All templates" : category + " templates"}</h2><span className="text-sm text-muted">{filtered.length} designs</span></div>
+        <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">{filtered.map((item)=><button key={item.id} onClick={()=>setSelected(item.id)} className={`overflow-hidden rounded-[12px] border bg-white text-left ${selected===item.id?"border-ink/30":"border-hairline"}`}><div className="relative h-56 overflow-hidden bg-canvas p-3"><ResumeDocument document={demoResumeDocument} template={item.name} compact showContact={false} />{selected===item.id&&<span className="absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-pill border border-hairline bg-canvas"><Check size={14}/></span>}</div><div className="p-4"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-bold">{item.name}</h3><span className="text-sm text-muted">{item.category}</span></div><p className="mt-2 min-h-10 text-sm leading-5 text-muted">{item.description}</p><div className="mt-3 flex items-center justify-between border-t border-hairline pt-3"><span className="inline-flex items-center text-sm font-bold"><Eye size={12} className="mr-1.5"/> Preview</span><span className="text-sm font-bold text-success">Included free</span></div></div></button>)}</div>
+      </div>
+
+      <aside className="space-y-4 xl:sticky xl:top-28 xl:self-start">
+        <Card className="p-5">
+          <div className="flex items-center justify-between"><p className="text-sm font-bold">Selected template</p><span className="text-sm font-bold">PREVIEW</span></div>
+          <div className="mt-4 max-h-[28rem] overflow-auto rounded-[16px] bg-canvas p-3"><ResumeDocument document={demoResumeDocument} template={current.name} compact showContact={false} /></div>
+          <h3 className="mt-4 text-lg font-semibold">{current.name}</h3>
+          <p className="mt-1 text-sm text-muted">{current.category} · Free</p>
+          <p className="mt-3 text-sm leading-6 text-muted">{current.description}</p>
+          <ButtonLink href={`/dashboard/resumes?template=${encodeURIComponent(current.name)}`} className="mt-4 w-full">Use this template</ButtonLink>
+        </Card>
+        <Card tone="blue" className="p-5">
+          <p className="text-sm font-bold">Your content is safe</p>
+          <p className="mt-2 text-sm leading-6">Changing a saved resume’s template updates only its layout. Your tailored content and master profile stay untouched.</p>
+          <ButtonLink href="/dashboard/resumes" variant="secondary" className="mt-3">Go to my resumes</ButtonLink>
+        </Card>
+      </aside>
     </div>
   </div>;
 }

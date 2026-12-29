@@ -8,6 +8,7 @@
   --nx-paper: #fbf7ee;
   --nx-white: #fffdf8;
   --nx-pink: #f47bb5;
+  --nx-focus-app: #9b2c6b;
   --nx-blue: #8cc9f5;
   --nx-yellow: #f7d96b;
   --nx-green: #a9d7a2;
@@ -16,6 +17,8 @@
   --nx-success: #2f6b38;
   --nx-danger: #9b2c2c;
   --nx-focus: #7bbcf0;
+  --nx-hairline: #e6e2d8;
+  --nx-canvas: #f7f5f1;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -30,6 +33,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
   outline: 3px solid var(--nx-focus);
   outline-offset: 3px;
+}
+[data-tier="app"] button:focus-visible,
+[data-tier="app"] a:focus-visible,
+[data-tier="app"] input:focus-visible,
+[data-tier="app"] textarea:focus-visible,
+[data-tier="app"] select:focus-visible,
+[data-tier="app"] summary:focus-visible {
+  outline-color: var(--nx-focus-app);
 }
 
 .nx-display { font-family: var(--font-display), "Iowan Old Style", serif; font-weight: 600; letter-spacing: -.04em; }
@@ -67,69 +78,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .skip-link:focus { top: 1rem; }
 
-/* Unmigrated workspace tools still author navy/slate classes. Keep remaps until those screens move to primitives. */
-.nex-app { background:var(--nx-paper); color:var(--nx-ink); min-height:100vh; }
-.nex-app main { background:transparent; }
-.nex-app .bg-white { background:var(--nx-white) !important; }
-.nex-app .bg-\[\#F5F7FB\], .nex-app .bg-\[\#F8FAFD\] { background:#f2ecdf !important; }
-.nex-app .bg-blue-50, .nex-app .bg-blue-50\/70, .nex-app .bg-blue-50\/80 { background:#e5f2fb !important; }
-.nex-app .bg-violet-50 { background:#eee7fa !important; }
-.nex-app .bg-emerald-50 { background:#e7f3e4 !important; }
-.nex-app .border-slate-200, .nex-app .border-slate-200\/80, .nex-app .border-slate-100 { border-color:#d5cdbf !important; }
-.nex-app .text-\[\#142D52\], .nex-app .text-slate-900, .nex-app .text-slate-800 { color:var(--nx-ink) !important; }
-.nex-app .text-slate-600, .nex-app .text-slate-500 { color:#625d55 !important; }
-.nex-app .text-blue-700 { color:#245f91 !important; }
-.nex-app .bg-\[\#142D52\] { background:var(--nx-ink) !important; color:white !important; }
-.nex-app .bg-\[\#356AE6\] { background:var(--nx-pink) !important; color:var(--nx-ink) !important; border:2px solid var(--nx-ink) !important; box-shadow:3px 3px 0 var(--nx-ink); }
-.nex-app .rounded-2xl, .nex-app .rounded-xl { border-radius:18px !important; }
-.nex-app .shadow-sm, .nex-app .shadow-soft { box-shadow:3px 3px 0 rgba(23,23,23,.9) !important; }
-.nex-app a, .nex-app button { transition:transform .18s ease, box-shadow .18s ease, background-color .18s ease; }
-.nex-app input, .nex-app textarea, .nex-app select { border:1.5px solid var(--nx-ink) !important; border-radius:12px !important; background:var(--nx-white) !important; color:var(--nx-ink) !important; }
-
-.template-navy { border-top:7px solid #171717; }
-.template-serif { font-family:Georgia,"Times New Roman",serif; border-top:4px solid #64748b; }
-.template-minimal { border-top:2px solid #171717; }
-.template-modern { border-top:7px solid #8cc9f5; background:linear-gradient(180deg,#eff8ff 0%,#fffdf8 32%); }
-.template-clean { border-top:4px solid #cbd5e1; }
-.template-creative { border-left:7px solid #c7b2ef; }
-.template-bold { border-top:9px solid #171717; }
-.template-academic { border-top:3px double #64748b; font-family:Georgia,"Times New Roman",serif; }
-.template-research { border-top:4px solid #a9d7a2; }
-.template-developer { border-top:6px solid #171717; background:#fbfaf6; }
-.template-editorial { border-left:8px solid #f7d96b; font-family:Georgia,"Times New Roman",serif; }
-.template-studio { border-top:8px solid #c7b2ef; }
-.template-impact { border-top:9px solid #171717; background:linear-gradient(180deg,#f2ecdf 0%,#fffdf8 30%); }
-.template-research-pro { border-top:4px solid #a9d7a2; border-right:3px solid #dcebd8; }
-
-.nex-app h1, .nex-app h2 { color:var(--nx-ink); font-weight:800; letter-spacing:-.04em; }
-.nex-app h3 { color:var(--nx-ink); font-weight:750; letter-spacing:-.025em; }
-.nex-app .rounded-2xl.border, .nex-app .rounded-xl.border { border:1.5px solid var(--nx-ink) !important; }
-.nex-app button.bg-blue-600, .nex-app button.bg-blue-700, .nex-app button.bg-\[\#356AE6\],
-.nex-app a.bg-blue-600, .nex-app a.bg-blue-700, .nex-app a.bg-\[\#356AE6\] {
-  background:var(--nx-pink) !important; color:var(--nx-ink) !important; border:2px solid var(--nx-ink) !important;
-  border-radius:999px !important; box-shadow:3px 3px 0 var(--nx-ink) !important; font-weight:800 !important;
-}
-.nex-app button.bg-blue-600:hover, .nex-app button.bg-blue-700:hover, .nex-app a.bg-blue-600:hover, .nex-app a.bg-blue-700:hover {
-  transform:translate(2px,2px); box-shadow:1px 1px 0 var(--nx-ink) !important;
-}
-.nex-app .bg-indigo-50 { background:#eee7fa !important; }
-.nex-app .bg-amber-50, .nex-app .bg-amber-50\/80 { background:#fbf0c8 !important; }
-.nex-app .bg-emerald-50\/80 { background:#e7f3e4 !important; }
-.nex-app .border-blue-100, .nex-app .border-blue-200 { border-color:#171717 !important; }
-.nex-app .text-amber-900 { color:#55451c !important; }
-.nex-app .text-amber-800 { color:#6b5929 !important; }
-.nex-app .text-emerald-700 { color:#35613a !important; }
-.nex-app .focus\:border-blue-400:focus { border-color:#171717 !important; box-shadow:0 0 0 3px rgba(140,201,245,.45) !important; }
-.nex-app ::placeholder { color:#9b9488 !important; }
-
-.nx-card.bg-\[\#171717\] { background:#171717 !important; color:#fff !important; }
-.nex-app .nx-card { border:2px solid var(--nx-ink) !important; box-shadow:3px 3px 0 var(--nx-ink) !important; }
-.nex-app .nx-card-pink { background:var(--nx-pink) !important; }
-.nex-app .nx-card-blue { background:var(--nx-blue) !important; }
-.nex-app .nx-card-yellow { background:var(--nx-yellow) !important; }
-.nex-app .nx-card-green { background:var(--nx-green) !important; }
-.nex-app .nx-card-purple { background:var(--nx-purple) !important; }
-
 .resume-document { border-top: 7px solid #243b53; font-family: var(--font-resume), Georgia, serif; }
 .resume-document > header { border-color: #243b53; }
 .resume-template-modern { border-top-color: #527b9b; }
@@ -151,6 +99,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   column-gap: 2rem;
   row-gap: 1.5rem;
   align-content: start;
+}
+.resume-document-compact.resume-template-executive {
+  grid-template-columns: minmax(0, 1fr);
 }
 .resume-template-executive > header { grid-column: 1 / -1; }
 .resume-template-executive > section { margin-top: 0 !important; }

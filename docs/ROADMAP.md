@@ -10,9 +10,19 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 | --- | --- | --- |
 | 1.6 | done | Configured deploys send signed-out `/dashboard` to `/login`. `/demo` sets a labeled demo cookie. Missing env keeps the browser demo open. |
 | 1.7 | done | Landing and dashboard chrome expose Sign in and Create account. |
-| 2.1 | partial | Tokens and shared primitives ship. Auth, landing, and the dashboard shell use them. Profile editor is still Phase 2b. `.nex-app` remaps remain for unmigrated workspace tools. |
+| 2.1 | done | Three tiers: marketing brand, calm workspace, public documents. `.nex-app` remaps are removed. |
 | 2.2 | done | Login and signup match the brand. Forgot-password and update-password pages use Supabase recovery. Staging still needs a live reset email check. |
+| 2.3 | done | Profile editor uses workspace primitives, chip skills, mobile section nav, and date fields with Present/MM/YYYY hints. Date save/normalize stays on the dates helper from main. |
 | 2.4 | done | Landing has a mobile menu, wrapping headlines, and Sign in. |
+| 2.5 | done | Shared resume renderer covers preview, print, and `/r/[slug]`. Demo create stores a full document. |
+| 2.6 | done | Shared portfolio renderer covers editor preview and `/p/[slug]`. |
+| 2.7 | done | Resume card actions are in a menu. Preview and edit use the shared focus-trapped Dialog. |
+| 2.8 | done | Public resume contact is opt-in and off by default. Publish still uses `makePublicResumeDocument`. |
+| 4.2 | done in code | Media uploads to `career-assets`. Apply `20261229030000` before live uploads. |
+| 4.3 | done in code | Vanity slugs redirect old public URLs. Apply `20261229040000`. Custom domains stay out of scope. |
+| 4.4 | done in code | Account export and delete. Delete needs `SUPABASE_SERVICE_ROLE_KEY`. |
+| 4.5 | done in code | Portfolio view counts. Apply `20261229050000` and set `VIEW_HASH_SECRET`. |
+| 4.7 | done | Public portfolio has stronger type, optional image slots, optional footer, and Minimal serif / Modern sans / Dark themes. |
 
 ## Phase 1 — Foundation and cleanup
 
@@ -31,7 +41,7 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 
 ## Phase 2 — UI/UX overhaul
 
-Follow `docs/DESIGN.md`. One visual language.
+Follow `docs/DESIGN.md`. Marketing, workspace, and public pages use separate tiers.
 
 | ID | Work | Owner | Depends | Status | Done when |
 | --- | --- | --- | --- | --- | --- |
