@@ -29,26 +29,26 @@ That command builds and starts the app locally when `PLAYWRIGHT_BASE_URL` is uns
 
 Auth, signed-out dashboard redirects, print, and publish/unpublish run only when the target deploy has Supabase configured. They are skipped otherwise.
 
-Against a Vercel preview or production URL:
+Point env-gated runs at a Vercel preview or a local server whose Supabase project is **not** production. Do not run them against [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app), and do not run them against a local `.env.local` that still uses the production Supabase project. As of this writing, this app’s Vercel preview environment shares that production project, so a preview URL is not a safe env-gated target until preview has its own database. Auth and publish specs skip when they detect the production host, a current Nexfolio `*.vercel.app` preview, or the production Supabase project.
 
 ```bash
-PLAYWRIGHT_BASE_URL=https://<preview-or-production-host> npx playwright test
+PLAYWRIGHT_BASE_URL=https://<preview-host-with-non-production-supabase> npx playwright test
 ```
 
-The suite detects a configured deploy by requesting signed-out `/dashboard` and expecting a redirect to `/login`.
+The suite detects a configured deploy by requesting signed-out `/dashboard` and expecting a redirect to `/login`. Auth and publish specs also skip when `PLAYWRIGHT_BASE_URL` is the production host or `NEXT_PUBLIC_SUPABASE_URL` is the production project.
 
 Optional account reuse:
 
 ```bash
 E2E_USER_EMAIL=you@example.com E2E_USER_PASSWORD='...' \
-PLAYWRIGHT_BASE_URL=https://<preview-or-production-host> npx playwright test --grep @env
+PLAYWRIGHT_BASE_URL=https://<preview-host-with-non-production-supabase> npx playwright test --grep @env
 ```
 
-If those variables are omitted, the suite signs up a unique `example.com` address. If the project requires email confirmation, signup stops after the “check your email” message and publish tests skip until a confirmed `E2E_USER_EMAIL` is provided.
+If those variables are omitted, the suite signs up a unique `example.com` address. Auth and publish teardowns then delete that account through Settings, including when the test fails. Reused `E2E_USER_EMAIL` accounts are left in place. Account deletion needs `SUPABASE_SERVICE_ROLE_KEY` on the target deploy. If the project requires email confirmation, signup stops after the “check your email” message and publish tests skip until a confirmed `E2E_USER_EMAIL` is provided.
 
-To run the env-gated suite against a local server, put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the environment, leave `PLAYWRIGHT_BASE_URL` unset, and run `npm run test:e2e`.
+To run the env-gated suite against a local server, put a non-production `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the environment, leave `PLAYWRIGHT_BASE_URL` unset, and run `npm run test:e2e`. The local server also needs `SUPABASE_SERVICE_ROLE_KEY` so teardown can delete the accounts it created.
 
-GitHub Actions does not store Supabase secrets for this suite. Run the env-gated job from a machine that can reach the preview.
+GitHub Actions does not store Supabase secrets for this suite. Run the env-gated job from a machine that can reach a non-production preview or local Supabase.
 
 ## Manual production smoke (ROADMAP 1.8)
 
