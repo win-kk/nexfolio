@@ -123,6 +123,7 @@ test.describe("publish and unpublish @env", () => {
     await expect(visitorPage.getByText("Alex Morgan")).toHaveCount(0);
     await expect(visitorPage.getByText("Campus Connect")).toHaveCount(0);
     await expect(visitorPage.getByText("Study Planner")).toHaveCount(0);
+    await expect(visitorPage.getByText("Lab Queue")).toHaveCount(0);
     await expect(visitorPage.getByText("publish.tester@example.com")).toHaveCount(0);
     if (accountEmail) await expect(visitorPage.getByText(accountEmail)).toHaveCount(0);
     await visitor.close();

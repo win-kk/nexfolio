@@ -26,10 +26,12 @@ type ProfileProjectRow = { title: string | null; description: string | null; pro
 const sections = ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"];
 
 const configuredAccount = isSupabaseConfigured();
-const demoProjects: Project[] = [
-  { id: 201, title: "Campus Connect", description: "A student community platform prototype designed to make campus resources and events easier to discover.", link: "https://github.com" },
-  { id: 202, title: "Study Planner", description: "A responsive study planning tool with task organization, progress tracking, and a clean dashboard.", link: "https://github.com" },
-];
+const demoProjects: Project[] = demoPortfolioContent.projects.map((item, index) => ({
+  id: 201 + index,
+  title: item.title,
+  description: item.description,
+  link: item.link,
+}));
 
 function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void }) {
   const [accountMode, setAccountMode] = useState(false);
@@ -41,9 +43,9 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
   const [accountError, setAccountError] = useState("");
   const [publicSlug, setPublicSlug] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
-  const [title, setTitle] = useDemoState("nexfolio-demo-site-title", configuredAccount ? "" : "Alex Morgan", demoEnabled);
-  const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", configuredAccount ? "" : "Software Engineering Student & Full-stack Developer", demoEnabled);
-  const [about, setAbout] = useDemoState("nexfolio-demo-site-about", configuredAccount ? "" : "I enjoy turning ideas into useful digital products. I work across frontend and backend development, with a focus on accessible interfaces, maintainable code, and thoughtful user experiences.", demoEnabled);
+  const [title, setTitle] = useDemoState("nexfolio-demo-site-title", configuredAccount ? "" : demoPortfolioContent.title, demoEnabled);
+  const [headline, setHeadline] = useDemoState("nexfolio-demo-site-headline", configuredAccount ? "" : demoPortfolioContent.headline, demoEnabled);
+  const [about, setAbout] = useDemoState("nexfolio-demo-site-about", configuredAccount ? "" : demoPortfolioContent.about, demoEnabled);
   const [theme, setTheme] = useDemoState("nexfolio-demo-site-theme", "modern", demoEnabled);
   const [visibility, setVisibility] = useDemoState("nexfolio-demo-site-visibility", "Private", demoEnabled);
   const [enabled, setEnabled] = useDemoState<string[]>("nexfolio-demo-site-sections", DEFAULT_WEBSITE_SECTIONS, demoEnabled);
@@ -53,7 +55,7 @@ function WebsiteEditor({ onThemeSaved }: { onThemeSaved: (theme: string) => void
   const [profileFirst] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", demoEnabled);
   const [profileLast] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", demoEnabled);
   const [profileHeadline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", demoEnabled);
-  const [profileSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Add a short professional summary to your profile.", demoEnabled);
+  const [profileSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : demoResumeDocument.profile.summary, demoEnabled);
   const [titleLinked, setTitleLinked] = useDemoState("nexfolio-demo-site-title-linked", true, demoEnabled);
   const [headlineLinked, setHeadlineLinked] = useDemoState("nexfolio-demo-site-headline-linked", true, demoEnabled);
   const [aboutLinked, setAboutLinked] = useDemoState("nexfolio-demo-site-about-linked", true, demoEnabled);
@@ -309,7 +311,7 @@ export default function WebsiteBuilder() {
   const [firstName] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", parentDemoEnabled);
   const [lastName] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", parentDemoEnabled);
   const [headline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", parentDemoEnabled);
-  const [summary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Add a short professional summary to your profile.", parentDemoEnabled);
+  const [summary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : demoResumeDocument.profile.summary, parentDemoEnabled);
   useEffect(() => {
     let active = true;
     async function loadAccountWebsite() {

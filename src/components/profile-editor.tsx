@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { demoPortfolioContent, demoResumeDocument } from "@/lib/demo-content";
 import { formatEducationEnd, formatExperienceEnd, formatMonthYear, formatYear } from "@/lib/dates";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
@@ -43,16 +44,16 @@ export default function ProfileEditor() {
   const [headline, setHeadline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", demoEnabled);
   const [email, setEmail] = useDemoState("nexfolio-demo-email", configuredAccount ? "" : "alex.morgan@example.com", demoEnabled);
   const [location, setLocation] = useDemoState("nexfolio-demo-location", configuredAccount ? "" : "Chiang Mai, Thailand", demoEnabled);
-  const [website, setWebsite] = useDemoState("nexfolio-demo-website", configuredAccount ? "" : "https://github.com", demoEnabled);
-  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.", demoEnabled);
-  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", configuredAccount ? "" : "TypeScript, JavaScript, React, Next.js, Java, SQL, Git, Problem Solving", demoEnabled);
-  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", "", demoEnabled);
-  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", [], demoEnabled);
-  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", "", demoEnabled);
-  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", "", demoEnabled);
+  const [website, setWebsite] = useDemoState("nexfolio-demo-website", configuredAccount ? "" : demoResumeDocument.profile.website_url, demoEnabled);
+  const [summary, setSummary] = useDemoState("nexfolio-demo-summary", configuredAccount ? "" : demoResumeDocument.profile.summary, demoEnabled);
+  const [skills, setSkills] = useDemoState("nexfolio-demo-skills", configuredAccount ? "" : demoResumeDocument.profile.skills.join(", "), demoEnabled);
+  const [projects, setProjects] = useDemoState("nexfolio-demo-projects", configuredAccount ? "" : demoResumeDocument.projects.map((item) => item.title).join("\n"), demoEnabled);
+  const [profileProjects, setProfileProjects] = useDemoState<ProfileProject[]>("nexfolio-demo-profile-projects", configuredAccount ? [] : demoResumeDocument.projects.map((item, index) => ({ id: index + 1, title: item.title, description: item.description, projectUrl: item.project_url, technologies: "" })), demoEnabled);
+  const [certifications, setCertifications] = useDemoState("nexfolio-demo-certifications", configuredAccount ? "" : demoPortfolioContent.profile.certifications.join(", "), demoEnabled);
+  const [languages, setLanguages] = useDemoState("nexfolio-demo-languages", configuredAccount ? "" : "English, Thai", demoEnabled);
   const [socialLinks, setSocialLinks] = useDemoState("nexfolio-demo-social-links", "", demoEnabled);
-  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", configuredAccount ? [] : [{ id: 1, role: "Web Development Intern", company: "Northstar Digital", location: "Remote", start: "06/2025", end: "08/2025", description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages." }], demoEnabled);
-  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", configuredAccount ? [] : [{ id: 1, school: "Chiang Mai University", degree: "Bachelor of Software Engineering", field: "Software Engineering", start: "2025", end: "2029" }], demoEnabled);
+  const [experiences, setExperiences] = useDemoState<Experience[]>("nexfolio-demo-experiences", configuredAccount ? [] : demoResumeDocument.experiences.map((item, index) => ({ id: index + 1, role: item.role, company: item.company, location: item.location, start: item.start_date, end: item.end_date, description: item.description })), demoEnabled);
+  const [education, setEducation] = useDemoState<Education[]>("nexfolio-demo-education", configuredAccount ? [] : demoResumeDocument.education.map((item, index) => ({ id: index + 1, school: item.school, degree: item.degree, field: item.field, start: item.start_date, end: item.end_date })), demoEnabled);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [accountError, setAccountError] = useState("");

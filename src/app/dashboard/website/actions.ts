@@ -39,7 +39,7 @@ export async function setWebsitePublication(publish: boolean): Promise<WebsitePu
   const draftProjects = Array.isArray(draft.projects) ? draft.projects : [];
   const draftTitles = draftProjects.map((item) => item && typeof item === "object" && "title" in item ? String((item as { title?: unknown }).title ?? "") : "");
   const profileName = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ");
-  if (publish && draft.title === "Alex Morgan" && profileName !== "Alex Morgan" && draftTitles.includes("Campus Connect") && draftTitles.includes("Study Planner")) {
+  if (publish && draft.title === "Alex Morgan" && profileName !== "Alex Morgan" && draftTitles.includes("Campus Connect") && draftTitles.includes("Study Planner") && draftTitles.includes("Lab Queue")) {
     return { error: "This portfolio still has demo content. Save your own details before publishing." };
   }
 
