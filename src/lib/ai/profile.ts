@@ -124,16 +124,43 @@ export const DEMO_SAMPLE_PROFILE: CareerProfile = {
   firstName: "Alex",
   lastName: "Morgan",
   headline: "Software Engineering Student | Full-stack Developer",
-  summary: "Software engineering student focused on building practical web applications. Interested in thoughtful product design, clean code, and using technology to solve real problems.",
-  skills: ["TypeScript", "JavaScript", "React", "Next.js", "Java", "SQL", "Git", "Problem Solving"],
-  experiences: [{
-    role: "Web Development Intern",
-    company: "Northstar Digital",
-    location: "Remote",
-    startDate: "06/2025",
-    endDate: "08/2025",
-    description: "Built responsive interface components and collaborated with a small product team to improve usability across key pages.",
-  }],
+  summary:
+    "Software engineering student who ships practical web products. Builds typed React and Next.js interfaces, writes SQL-backed APIs, and cares about accessible flows, clear writing, and maintainable code.",
+  skills: [
+    "TypeScript",
+    "JavaScript",
+    "React",
+    "Next.js",
+    "Node.js",
+    "Java",
+    "SQL",
+    "PostgreSQL",
+    "Git",
+    "HTML",
+    "CSS",
+    "REST APIs",
+    "Problem Solving",
+  ],
+  experiences: [
+    {
+      role: "Web Development Intern",
+      company: "Northstar Digital",
+      location: "Remote",
+      startDate: "06/2025",
+      endDate: "08/2025",
+      description:
+        "Built reusable React components for a client dashboard, added TypeScript types to form flows, and paired with design to tighten keyboard navigation on checkout pages.",
+    },
+    {
+      role: "Undergraduate Teaching Assistant",
+      company: "Chiang Mai University",
+      location: "Chiang Mai, Thailand",
+      startDate: "01/2026",
+      endDate: "Present",
+      description:
+        "Led weekly lab sessions for an introductory web course, reviewed student projects for Git hygiene and readable UI, and wrote short guides for common debugging mistakes.",
+    },
+  ],
   education: [{
     school: "Chiang Mai University",
     degree: "Bachelor of Software Engineering",
@@ -141,7 +168,23 @@ export const DEMO_SAMPLE_PROFILE: CareerProfile = {
     startDate: "2025",
     endDate: "2029",
   }],
-  projects: [],
-  certifications: [],
-  languages: [],
+  projects: [
+    {
+      title: "Campus Connect",
+      description:
+        "A student community platform that lists campus events, club pages, and study spaces in one searchable feed. Built with Next.js, TypeScript, and PostgreSQL.",
+    },
+    {
+      title: "Study Planner",
+      description:
+        "A responsive planner for weekly coursework, with task grouping, due-date reminders, and a compact progress dashboard.",
+    },
+    {
+      title: "Lab Queue",
+      description:
+        "A small Next.js booking board that lets students reserve lab benches and see remaining slots without emailing a coordinator.",
+    },
+  ],
+  certifications: ["freeCodeCamp Responsive Web Design"],
+  languages: ["English", "Thai"],
 };

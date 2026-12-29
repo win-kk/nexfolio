@@ -1,45 +1,110 @@
 # Nexfolio
 
-**Your Career. Your Next.**
+**One private career profile. Tailored resumes. A portfolio you can publish.**
 
-Nexfolio is a career workspace for a master profile, tailored resumes, and a one-page portfolio.
+Live demo: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app) · [Try the demo](https://nexfolio-plum.vercel.app/demo) (no signup)
 
-Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app)
+## Screenshots
 
-## Docs
+Captured with Playwright against the local app in demo mode.
 
-| Doc | Contents |
+| Landing | Dashboard |
 | --- | --- |
-| [docs/PRD.md](docs/PRD.md) | Problem, users, feature inventory, competitors, metrics, P0–P2 |
-| [docs/DESIGN.md](docs/DESIGN.md) | Current UI, critique, target tokens and components |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Data flow, schema, RLS, auth, middleware, publishing |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Phased, PR-sized implementation plan |
-| [docs/AUDIT.md](docs/AUDIT.md) | Ranked findings and lint/typecheck/build results |
-| [docs/perf.md](docs/perf.md) | Lighthouse method and scores |
-| [docs/supabase-setup.md](docs/supabase-setup.md) | Environment variables, `20261221*` migrations, auth redirects, privacy |
-| [docs/QA.md](docs/QA.md) | Playwright suite, env-gated preview runs, production smoke checklist |
+| ![Landing page](docs/screenshots/landing.png) | ![Demo dashboard](docs/screenshots/dashboard.png) |
 
-## What works today
+| Profile editor | Resume studio |
+| --- | --- |
+| ![Profile editor](docs/screenshots/profile-editor.png) | ![Resume studio](docs/screenshots/resume-editor.png) |
 
-- **Public demo:** explore the workspace without signing in. Demo edits stay in this browser (`localStorage`).
-- **Master profile:** personal details, summary, skills, experience, education, projects, certifications, languages, and links.
-- **Resume studio:** create, duplicate, tailor, and refresh resumes from four layouts. With Supabase, resumes can be published and printed.
-- **Template gallery:** four resume layouts that open the studio with that template selected.
-- **Portfolio website:** edit a one-page site, pick an accent theme, preview, and publish when Supabase is configured.
-- **Career assistant:** signed-in users get profile-grounded job match and resume tailoring through server routes. The signed-out demo uses sample responses and never calls an AI provider.
+| Resume preview | Assistant |
+| --- | --- |
+| ![Resume preview](docs/screenshots/resume-preview.png) | ![Career assistant job match](docs/screenshots/assistant.png) |
 
-The current production deploy has been observed without Supabase credentials, so it runs as the browser demo. Published `/p/[slug]` and `/r/[slug]` pages need a configured project. Without credentials, `/p/demo` and `/r/demo` still render showcase pages.
+| Public portfolio, Modern | Dark theme preview |
+| --- | --- |
+| ![Public portfolio in the Modern theme](docs/screenshots/portfolio-modern.png) | ![Portfolio visitor preview in the Dark theme](docs/screenshots/portfolio-dark.png) |
 
-## Not implemented yet
+![Portfolio theme picker with Minimal, Modern, and Dark](docs/screenshots/portfolio-themes.png)
 
-- Custom domains, multi-page sites
-- Payments (skipped until a paid feature exists)
+## Try it in 60 seconds
+
+1. Open [Try the demo](https://nexfolio-plum.vercel.app/demo).
+2. Save the sample master profile.
+3. Open Resumes, preview a tailored document, then open the career assistant and run **Analyze match**.
+4. Create an account only if you want persistence and public `/p/[slug]` / `/r/[slug]` links.
+
+Demo edits stay in the browser (`localStorage`). They never write to the shared database.
+
+## Features
+
+- Master profile: experience, education, skills, projects, certifications, languages, links
+- Resume studio: four layouts, independent snapshots, print view, publish / unpublish
+- One-page portfolio: Minimal, Modern, and Dark themes, media, vanity slugs
+- Public pages read published snapshots only. Resume contact is opt-in and off by default
+- Career assistant: profile-grounded job match and resume edits. Demo mode never calls a model
+- Account export, delete, password reset, Google sign-in
+- Privacy-friendly portfolio view counts (daily visitor hash, no raw IP)
 
 ## Stack
 
-- Next.js App Router, React, TypeScript
-- Tailwind CSS, Lucide
-- Supabase Auth, Postgres, and Row Level Security (optional)
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth%20%2B%20Postgres-3FCF8E?logo=supabase&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-AI%20Gateway-black?logo=vercel)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  visitor[Visitor] --> landing["/ and /demo"]
+  visitor --> auth["/login /signup"]
+  landing --> demo["Demo workspace<br/>localStorage"]
+  auth --> app["Signed-in workspace"]
+  app --> db[(Supabase Postgres + RLS)]
+  app --> ai["/api/ai/*"]
+  ai --> gateway[Vercel AI Gateway]
+  app --> publish[Publish snapshot]
+  publish --> public["/p/slug and /r/slug"]
+  public --> anon[Cookie-free anon client]
+  anon --> db
+```
+
+Browser clients use the anon key. RLS is the authorization layer. Public readers never receive resume `content` or portfolio `draft_content`. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## AI grounding and guards
+
+- Live calls run only on the server. The model is `google/gemini-3.5-flash-lite` through Vercel AI Gateway.
+- Prompts include the saved profile and, for tailoring, the current resume. Instructions forbid invented employers, degrees, dates, skills, and metrics.
+- Zod schemas validate model output. Post-filters drop ungrounded matches and edits.
+- Empty profiles are refused. Results are labeled as not a hiring score.
+- Signed-in users have hourly and daily quotas. Usage is logged to `ai_generation_logs`.
+- The signed-out demo returns sample responses and never calls a provider.
+- Eval notes: [docs/evals/](docs/evals/).
+
+## Security and privacy
+
+- Owner-only RLS on profile, career history, drafts, and media.
+- Anonymous readers can select published snapshot columns only.
+- Public resume snapshots omit email, location, and website unless the owner opts in. The database rewrites `public_content` on publish.
+- Unpublish clears the public snapshot. Old vanity slugs redirect or 404.
+- Career images stay in the private `career-assets` bucket. Anonymous reads succeed only when a published snapshot references the object.
+- Portfolio views store a daily visitor hash, never a raw IP.
+- Account deletion needs `SUPABASE_SERVICE_ROLE_KEY` and stays on the server.
+
+## Testing and CI
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+GitHub Actions runs lint, typecheck, Vitest, build, and the Playwright demo suite on Node 22. Auth, RLS, and publish browser tests need a configured Supabase project. See [docs/QA.md](docs/QA.md) and [docs/perf.md](docs/perf.md).
 
 ## Local setup
 
@@ -51,30 +116,37 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Leave the Supabase variables empty to use the browser demo.
+Open [http://localhost:3000](http://localhost:3000). Leave the Supabase variables empty to use the browser demo. Unconfigured deploys also serve `/p/demo` and `/r/demo`.
 
 ### Account-backed mode
 
 1. Create a Supabase project.
-2. In `.env.local` set:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `NEXT_PUBLIC_APP_URL=http://localhost:3000`
-3. In the Supabase SQL editor, apply every file in `supabase/migrations/` in filename order. The series starts with `20261221000000_initial_schema.sql`. Details: [docs/supabase-setup.md](docs/supabase-setup.md).
+2. In `.env.local` set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_APP_URL=http://localhost:3000`.
+3. Apply every file in `supabase/migrations/` in filename order. The series starts at `20261221000000_initial_schema.sql`.
+4. Optional local sample data: run `supabase/seed.sql` in the SQL editor. Sign in as `alex.morgan@example.com` / `nexfolio-local-demo`. Do not load the seed on production.
 5. In Supabase Auth URL settings, set the Site URL to `NEXT_PUBLIC_APP_URL` and allow `/auth/callback`.
 6. Restart `npm run dev`, then sign up at `/signup`.
 
-Never put `SUPABASE_SERVICE_ROLE_KEY`, `VIEW_HASH_SECRET`, or `AI_GATEWAY_API_KEY` in a `NEXT_PUBLIC_*` variable. Account deletion needs the service role key. Portfolio view counting needs `VIEW_HASH_SECRET`. Live AI uses Vercel AI Gateway. Local live calls need `AI_GATEWAY_API_KEY`. The demo works without any AI key.
+Never put `SUPABASE_SERVICE_ROLE_KEY`, `VIEW_HASH_SECRET`, or `AI_GATEWAY_API_KEY` in a `NEXT_PUBLIC_*` variable. Full setup: [docs/supabase-setup.md](docs/supabase-setup.md). Every variable the app or test suite reads is listed in [`.env.example`](.env.example).
 
-## Quality checks
+## Docs
 
-```bash
-npm ci
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run test:e2e
-```
+| Doc | Contents |
+| --- | --- |
+| [docs/CASE_STUDY.md](docs/CASE_STUDY.md) | Problem, decisions, audit-to-fix story, results |
+| [docs/PRD.md](docs/PRD.md) | Product requirements |
+| [docs/DESIGN.md](docs/DESIGN.md) | Three-tier visual system |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Data flow, RLS, publishing, AI routes |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Status and remaining work |
+| [docs/AUDIT.md](docs/AUDIT.md) | Original ranked findings |
+| [docs/QA.md](docs/QA.md) | Playwright and production smoke |
+| [docs/perf.md](docs/perf.md) | Lighthouse scores |
 
-GitHub Actions runs lint, typecheck, unit tests, build, and the Playwright demo suite on Node 22 with `npm ci`. Auth, RLS, and publishing browser tests need a configured Supabase project; see [docs/QA.md](docs/QA.md).
+## What’s next
+
+- Drive the template gallery from `template_catalog`, or remove unused catalog rows
+- Finish the accessibility pass, including landing contrast
+- Custom SMTP, then require email confirmation
+- Re-run the AI groundedness eval against a live Gateway model
+
+See [docs/ROADMAP.md](docs/ROADMAP.md).
