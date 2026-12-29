@@ -21,12 +21,14 @@ export function JobMatchPanel() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<JobMatchResult | null>(null);
   const [partial, setPartial] = useState<Partial<JobMatchResult> | null>(null);
+  const [sampleNotice, setSampleNotice] = useState("");
 
   async function analyze() {
     setLoading(true);
     setError("");
     setResult(null);
     setPartial(null);
+    setSampleNotice("");
     setProgress("Starting comparison…");
     try {
       const response = await fetch("/api/ai/job-match", {
@@ -52,6 +54,9 @@ export function JobMatchPanel() {
           setResult(event.result as JobMatchResult);
           setPartial(null);
           setProgress("");
+          if (event.sample === true || event.mode === "sample") {
+            setSampleNotice(typeof event.message === "string" ? event.message : "AI is temporarily unavailable, here's a sample analysis.");
+          }
         }
         if (event.type === "error") {
           throw new Error(typeof event.message === "string" ? event.message : "The assistant could not complete this request.");
@@ -87,6 +92,7 @@ export function JobMatchPanel() {
             <Badge>Not a hiring score</Badge>
           </div>
           {error ? <div className="mt-4"><Alert tone="danger">{error}</Alert></div> : null}
+          {sampleNotice ? <div className="mt-4"><Alert tone="warning">{sampleNotice}</Alert></div> : null}
           {progress ? <p className="mt-4 text-sm text-muted" role="status">{progress}</p> : null}
           {!view && !progress && !error ? (
             <p className="mt-6 text-sm leading-6 text-muted">Your analysis will appear here after you paste a job description.</p>

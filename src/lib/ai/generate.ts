@@ -36,20 +36,26 @@ export async function generateResumeTailor(profile: CareerProfile, resume: Resum
   };
 }
 
-export function streamJobMatch(profile: CareerProfile, role: string, jobDescription: string) {
+export function streamJobMatch(profile: CareerProfile, role: string, jobDescription: string, onError?: (error: unknown) => void) {
   return streamText({
     model: AI_MODEL,
     instructions: JOB_MATCH_INSTRUCTIONS,
     prompt: jobMatchPrompt(profile, role, jobDescription),
     output: Output.object({ schema: jobMatchOutputSchema }),
+    onError({ error }) {
+      onError?.(error);
+    },
   });
 }
 
-export function streamResumeTailor(profile: CareerProfile, resume: ResumeDocument, role: string, jobDescription: string) {
+export function streamResumeTailor(profile: CareerProfile, resume: ResumeDocument, role: string, jobDescription: string, onError?: (error: unknown) => void) {
   return streamText({
     model: AI_MODEL,
     instructions: RESUME_TAILOR_INSTRUCTIONS,
     prompt: resumeTailorPrompt(profile, resume, role, jobDescription),
     output: Output.object({ schema: resumeTailorOutputSchema }),
+    onError({ error }) {
+      onError?.(error);
+    },
   });
 }

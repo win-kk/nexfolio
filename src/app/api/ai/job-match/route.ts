@@ -5,6 +5,7 @@ import { DEMO_SAMPLE_PROFILE, isEmptyProfile, normalizeProfile } from "@/lib/ai/
 import { emptyProfileRefusal, sanitizeJobMatch } from "@/lib/ai/guardrails";
 import { buildDemoJobMatch } from "@/lib/ai/demo";
 import { hasGatewayAuth, streamJobMatch } from "@/lib/ai/generate";
+import { sampleFallbackEvent, sampleJobMatch } from "@/lib/ai/fallback";
 import { ndjsonStream, writeDemoProgress } from "@/lib/ai/stream";
 import { assertWithinQuota, logAiUsage } from "@/lib/ai/usage";
 import type { JobMatchResult } from "@/lib/ai/types";
@@ -54,26 +55,34 @@ export async function POST(request: Request) {
 
     if (!hasGatewayAuth()) {
       await logAiUsage(session, { feature: JOB_MATCH_FEATURE, model: AI_MODEL, status: "unavailable" });
-      write({ type: "error", message: "AI Gateway is not configured for this environment.", status: 503 });
+      write(sampleFallbackEvent(JOB_MATCH_FEATURE, new Error("AI Gateway is not configured for this environment."), sampleJobMatch(parsed.data.jobDescription, profile)));
       return;
     }
 
     write({ type: "progress", message: "Reading your saved profile…" });
-    const stream = streamJobMatch(profile, parsed.data.role, parsed.data.jobDescription);
-    for await (const partial of stream.partialOutputStream) {
-      write({ type: "partial", partial });
-    }
+    let streamError: unknown;
+    try {
+      const stream = streamJobMatch(profile, parsed.data.role, parsed.data.jobDescription, (error) => {
+        streamError = error;
+      });
+      for await (const partial of stream.partialOutputStream) {
+        write({ type: "partial", partial });
+      }
 
-    const output = jobMatchOutputSchema.parse(await stream.output);
-    const usage = await stream.usage;
-    const result = sanitizeJobMatch(output, profile);
-    await logAiUsage(session, {
-      feature: JOB_MATCH_FEATURE,
-      model: AI_MODEL,
-      status: result.refused ? "refused" : "completed",
-      inputTokens: usage?.inputTokens ?? 0,
-      outputTokens: usage?.outputTokens ?? 0,
-    });
-    write({ type: "result", mode: "live", model: AI_MODEL, result });
+      const output = jobMatchOutputSchema.parse(await stream.output);
+      const usage = await stream.usage;
+      const result = sanitizeJobMatch(output, profile);
+      await logAiUsage(session, {
+        feature: JOB_MATCH_FEATURE,
+        model: AI_MODEL,
+        status: result.refused ? "refused" : "completed",
+        inputTokens: usage?.inputTokens ?? 0,
+        outputTokens: usage?.outputTokens ?? 0,
+      });
+      write({ type: "result", mode: "live", model: AI_MODEL, result });
+    } catch (cause) {
+      await logAiUsage(session, { feature: JOB_MATCH_FEATURE, model: AI_MODEL, status: "unavailable" });
+      write(sampleFallbackEvent(JOB_MATCH_FEATURE, streamError ?? cause, sampleJobMatch(parsed.data.jobDescription, profile)));
+    }
   });
 }

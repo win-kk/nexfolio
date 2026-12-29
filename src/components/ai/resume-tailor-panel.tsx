@@ -25,6 +25,7 @@ export function ResumeTailorPanel() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<ResumeTailorResult | null>(null);
+  const [sampleNotice, setSampleNotice] = useState("");
   const [decisions, setDecisions] = useState<Record<string, "accepted" | "rejected">>({});
 
   useEffect(() => {
@@ -79,6 +80,7 @@ export function ResumeTailorPanel() {
     setError("");
     setNotice("");
     setResult(null);
+    setSampleNotice("");
     setDecisions({});
     setProgress("Preparing grounded edits…");
     try {
@@ -103,6 +105,9 @@ export function ResumeTailorPanel() {
         if (event.type === "result") {
           setResult(event.result as ResumeTailorResult);
           setProgress("");
+          if (event.sample === true || event.mode === "sample") {
+            setSampleNotice(typeof event.message === "string" ? event.message : "AI is temporarily unavailable, here's a sample analysis.");
+          }
         }
         if (event.type === "error") {
           throw new Error(typeof event.message === "string" ? event.message : "The assistant could not complete this request.");
@@ -205,6 +210,7 @@ export function ResumeTailorPanel() {
           <Badge>Accept or reject</Badge>
         </div>
         {error ? <div className="mt-4"><Alert tone="danger">{error}</Alert></div> : null}
+        {sampleNotice ? <div className="mt-4"><Alert tone="warning">{sampleNotice}</Alert></div> : null}
         {notice ? <div className="mt-4"><Alert tone="success">{notice}</Alert></div> : null}
         {progress ? <p className="mt-4 text-sm text-muted" role="status">{progress}</p> : null}
         {result?.refused ? <div className="mt-4"><Alert tone="warning">{result.refusalReason}</Alert></div> : null}
