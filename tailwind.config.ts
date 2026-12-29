@@ -10,6 +10,8 @@ const config: Config = {
         surface: "#FFFDF8",
         muted: "#625D55",
         line: "#171717",
+        hairline: "#E6E2D8",
+        canvas: "#F7F5F1",
         accent: "#F47BB5",
         "accent-2": "#8CC9F5",
         highlight: "#F7D96B",
@@ -35,12 +37,13 @@ const config: Config = {
         hard: "3px 3px 0 #171717",
         "hard-lg": "5px 5px 0 #171717",
         soft: "0 18px 60px rgba(16, 24, 40, 0.08)",
+        overlay: "0 8px 24px rgba(23, 23, 23, 0.08)",
       },
       spacing: {
         4.5: "1.125rem",
       },
       fontSize: {
-        label: ["0.75rem", { lineHeight: "1.1rem" }],
+        label: ["0.8125rem", { lineHeight: "1.15rem" }],
       },
     },
   },

@@ -6,10 +6,32 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
-import { makePublicResumeDocument, type ResumeDocument } from "@/lib/resume-snapshot";
-import { ArrowUpRight, Check, Copy, Eye, FileText, Plus, Trash2, X, LockKeyhole } from "lucide-react";
+import { makePublicResumeDocument, type ResumeDocument as ResumeSnapshot } from "@/lib/resume-snapshot";
+import { ArrowUpRight, Check, Copy, Eye, FileText, MoreHorizontal, Plus, Trash2, LockKeyhole } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Dialog } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { ResumeDocument } from "@/components/resume-document";
+import { demoResumeDocument } from "@/lib/demo-content";
 
-type Resume = { id: string | number; slug?: string | null; isPublic?: boolean; name: string; role: string; purpose: string; template: string; sections: string[]; updated: string; profileSnapshot?: { name: string; headline: string; summary: string; skills: string }; document?: any };
+type Resume = {
+  id: string | number;
+  slug?: string | null;
+  isPublic?: boolean;
+  name: string;
+  role: string;
+  purpose: string;
+  template: string;
+  sections: string[];
+  updated: string;
+  profileSnapshot?: { name: string; headline: string; summary: string; skills: string };
+  document?: any;
+};
+
 const resumeSectionOptions = [
   { label: "Professional summary", keys: ["Professional summary", "Profile"] },
   { label: "Experience", keys: ["Experience", "Work experience"] },
@@ -18,10 +40,10 @@ const resumeSectionOptions = [
   { label: "Projects", keys: ["Projects"] },
 ];
 const templates = [
-  { name: "Professional", desc: "A trusted, structured format for any career stage.", accent: "#243b53", style: "classic" },
-  { name: "Modern", desc: "A contemporary layout with clear visual hierarchy.", accent: "#527b9b", style: "modern" },
-  { name: "Minimal", desc: "Quiet typography and generous whitespace.", accent: "#777777", style: "minimal" },
-  { name: "Executive", desc: "A refined two-column design for experienced roles.", accent: "#8b6b45", style: "executive" },
+  { name: "Professional", desc: "A trusted, structured format for any career stage." },
+  { name: "Modern", desc: "A contemporary layout with clear visual hierarchy." },
+  { name: "Minimal", desc: "Quiet typography and generous whitespace." },
+  { name: "Executive", desc: "A refined two-column design for experienced roles." },
 ];
 function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], projects: any[] = [], sections: string[] = []) {
   return {
@@ -40,48 +62,57 @@ function makeResumeDocument(profile: any, work: any[] = [], study: any[] = [], p
     },
     experiences: work.map((item) => ({
       role: item.role ?? "", company: item.company ?? "", location: item.location ?? "",
-      start_date: item.start_date ?? "", end_date: item.end_date ?? "", description: item.description ?? "",
+      start_date: item.start_date ?? item.start ?? "", end_date: item.end_date ?? item.end ?? "", description: item.description ?? "",
     })),
     education: study.map((item) => ({
       school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "",
-      start_date: item.start_date ?? "", end_date: item.end_date ?? "",
+      start_date: item.start_date ?? item.start ?? "", end_date: item.end_date ?? item.end ?? "",
     })),
     projects: projects.map((item) => ({
-      title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? "", image_path: item.image_path ?? "",
+      title: item.title ?? "", description: item.description ?? "", project_url: item.project_url ?? item.projectUrl ?? "", image_path: item.image_path ?? "",
     })),
   };
 }
 
-function ResumeSheet({ template = "Professional", large = false }: { template?: string; large?: boolean }) {
-  const t = templates.find((item) => item.name === template) ?? templates[0];
-  const two = t.style === "executive";
-  return <div className={`mx-auto aspect-[.707] w-full overflow-hidden border border-[#d7d7d7] bg-white p-[8%] text-left text-[#252525] shadow-sm ${large ? "max-w-[340px]" : "max-w-[190px]"}`}>
-    <div className={two ? "grid h-full grid-cols-[32%_1fr] gap-[7%]" : "h-full"}>
-      {two && <div className="bg-[#f1f0ed] p-2"><div className="h-2 w-2 rounded-full" style={{background:t.accent}}/><div className="mt-5 h-1 w-full bg-[#aaa]"/><div className="mt-2 h-1 w-4/5 bg-[#ccc]"/><div className="mt-7 h-1 w-full bg-[#aaa]"/></div>}
-      <div><div className="h-3 w-24" style={{background:t.accent}}/><div className="mt-2 h-1 w-16 bg-[#aaa]"/><div className="mt-5 h-px w-full" style={{background:t.accent}}/>{["PROFILE","EXPERIENCE","EDUCATION","SKILLS","PROJECTS"].map((section)=><div key={section} className="mt-4"><div className="text-[5px] font-bold tracking-[.16em]" style={{color:t.accent}}>{section}</div><div className="mt-1.5 h-1 w-full bg-[#dedede]"/><div className="mt-1 h-1 w-11/12 bg-[#e7e7e7]"/><div className="mt-1 h-1 w-3/4 bg-[#e7e7e7]"/></div>)}</div>
-    </div>
-  </div>;
-}
-
-
-function ResumeContentPreview({ resume }: { resume?: Resume }) {
-  if (!resume) return <div className="bg-white p-6 text-sm text-slate-500">Resume not found.</div>;
-  const document: Record<string, any> = resume.document ?? {};
-  const profile: Record<string, any> = document.profile ?? {};
-  const snapshot: Record<string, any> = resume.profileSnapshot ?? {};
-  const experiences = Array.isArray(document.experiences) ? document.experiences : [];
-  const education = Array.isArray(document.education) ? document.education : [];
-  const projects = Array.isArray(document.projects) ? document.projects : [];
-  const selectedSections: string[] = Array.isArray(resume.sections) ? resume.sections : [];
-  const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || snapshot.name || resume.name;
-  return <article className={`resume-document resume-template-${(resume.template || "Professional").toLowerCase()} mx-auto min-h-[520px] max-w-[420px] bg-white p-7 text-slate-800 shadow-sm`}>
-    <header className="border-b-2 border-slate-800 pb-4"><h3 className="text-2xl font-bold">{fullName}</h3><p className="mt-1 text-xs font-semibold text-slate-600">{profile.headline || snapshot.headline || resume.role}</p><p className="mt-2 text-[9px] text-slate-500">{profile.email} {profile.location ? " · "+profile.location : ""}</p></header>
-    {(selectedSections.includes("Professional summary") || selectedSections.includes("Profile")) && (profile.summary || snapshot.summary) && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Profile</h4><p className="mt-2 whitespace-pre-line text-[10px] leading-5">{profile.summary || snapshot.summary}</p></section>}
-    {selectedSections.some((section) => ["Experience","Work experience"].includes(section)) && experiences.length>0 && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Experience</h4>{experiences.map((item:any,index:number)=><div key={item.id??index} className="mt-3"><p className="text-[10px] font-bold">{item.role}</p><p className="text-[9px] text-slate-500">{item.company} · {item.start_date} – {item.end_date}</p><p className="mt-1 whitespace-pre-line text-[9px] leading-4">{item.description}</p></div>)}</section>}
-    {selectedSections.includes("Education") && education.length>0 && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Education</h4>{education.map((item:any,index:number)=><div key={item.id??index} className="mt-2"><p className="text-[10px] font-bold">{item.school}</p><p className="text-[9px] text-slate-500">{item.degree} · {item.field}</p></div>)}</section>}
-    {selectedSections.includes("Skills") && Array.isArray(profile.skills)&&profile.skills.length>0 && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Skills</h4><p className="mt-2 text-[9px] leading-4">{profile.skills.join(" · ")}</p></section>}
-    {selectedSections.includes("Projects") && projects.length>0 && <section className="mt-5"><h4 className="text-[9px] font-black uppercase tracking-widest">Projects</h4>{projects.map((item:any,index:number)=><div key={item.id??index} className="mt-2"><p className="text-[10px] font-bold">{item.title}</p><p className="text-[9px] leading-4">{item.description}</p></div>)}</section>}
-  </article>;
+function readDemoDocument(sections: string[]) {
+  if (typeof window === "undefined") return { ...demoResumeDocument, sections };
+  const read = (key: string, fallback: string) => {
+    try {
+      const stored = window.localStorage.getItem(key);
+      return stored ? JSON.parse(stored) as string : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const readJson = <T,>(key: string, fallback: T): T => {
+    try {
+      const stored = window.localStorage.getItem(key);
+      return stored ? JSON.parse(stored) as T : fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const firstName = read("nexfolio-demo-first-name", "Alex");
+  const lastName = read("nexfolio-demo-last-name", "Morgan");
+  const headline = read("nexfolio-demo-headline", demoResumeDocument.profile.headline);
+  const summary = read("nexfolio-demo-summary", demoResumeDocument.profile.summary);
+  const skills = read("nexfolio-demo-skills", demoResumeDocument.profile.skills.join(", "));
+  const email = read("nexfolio-demo-email", demoResumeDocument.profile.email);
+  const location = read("nexfolio-demo-location", demoResumeDocument.profile.location);
+  const website = read("nexfolio-demo-website", demoResumeDocument.profile.website_url);
+  const experiences = readJson("nexfolio-demo-experiences", demoResumeDocument.experiences);
+  const education = readJson("nexfolio-demo-education", demoResumeDocument.education);
+  const projects = readJson<any[]>("nexfolio-demo-profile-projects", demoResumeDocument.projects);
+  return {
+    ...makeResumeDocument(
+      { first_name: firstName, last_name: lastName, headline, email, location, website_url: website, summary, skills: skills.split(",").map((item) => item.trim()).filter(Boolean) },
+      experiences,
+      education,
+      projects.length ? projects : demoResumeDocument.projects,
+      sections,
+    ),
+    profileSnapshot: { name: `${firstName} ${lastName}`.trim(), headline, summary, skills },
+  };
 }
 
 export default function ResumeManager() {
@@ -93,8 +124,8 @@ export default function ResumeManager() {
   const [summary] = useDemoState("nexfolio-demo-summary", "", !accountMode);
   const [skills] = useDemoState("nexfolio-demo-skills", "", !accountMode);
   const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
-    { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample" },
-    { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample" },
+    { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample", profileSnapshot: demoResumeDocument.profileSnapshot, document: { ...demoResumeDocument, sections: ["Professional summary","Work experience","Education","Skills","Projects"] } },
+    { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample", profileSnapshot: demoResumeDocument.profileSnapshot, document: { ...demoResumeDocument, sections: ["Professional summary","Education","Skills","Projects"] } },
   ]);
   const [accountLoading, setAccountLoading] = useState(true);
   const [accountError, setAccountError] = useState("");
@@ -109,7 +140,9 @@ export default function ResumeManager() {
   const [draftEducation, setDraftEducation] = useState<any[]>([]);
   const [draftProjects, setDraftProjects] = useState<any[]>([]);
   const [draftIncludeContact, setDraftIncludeContact] = useState(false);
+  const [menuId, setMenuId] = useState<string | number | null>(null);
   const [notice, setNotice] = useState("");
+
   useEffect(() => {
     const requestedTemplate = new URLSearchParams(window.location.search).get("template");
     const requested = templates.find((item) => item.name.toLowerCase() === requestedTemplate?.toLowerCase());
@@ -145,12 +178,11 @@ export default function ResumeManager() {
     return () => { active = false; };
   }, [setResumes]);
 
-
-
   async function createResume(template: string) {
     let role = headline || "New role";
     let snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
-    const resume: Resume = { id: Date.now(), name: (firstName + " " + lastName + " — " + template).trim(), role, purpose: "Tailored application", template, sections: ["Professional summary","Experience","Education","Skills","Projects"], updated: "Just now", profileSnapshot: snapshot };
+    const sections = ["Professional summary","Experience","Education","Skills","Projects"];
+    const resume: Resume = { id: Date.now(), name: (firstName + " " + lastName + " — " + template).trim(), role, purpose: "Tailored application", template, sections, updated: "Just now", profileSnapshot: snapshot, document: readDemoDocument(sections) };
     if (accountMode) {
       try {
         const supabase = createClient();
@@ -189,7 +221,7 @@ export default function ResumeManager() {
   }
 
   function beginResumeContentEdit(resume: Resume) {
-    const document = resume.document ?? {};
+    const document = resume.document ?? readDemoDocument(resume.sections);
     const profile = document.profile ?? {};
     setSelectedResumeId(resume.id);
     setDraftSections(Array.isArray(resume.sections) ? resume.sections : []);
@@ -201,6 +233,7 @@ export default function ResumeManager() {
     setDraftProjects(Array.isArray(document.projects) ? document.projects.map((item: any) => ({ ...item })) : []);
     setDraftIncludeContact(document.includeContact === true);
     setEditingContent(true);
+    setMenuId(null);
   }
 
   async function saveResumeContent() {
@@ -234,7 +267,7 @@ export default function ResumeManager() {
         const supabase = createClient();
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) throw new Error("Your session expired. Sign in again.");
-        const { error } = await supabase.from("resumes").update({ content: nextDocument, ...(selected.isPublic ? { public_content: makePublicResumeDocument(nextDocument as ResumeDocument) } : {}) }).eq("id", selected.id).eq("user_id", user.id);
+        const { error } = await supabase.from("resumes").update({ content: nextDocument, ...(selected.isPublic ? { public_content: makePublicResumeDocument(nextDocument as ResumeSnapshot) } : {}) }).eq("id", selected.id).eq("user_id", user.id);
         if (error) throw error;
       } catch (cause) {
         setAccountError(cause instanceof Error ? cause.message : "Could not save resume content.");
@@ -254,7 +287,7 @@ export default function ResumeManager() {
       isPublic: false,
       name: (resume.name.trim() || "Untitled resume") + " (Copy)",
       sections: [...resume.sections],
-      document: resume.document ? JSON.parse(JSON.stringify(resume.document)) : undefined,
+      document: resume.document ? JSON.parse(JSON.stringify(resume.document)) : readDemoDocument(resume.sections),
       updated: "Just now",
     };
     if (accountMode) {
@@ -281,11 +314,12 @@ export default function ResumeManager() {
     }
     setResumes((items) => [duplicate, ...items]);
     setNotice("A private copy was created. Your original resume was not changed.");
+    setMenuId(null);
   }
 
   async function updateFromProfile(id: string | number) {
     let snapshot = { name: (firstName + " " + lastName).trim(), headline, summary, skills };
-    let refreshedDocument: any = undefined;
+    let refreshedDocument: any = readDemoDocument(resumes.find((item) => item.id === id)?.sections ?? []);
     if (accountMode) {
       try {
         const supabase = createClient();
@@ -312,15 +346,16 @@ export default function ResumeManager() {
         const content = { ...makeResumeDocument(profile, work ?? [], study ?? [], projects ?? [], current?.sections ?? []), includeContact: current?.document?.includeContact === true, profileSnapshot: snapshot };
         refreshedDocument = content;
         const selectedResume = resumes.find((item) => item.id === id);
-        const { error } = await supabase.from("resumes").update({ content, ...(selectedResume?.isPublic ? { public_content: makePublicResumeDocument(content as ResumeDocument) } : {}) }).eq("id", id).eq("user_id", user.id);
+        const { error } = await supabase.from("resumes").update({ content, ...(selectedResume?.isPublic ? { public_content: makePublicResumeDocument(content as ResumeSnapshot) } : {}) }).eq("id", id).eq("user_id", user.id);
         if (error) throw error;
       } catch (cause) {
         setAccountError(cause instanceof Error ? cause.message : "Could not update this resume.");
         return;
       }
     }
-    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: snapshot, document: refreshedDocument ?? { ...(item.document ?? {}), profileSnapshot: snapshot }, updated: "Profile updated just now" } : item));
+    setResumes((items) => items.map((item) => item.id === id ? { ...item, profileSnapshot: snapshot, document: refreshedDocument, updated: "Profile updated just now" } : item));
     setNotice("Selected resume refreshed from your master profile. Its template and independent settings were preserved.");
+    setMenuId(null);
   }
 
   async function updateResume(id: string | number, changes: Partial<Resume>) {
@@ -337,7 +372,7 @@ export default function ResumeManager() {
       if (changes.template !== undefined) update.template = changes.template;
       if (changes.document !== undefined) {
         update.content = changes.document;
-        if (original?.isPublic) update.public_content = makePublicResumeDocument(changes.document as ResumeDocument);
+        if (original?.isPublic) update.public_content = makePublicResumeDocument(changes.document as ResumeSnapshot);
       }
       const { error } = await supabase.from("resumes").update(update).eq("id", id).eq("user_id", user.id);
       if (error) throw error;
@@ -347,7 +382,6 @@ export default function ResumeManager() {
     }
   }
 
-
   async function toggleResumePublication(resume: Resume) {
     if (!accountMode) { setAccountError("Public sharing is available after connecting your account."); return; }
     try {
@@ -356,14 +390,16 @@ export default function ResumeManager() {
       if (!user) throw new Error("Your session expired. Sign in again.");
       const slug = resume.slug || (resume.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
       const nextPublic = !resume.isPublic;
-      const publicContent = nextPublic ? makePublicResumeDocument((resume.document ?? {}) as ResumeDocument) : null;
-      const { error } = await supabase.from("resumes").update({ slug, is_public: nextPublic, public_content: publicContent }).eq("id", resume.id).eq("user_id", user.id);
+      const document = { ...(resume.document ?? {}), includeContact: resume.document?.includeContact === true };
+      const publicContent = nextPublic ? makePublicResumeDocument(document as ResumeSnapshot) : null;
+      const { error } = await supabase.from("resumes").update({ slug, is_public: nextPublic, public_content: publicContent, content: document }).eq("id", resume.id).eq("user_id", user.id);
       if (error) throw error;
-      setResumes((items) => items.map((item) => item.id === resume.id ? { ...item, slug, isPublic: nextPublic } : item));
-      setNotice(nextPublic ? "Resume published. Anyone with its link can view this snapshot." : "Resume unpublished. Its public link no longer displays the resume.");
+      setResumes((items) => items.map((item) => item.id === resume.id ? { ...item, slug, isPublic: nextPublic, document } : item));
+      setNotice(nextPublic ? "Resume published. Contact details stay private unless you opted in." : "Resume unpublished. Its public link no longer displays the resume.");
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not update sharing settings.");
     }
+    setMenuId(null);
   }
 
   async function deleteResume(id: string | number) {
@@ -381,22 +417,80 @@ export default function ResumeManager() {
       if (original) setResumes((items) => items.some((item) => item.id === id) ? items : [original, ...items]);
       setAccountError(cause instanceof Error ? cause.message : "Could not delete this resume.");
     }
+    setMenuId(null);
   }
 
-  if (accountLoading) return <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs text-blue-800">Loading your saved resumes…</div>;
-  if (!profileCreated) return <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[#171717] bg-white p-7 text-center shadow-[4px_4px_0_#171717]"><span className="mx-auto grid h-12 w-12 place-items-center rounded-xl border-2 border-[#171717] bg-[#F7D96B]"><LockKeyhole size={21}/></span><h1 className="nx-display mt-4 text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><Link href="/dashboard/profile" className="nx-button mt-5">Complete your profile <ArrowUpRight size={14}/></Link></div>;
+  function closeDialog() {
+    setPreview(null);
+    setSelectedResumeId(null);
+    setEditingContent(false);
+  }
+
+  if (accountLoading) return <Alert>Loading your saved resumes…</Alert>;
+  if (!profileCreated) return <Card className="mx-auto max-w-2xl p-7 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-[16px] border border-hairline bg-canvas"><LockKeyhole size={21}/></span><h1 className="mt-4 font-display text-3xl font-semibold">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><ButtonLink href="/dashboard/profile" className="mt-5">Complete your profile <ArrowUpRight size={14}/></ButtonLink></Card>;
+
+  const selectedResume = resumes.find((item) => item.id === selectedResumeId);
+  const dialogOpen = Boolean(preview);
 
   return <div className="space-y-7">
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-black uppercase tracking-[.16em] text-[#8a5d8f]">Resume studio</p><h1 className="nx-display mt-2 text-4xl">Your resumes<span className="text-[#e85e9e]">.</span></h1><p className="mt-2 text-sm text-slate-600">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><Link href="/dashboard/assistant?from=resumes" className="inline-flex items-center gap-2 rounded-full border-2 border-[#171717] bg-white px-4 py-2.5 text-xs font-black"><Eye size={14}/> AI career assistant</Link><button onClick={()=>{setCreating(true);setNotice("");}} className="nx-button shrink-0"><Plus size={15}/> Create a resume</button></div></header>
-    {accountError && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700">{accountError}</p>}
-    {notice && <p role="status" className="rounded-xl border-2 border-[#171717] bg-[#E7F3E4] px-4 py-3 text-xs font-semibold">{notice}</p>}
-    <section><div className="mb-4 flex items-center justify-between"><h2 className="nx-display text-2xl">Saved resumes</h2><span className="text-xs font-semibold text-slate-500">{resumes.length} saved</span></div>{resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><article key={resume.id} className="overflow-hidden rounded-2xl border-2 border-[#171717] bg-white shadow-[3px_3px_0_#171717]"><button onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}} className="block w-full bg-[#f2ecdf] p-5"><ResumeSheet template={resume.template}/><span className="mt-3 inline-flex items-center gap-1 text-[10px] font-black"><Eye size={12}/> Preview {resume.template}</span></button><div className="space-y-2 p-4"><label className="block text-[10px] font-bold text-slate-500">Resume name<input key={`${resume.id}-${resume.name}`} aria-label="Resume name" defaultValue={resume.name} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.name) updateResume(resume.id,{name:event.currentTarget.value.trim()});}} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold"/></label><label className="block text-[10px] font-bold text-slate-500">Target role<input key={`${resume.id}-${resume.role}`} aria-label="Target role" defaultValue={resume.role} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.role) updateResume(resume.id,{role:event.currentTarget.value.trim()});}} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs"/></label><label className="block text-[10px] font-bold text-slate-500">Template<select aria-label={`Template for ${resume.name}`} value={resume.template} onChange={(event)=>updateResume(resume.id,{template:event.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-xs">{templates.map((template)=><option key={template.name} value={template.name}>{template.name}</option>)}</select></label><p className="text-[10px] text-slate-400">Updated {resume.updated || "recently"}</p><div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><div className="flex gap-3"><button onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}} className="inline-flex items-center gap-1 text-xs font-black"><Eye size={13}/> Preview</button>{accountMode && <Link href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="text-[10px] font-black text-slate-700">Export PDF</Link>}<button onClick={()=>beginResumeContentEdit(resume)} className="text-[10px] font-black text-violet-700">Edit content</button><button onClick={()=>duplicateResume(resume)} className="inline-flex items-center gap-1 text-[10px] font-black text-slate-700"><Copy size={11}/> Duplicate</button><button onClick={()=>updateFromProfile(resume.id)} className="text-[10px] font-black text-blue-700">Update from Profile</button><button onClick={()=>toggleResumePublication(resume)} className="text-[10px] font-black text-emerald-700">{resume.isPublic ? "Unpublish" : "Publish"}</button>{resume.isPublic && resume.slug && <Link href={`/r/${resume.slug}`} target="_blank" className="text-[10px] font-black text-blue-700">Open public link</Link>}</div><button onClick={()=>deleteResume(resume.id)} aria-label={`Delete ${resume.name}`} className="text-slate-400 hover:text-red-600"><Trash2 size={14}/></button></div></div></article>)}</div> : <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-10 text-center"><FileText size={26} className="mx-auto text-slate-400"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-xs text-slate-500">Create your first tailored resume from a template.</p></div>}</section>
-    {creating && <section className="rounded-2xl border-2 border-[#171717] bg-[#fffdf8] p-5 shadow-[4px_4px_0_#171717] sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-[.14em] text-[#8a5d8f]">New resume</p><h2 className="nx-display mt-1 text-2xl">Choose a template first.</h2><p className="mt-1 text-xs text-slate-600">Preview a design, then create a resume seeded with your master profile.</p></div><button onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}} aria-label="Close template selection" className="rounded-full p-2 hover:bg-slate-100"><X size={18}/></button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-xl border-2 border-[#171717] bg-white p-3 text-left transition hover:-translate-y-1 hover:shadow-[3px_3px_0_#171717]"><div className="rounded-lg bg-[#f2ecdf] p-3"><ResumeSheet template={template.name}/></div><p className="mt-3 text-xs font-black">{template.name}</p><p className="mt-1 text-[10px] leading-4 text-slate-500">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold"><Eye size={11}/> Preview</span></button>)}</div></section>}
-    <section className="flex items-start gap-3 rounded-2xl border-2 border-[#171717] bg-[#E5F2FB] p-4"><FileText size={17} className="mt-0.5 shrink-0"/><div><p className="text-xs font-black">Your master profile stays separate</p><p className="mt-1 text-[11px] leading-5 text-slate-600">Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume; existing versions remain yours to tailor.</p></div></section>
-    {preview && <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4" role="dialog" aria-modal="true" aria-label={preview+" resume template preview"}><div className="my-auto w-full max-w-lg rounded-2xl border-2 border-[#171717] bg-white p-5 shadow-[5px_5px_0_#171717]"><div className="mb-4 flex items-center justify-between"><div><h2 className="text-lg font-black">{preview} template</h2><p className="text-xs text-slate-500">A4 resume preview</p></div><button onClick={()=>{setPreview(null);setSelectedResumeId(null);setEditingContent(false);}} aria-label="Close preview"><X size={20}/></button></div><div className="max-h-[65vh] overflow-y-auto rounded-xl bg-[#f2ecdf] p-4">{editingContent ? <div className="space-y-4 rounded-xl bg-white p-4"><section className="border-b border-slate-200 pb-4"><h3 className="text-xs font-black text-slate-800">Sections in this resume</h3><p className="mt-1 text-[10px] text-slate-500">Choose what appears in the preview and exported document.</p><div className="mt-3 flex flex-wrap gap-2">{resumeSectionOptions.map(({label,keys})=><label key={label} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-[10px] font-semibold text-slate-700"><input type="checkbox" checked={keys.some((key)=>draftSections.includes(key))} onChange={(event)=>{const checked=event.target.checked;setDraftSections((current)=>checked?[...current.filter((key)=>!keys.includes(key)),keys[0]]:current.filter((key)=>!keys.includes(key)));}} className="h-3.5 w-3.5 rounded border-slate-300"/>{label}</label>)}</div><label className="mt-3 inline-flex items-center gap-2 text-[10px] font-semibold text-slate-700"><input type="checkbox" checked={draftIncludeContact} onChange={(event)=>setDraftIncludeContact(event.target.checked)} className="h-3.5 w-3.5 rounded border-slate-300"/>Include email, location, and website on the public resume</label></section><label className="block text-xs font-bold text-slate-700">Tailored professional summary<textarea value={draftSummary} onChange={(event)=>setDraftSummary(event.target.value)} rows={5} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"/></label><label className="block text-xs font-bold text-slate-700">Skills (comma-separated)<input value={draftSkills} onChange={(event)=>setDraftSkills(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm font-normal"/></label>
-          <section className="space-y-3 border-t border-slate-200 pt-4"><div className="flex items-center justify-between"><h3 className="text-sm font-black">Experience</h3><button type="button" onClick={()=>setDraftExperiences(items=>[...items,{role:"",company:"",location:"",start_date:"",end_date:"",description:""}])} className="text-xs font-bold text-blue-700">+ Add</button></div>{draftExperiences.map((item,index)=><div key={item.id??index} className="space-y-2 rounded-lg border border-slate-200 p-3"><div className="grid gap-2 sm:grid-cols-2"><input aria-label="Job title" placeholder="Job title" value={item.role??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,role:e.target.value}:x))} className="rounded-lg p-2 text-sm"/><input aria-label="Company" placeholder="Company" value={item.company??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,company:e.target.value}:x))} className="rounded-lg p-2 text-sm"/></div><div className="grid gap-2 sm:grid-cols-2"><input aria-label="Start date" placeholder="Start date" value={item.start_date??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,start_date:e.target.value}:x))} className="rounded-lg p-2 text-sm"/><input aria-label="End date" placeholder="End date" value={item.end_date??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,end_date:e.target.value}:x))} className="rounded-lg p-2 text-sm"/></div><textarea aria-label="Experience description" placeholder="What did you do?" rows={3} value={item.description??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,description:e.target.value}:x))} className="w-full rounded-lg p-2 text-sm"/><button type="button" onClick={()=>setDraftExperiences(items=>items.filter((_,i)=>i!==index))} className="text-xs font-bold text-red-600">Remove experience</button></div>)}</section>
-          <section className="space-y-3 border-t border-slate-200 pt-4"><div className="flex items-center justify-between"><h3 className="text-sm font-black">Education</h3><button type="button" onClick={()=>setDraftEducation(items=>[...items,{school:"",degree:"",field:"",start_date:"",end_date:"",description:""}])} className="text-xs font-bold text-blue-700">+ Add</button></div>{draftEducation.map((item,index)=><div key={item.id??index} className="space-y-2 rounded-lg border border-slate-200 p-3"><input aria-label="School" placeholder="School / university" value={item.school??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,school:e.target.value}:x))} className="w-full rounded-lg p-2 text-sm"/><div className="grid gap-2 sm:grid-cols-2"><input aria-label="Degree" placeholder="Degree" value={item.degree??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,degree:e.target.value}:x))} className="rounded-lg p-2 text-sm"/><input aria-label="Field of study" placeholder="Field of study" value={item.field??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,field:e.target.value}:x))} className="rounded-lg p-2 text-sm"/></div><div className="grid gap-2 sm:grid-cols-2"><input aria-label="Education start date" placeholder="Start date" value={item.start_date??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,start_date:e.target.value}:x))} className="rounded-lg p-2 text-sm"/><input aria-label="Education end date" placeholder="End date" value={item.end_date??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,end_date:e.target.value}:x))} className="rounded-lg p-2 text-sm"/></div><button type="button" onClick={()=>setDraftEducation(items=>items.filter((_,i)=>i!==index))} className="text-xs font-bold text-red-600">Remove education</button></div>)}</section>
-          <section className="space-y-3 border-t border-slate-200 pt-4"><div className="flex items-center justify-between"><h3 className="text-sm font-black">Projects</h3><button type="button" onClick={()=>setDraftProjects(items=>[...items,{title:"",description:"",project_url:""}])} className="text-xs font-bold text-blue-700">+ Add</button></div>{draftProjects.map((item,index)=><div key={item.id??index} className="space-y-2 rounded-lg border border-slate-200 p-3"><input aria-label="Project title" placeholder="Project title" value={item.title??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,title:e.target.value}:x))} className="w-full rounded-lg p-2 text-sm"/><textarea aria-label="Project description" placeholder="Project description" rows={3} value={item.description??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,description:e.target.value}:x))} className="w-full rounded-lg p-2 text-sm"/><input aria-label="Project URL" placeholder="Project URL" value={item.project_url??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,project_url:e.target.value}:x))} className="w-full rounded-lg p-2 text-sm"/><button type="button" onClick={()=>setDraftProjects(items=>items.filter((_,i)=>i!==index))} className="text-xs font-bold text-red-600">Remove project</button></div>)}</section>
-          <p className="text-[10px] leading-5 text-slate-500">These edits apply only to this resume. Your master profile and other resumes will not change.</p></div> : selectedResumeId !== null && resumes.find((item)=>item.id===selectedResumeId)?.document ? <ResumeContentPreview resume={resumes.find((item)=>item.id===selectedResumeId)} /> : <ResumeSheet template={preview} large/>}</div><div className="mt-4 flex justify-end gap-2"><button onClick={()=>{setPreview(null);setSelectedResumeId(null);setEditingContent(false);}} className="rounded-full border-2 border-[#171717] px-4 py-2 text-xs font-bold">Close</button>{editingContent && <button onClick={saveResumeContent} className="nx-button !px-4 !py-2 text-xs">Save content</button>}{creating && <button onClick={()=>createResume(preview)} className="nx-button !px-4 !py-2 text-xs">Use this template <Check size={13}/></button>}</div></div></div>}
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Resume studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Your resumes</h1><p className="mt-2 text-sm text-muted">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=resumes" variant="secondary"><Eye size={14}/> Career assistant</ButtonLink><Button onClick={()=>{setCreating(true);setNotice("");}}><Plus size={15}/> Create a resume</Button></div></header>
+    {accountError ? <Alert tone="danger">{accountError}</Alert> : null}
+    {notice ? <Alert tone="success">{notice}</Alert> : null}
+    <section>
+      <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Saved resumes</h2><span className="text-sm font-bold text-muted">{resumes.length} saved</span></div>
+      {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="overflow-hidden">
+        <button onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}} className="block w-full bg-canvas p-4 text-left">
+          <div className="max-h-56 overflow-hidden rounded-[16px] border border-hairline bg-white">
+            <ResumeDocument document={resume.document ?? { ...demoResumeDocument, sections: resume.sections, profileSnapshot: resume.profileSnapshot }} template={resume.template} fallbackName={resume.name} fallbackRole={resume.role} compact showContact={false} />
+          </div>
+          <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold"><Eye size={14}/> Preview {resume.template}</span>
+        </button>
+        <div className="space-y-3 p-4">
+          <Input label="Resume name" defaultValue={resume.name} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.name) updateResume(resume.id,{name:event.currentTarget.value.trim()});}} />
+          <Input label="Target role" defaultValue={resume.role} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.role) updateResume(resume.id,{role:event.currentTarget.value.trim()});}} />
+          <Select label="Template" value={resume.template} onChange={(event)=>updateResume(resume.id,{template:event.target.value})}>{templates.map((template)=><option key={template.name} value={template.name}>{template.name}</option>)}</Select>
+          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={resume.document?.includeContact === true} onChange={(event)=>updateResume(resume.id,{document:{...(resume.document ?? {}), includeContact: event.target.checked}})} /> Include contact on public resume</label>
+          <p className="text-sm text-muted">Updated {resume.updated || "recently"}{resume.isPublic ? " · Public" : ""}</p>
+          <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
+            <Button variant="secondary" size="sm" onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}}>Preview</Button>
+            <div className="relative">
+              <Button variant="secondary" size="sm" aria-expanded={menuId===resume.id} aria-haspopup="menu" onClick={()=>setMenuId(menuId===resume.id?null:resume.id)}><MoreHorizontal size={16}/> Actions</Button>
+              {menuId===resume.id ? <div role="menu" className="absolute right-0 z-20 mt-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
+                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
+                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
+                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
+                {accountMode ? <Link role="menuitem" href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Export PDF</Link> : null}
+                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>toggleResumePublication(resume)}>{resume.isPublic ? "Unpublish" : "Publish"}</button>
+                {resume.isPublic && resume.slug ? <Link role="menuitem" href={`/r/${resume.slug}`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Open public link</Link> : null}
+                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold text-danger hover:bg-canvas" onClick={()=>deleteResume(resume.id)}><Trash2 size={12} className="mr-1 inline"/> Delete</button>
+              </div> : null}
+            </div>
+          </div>
+        </div>
+      </Card>)}</div> : <Card className="p-10 text-center"><FileText size={26} className="mx-auto text-muted"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-sm text-muted">Create your first tailored resume from a template.</p></Card>}
+    </section>
+    {creating ? <Card className="p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-label font-bold uppercase tracking-[.14em] text-muted">New resume</p><h2 className="mt-1 text-lg font-semibold">Choose a template first.</h2><p className="mt-1 text-sm text-muted">Preview a design, then create a resume seeded with your master profile.</p></div><Button variant="ghost" size="sm" onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}}>Close</Button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-[16px] border border-hairline bg-white p-3 text-left "><p className="text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold"><Eye size={12}/> Preview</span></button>)}</div></Card> : null}
+    <Alert>Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume.</Alert>
+    <Dialog open={dialogOpen} onClose={closeDialog} title={editingContent ? "Edit resume content" : `${preview ?? "Resume"} preview`} className="max-w-3xl">
+      <div className="max-h-[65vh] overflow-y-auto rounded-[16px] bg-canvas p-4">
+        {editingContent ? <div className="space-y-4">
+          <section>
+            <h3 className="text-sm font-bold">Sections in this resume</h3>
+            <div className="mt-3 flex flex-wrap gap-2">{resumeSectionOptions.map(({label,keys})=><label key={label} className="inline-flex items-center gap-2 rounded-[10px] border border-hairline px-3 py-2 text-sm font-bold"><input type="checkbox" checked={keys.some((key)=>draftSections.includes(key))} onChange={(event)=>{const checked=event.target.checked;setDraftSections((current)=>checked?[...current.filter((key)=>!keys.includes(key)),keys[0]]:current.filter((key)=>!keys.includes(key)));}} />{label}</label>)}</div>
+          </section>
+          <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={draftIncludeContact} onChange={(event)=>setDraftIncludeContact(event.target.checked)} /> Include email, location, and website on the public resume</label>
+          <Textarea label="Tailored professional summary" value={draftSummary} onChange={(event)=>setDraftSummary(event.target.value)} />
+          <Input label="Skills" value={draftSkills} onChange={(event)=>setDraftSkills(event.target.value)} />
+          <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="text-sm font-bold">Experience</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setDraftExperiences(items=>[...items,{role:"",company:"",location:"",start_date:"",end_date:"",description:""}])}>Add</Button></div>{draftExperiences.map((item,index)=><Card key={item.id??index} className="space-y-2 p-3"><div className="grid gap-2 sm:grid-cols-2"><Input label="Job title" value={item.role??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,role:e.target.value}:x))} /><Input label="Company" value={item.company??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,company:e.target.value}:x))} /></div><div className="grid gap-2 sm:grid-cols-2"><Input label="Start date" value={item.start_date??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,start_date:e.target.value}:x))} /><Input label="End date" value={item.end_date??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,end_date:e.target.value}:x))} /></div><Textarea label="Description" value={item.description??""} onChange={e=>setDraftExperiences(items=>items.map((x,i)=>i===index?{...x,description:e.target.value}:x))} /><Button type="button" variant="danger" size="sm" onClick={()=>setDraftExperiences(items=>items.filter((_,i)=>i!==index))}>Remove experience</Button></Card>)}</section>
+          <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="text-sm font-bold">Education</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setDraftEducation(items=>[...items,{school:"",degree:"",field:"",start_date:"",end_date:""}])}>Add</Button></div>{draftEducation.map((item,index)=><Card key={item.id??index} className="space-y-2 p-3"><Input label="School" value={item.school??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,school:e.target.value}:x))} /><div className="grid gap-2 sm:grid-cols-2"><Input label="Degree" value={item.degree??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,degree:e.target.value}:x))} /><Input label="Field of study" value={item.field??""} onChange={e=>setDraftEducation(items=>items.map((x,i)=>i===index?{...x,field:e.target.value}:x))} /></div><Button type="button" variant="danger" size="sm" onClick={()=>setDraftEducation(items=>items.filter((_,i)=>i!==index))}>Remove education</Button></Card>)}</section>
+          <section className="space-y-3"><div className="flex items-center justify-between"><h3 className="text-sm font-bold">Projects</h3><Button type="button" variant="secondary" size="sm" onClick={()=>setDraftProjects(items=>[...items,{title:"",description:"",project_url:""}])}>Add</Button></div>{draftProjects.map((item,index)=><Card key={item.id??index} className="space-y-2 p-3"><Input label="Project title" value={item.title??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,title:e.target.value}:x))} /><Textarea label="Project description" value={item.description??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,description:e.target.value}:x))} /><Input label="Project URL" value={item.project_url??""} onChange={e=>setDraftProjects(items=>items.map((x,i)=>i===index?{...x,project_url:e.target.value}:x))} /><Button type="button" variant="danger" size="sm" onClick={()=>setDraftProjects(items=>items.filter((_,i)=>i!==index))}>Remove project</Button></Card>)}</section>
+        </div> : <ResumeDocument document={selectedResume?.document ?? (creating ? readDemoDocument(["Professional summary","Experience","Education","Skills","Projects"]) : { ...demoResumeDocument, sections: selectedResume?.sections ?? [] })} template={preview ?? "Professional"} fallbackName={selectedResume?.name} fallbackRole={selectedResume?.role} showContact={selectedResume?.document?.includeContact === true} />}
+      </div>
+      <div className="mt-4 flex justify-end gap-2">
+        <Button variant="secondary" onClick={closeDialog}>Close</Button>
+        {editingContent ? <Button onClick={saveResumeContent}>Save content</Button> : null}
+        {creating && preview ? <Button onClick={()=>createResume(preview)}>Use this template <Check size={13}/></Button> : null}
+      </div>
+    </Dialog>
   </div>;
 }
