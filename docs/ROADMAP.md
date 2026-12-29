@@ -26,26 +26,26 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 | 1.6 | Stop treating a configured deploy as an open demo. Signed-out users on `/dashboard` see sign-in, with an explicit “try demo” path if kept. | frontend | 1.1 | done | With Supabase env set, signed-out `/dashboard` does not silently edit `localStorage` as if it were the account |
 | 1.7 | Add Sign in / Create account to landing and dashboard chrome. | frontend | 1.6 | done | From `/` a signed-out user can reach `/login` and `/signup` in one click |
 | 1.8 | Publish smoke test: create profile, resume, portfolio, publish, open public URLs signed out, unpublish. | QA | 1.1, 1.5 | blocked: needs production credentials | Checklist recorded; unpublish returns 404 |
-| 1.9 | Confirm anon cannot read `content`, `draft_content`, or `password_hash`. | security | 1.1 | open | REST select of those columns as anon fails |
+| 1.9 | Confirm anon cannot read `content`, `draft_content`, or `password_hash`. | security | 1.1 | grants reasserted; live REST check needs 1.1 | REST select of those columns as anon fails |
 | 1.10 | Remove or quarantine dead `[section]` stub and unused root middleware after 1.3. | frontend | 1.3 | done | Unknown `/dashboard/foo` 404s or redirects; no stub “coming soon” page |
 
 ## Phase 2 — UI/UX overhaul
 
 Follow `docs/DESIGN.md`. One visual language.
 
-| ID | Work | Owner | Depends | Done when |
-| --- | --- | --- | --- | --- |
-| 2.1 | Add Tailwind tokens and shared Button, Input, Card, Dialog. Remove `.nex-app` `!important` remaps as screens migrate. | frontend | 1.10 | New primitives used on at least auth + profile; no navy primary buttons on those screens |
-| 2.2 | Restyle login and signup to the brand system. Add password reset. | frontend | 2.1, 1.1 | Auth screens match landing tokens; reset email flow works on staging |
-| 2.3 | Restyle profile editor; chip skills; mobile section nav; date inputs. | frontend | 2.1, 1.5 | Profile save still works; 375px layout usable without horizontal scroll |
-| 2.4 | Landing mobile nav, wrapping headlines, Sign in CTA. | frontend | 2.1 | 375px: Product / How it works / Demo / Sign in reachable |
-| 2.5 | Shared resume renderer for preview, print, and `/r/[slug]`. Demo create stores a full document. | frontend | 2.1 | Demo preview shows real sections; print matches preview |
-| 2.6 | Shared portfolio renderer for editor preview and `/p/[slug]`. | frontend | 2.1 | Enabled sections in preview match the public page |
-| 2.7 | Resume card actions into a menu; dialog focus trap. | frontend | 2.5 | Keyboard can open, tab, Escape, and close the preview |
-| 2.8 | Public resume contact opt-in. | frontend | 2.5 | Default publish omits email unless the owner enables contact |
-| 2.9 | Per-page metadata, `robots.txt`, sitemap for public slugs. | frontend | 1.8 | `/r/[slug]` title includes the person’s name; `/robots.txt` 200 |
-| 2.10 | Accessibility pass: 12px minimum labels, contrast, skip link, reduced motion already present. | QA | 2.1–2.7 | Checklist on landing, auth, profile, resume, public pages |
-| 2.11 | Browser tests for demo profile unlock and, on staging, login + publish. | QA | 1.8, 2.5 | CI or a documented staging job runs the flows |
+| ID | Work | Owner | Depends | Status | Done when |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | Add Tailwind tokens and shared Button, Input, Card, Dialog. Remove `.nex-app` `!important` remaps as screens migrate. | frontend | 1.10 | open | New primitives used on at least auth + profile; no navy primary buttons on those screens |
+| 2.2 | Restyle login and signup to the brand system. Add password reset. | frontend | 2.1, 1.1 | open | Auth screens match landing tokens; reset email flow works on staging |
+| 2.3 | Restyle profile editor; chip skills; mobile section nav; date inputs. | frontend | 2.1, 1.5 | open | Profile save still works; 375px layout usable without horizontal scroll |
+| 2.4 | Landing mobile nav, wrapping headlines, Sign in CTA. | frontend | 2.1 | open | 375px: Product / How it works / Demo / Sign in reachable |
+| 2.5 | Shared resume renderer for preview, print, and `/r/[slug]`. Demo create stores a full document. | frontend | 2.1 | open | Demo preview shows real sections; print matches preview |
+| 2.6 | Shared portfolio renderer for editor preview and `/p/[slug]`. | frontend | 2.1 | open | Enabled sections in preview match the public page |
+| 2.7 | Resume card actions into a menu; dialog focus trap. | frontend | 2.5 | open | Keyboard can open, tab, Escape, and close the preview |
+| 2.8 | Public resume contact opt-in. | frontend | 2.5 | server/DB done | Default publish omits email unless the owner enables contact |
+| 2.9 | Per-page metadata, `robots.txt`, sitemap for public slugs. | frontend | 1.8 | open | `/r/[slug]` title includes the person’s name; `/robots.txt` 200 |
+| 2.10 | Accessibility pass: 12px minimum labels, contrast, skip link, reduced motion already present. | QA | 2.1–2.7 | open | Checklist on landing, auth, profile, resume, public pages |
+| 2.11 | Browser tests for demo profile unlock and, on staging, login + publish. | QA | 1.8, 2.5 | open | CI or a documented staging job runs the flows |
 
 ## Phase 3 — Real AI features
 

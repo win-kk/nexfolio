@@ -30,6 +30,9 @@ Updated on the foundation branch. Items below that are not listed here keep thei
 | M5 setup docs / README drift | Partially fixed. Setup doc and README now match the live migration series and CI scripts. |
 | M7 dead `[section]` stub | Fixed. Unknown `/dashboard/*` routes use the Next.js 404. |
 | H1 `Present` end dates | Fixed in code. New migration accepts `Present`; editor normalizes dates on load. Live save still needs a configured Supabase project. |
+| H4 portfolio live sync | Fixed in schema. New trigger updates `website_publications` drafts and public snapshots. Live publish still needs 1.1. |
+| H6 public resume contact | Fixed on the server/DB path. Default snapshots omit email, location, and website unless the owner opts in. |
+| L2 anon column grants | Reasserted in `20261229020000`. Live REST confirmation still needs 1.1. |
 | M4 date round-trip format | Fixed in the editor. Reloaded experience dates show `MM/YYYY`; education dates show `YYYY`. |
 | M12 CI / lockfile | Partially fixed. Lockfile committed; CI runs `npm ci`, lint, typecheck, unit tests, and build. |
 | L10 duplicate middleware files | Fixed with H3. |

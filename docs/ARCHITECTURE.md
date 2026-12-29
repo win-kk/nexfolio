@@ -31,7 +31,7 @@ Visitor
               ├─ resumes.content (private JSON document)
               └─ website_publications.draft_content
 
-Publish resume  → resumes.public_content + slug + is_public
+Publish resume  → sanitized resumes.public_content + slug + is_public
 Publish site    → website_publications.published_snapshot + visibility=public
 Public reader   → createPublicClient() (no cookies) → /r/[slug] or /p/[slug]
 ```
@@ -65,7 +65,7 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 ### `20261221*` tables the app uses
 
 - `profiles` — one row per user. Skills, certifications, languages, social links as `text[]` after `20261221020000`.
-- `experiences`, `educations`, `projects` — owner career history. Dates are `date` after alignment migrations.
+- `experiences`, `educations`, `projects` — owner career history. Dates are `date` after alignment migrations. `Present` saves as a null end date with `experiences.is_current = true`.
 - `resumes` — `content` (private editor JSON), `public_content` (published snapshot), `slug`, `is_public`, `template`.
 - `website_publications` — one site per user (`user_id` unique). `draft_content`, `published_snapshot`, `slug`, `visibility`, `theme`.
 
@@ -88,16 +88,17 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 
 Public policies are anon-only (`20261221050000`). Public pages use `createPublicClient()` so a signed-in visitor does not query through the authenticated role (`src/lib/supabase/public-server.ts:4-16`).
 
-`draft_content`, resume `content`, and `password_hash` are not granted to anon.
+`draft_content`, resume `content`, and `password_hash` are not granted to anon. `20261229020000` reasserts those column grants.
 
 ## Publishing pipeline
 
 **Resume**
 
 1. Owner edits `resumes.content` in `ResumeManager`.
-2. Publish builds `public_content` in the browser (`makePublicResumeDocument`, `resume-manager.tsx:25-52`), sets `slug` and `is_public`.
-3. `/r/[slug]` loads `public_content` where `is_public = true`.
-4. Unpublish sets `is_public = false` and `public_content = null`.
+2. Publish builds `public_content` in the browser (`makePublicResumeDocument`), sets `slug` and `is_public`. Contact fields stay empty unless `includeContact` is true.
+3. A database trigger rewrites `public_content` from the private editor document so anonymous readers cannot receive unsanitized JSON.
+4. `/r/[slug]` loads `public_content` where `is_public = true` and shows contact only when `includeContact` is true.
+5. Unpublish sets `is_public = false` and `public_content = null`.
 
 **Portfolio**
 
@@ -106,7 +107,7 @@ Public policies are anon-only (`20261221050000`). Public pages use `createPublic
 3. `/p/[slug]` reads `published_snapshot` where `visibility = 'public'`.
 4. Unpublish sets `visibility = 'private'` and clears the snapshot.
 
-There is no database trigger keeping `published_snapshot` in sync with the master profile. The `0004` trigger updates the unused `websites` table.
+After `20261229020000`, profile, experience, education, and project changes refresh `website_publications.draft_content`. If the site is public, the same payload is written to `published_snapshot`. Custom title, headline, about, theme, section selection, and custom projects stay in place.
 
 ## Environment variables
 

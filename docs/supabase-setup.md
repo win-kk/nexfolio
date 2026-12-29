@@ -27,6 +27,7 @@ In the Supabase SQL editor, apply every file in `supabase/migrations/` in ascend
 5. `20261221040000_restrict_public_snapshot_column_access.sql`
 6. `20261221050000_refine_public_snapshot_policies.sql`
 7. `20261229010000_profile_date_present_and_normalization.sql`
+8. `20261229020000_publication_privacy_and_portfolio_sync.sql`
 
 If later timestamped migrations are present, apply those next, still in filename order.
 
@@ -59,4 +60,6 @@ These features still require a configured Supabase project and end-to-end testin
 - A portfolio is public only when `website_publications.visibility = 'public'` and it has a non-null slug.
 - Public pages read `resumes.public_content` and `website_publications.published_snapshot`, never private profile tables.
 - Anonymous clients cannot select resume `content`, portfolio `draft_content`, or `password_hash`.
+- Published resume snapshots omit email, location, and website unless the owner opted in. The database rewrites `public_content` on publish so this does not depend on the browser.
+- Profile edits refresh `website_publications.draft_content` and, when the site is public, `published_snapshot`.
 - Unpublishing a resume sets `is_public = false`. Unpublishing a portfolio sets `visibility = 'private'` and clears the snapshot. Public routes must stop returning the document.
