@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
+import { formatEducationEnd, formatExperienceEnd, formatMonthYear, formatYear } from "@/lib/dates";
 import {
   ArrowUpRight, BriefcaseBusiness, CheckCircle2, CirclePlus, GraduationCap,
   Info, Save, Sparkles, Trash2, UserRound,
@@ -78,8 +79,8 @@ export default function ProfileEditor() {
           setSocialLinks(Array.isArray(profile.social_links) ? profile.social_links.join(", ") : "");
           setProfileCreated(Boolean(profile.first_name && profile.last_name && profile.headline && Array.isArray(profile.skills) && profile.skills.length && ((work ?? []).length || (study ?? []).length)));
         }
-        setExperiences((work ?? []).map((item: any) => ({ id: item.id, role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start: item.start_date ?? "", end: item.end_date ?? "", description: item.description ?? "" })));
-        setEducation((study ?? []).map((item: any) => ({ id: item.id, school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start: item.start_date ?? "", end: item.end_date ?? "" })));
+        setExperiences((work ?? []).map((item: any) => ({ id: item.id, role: item.role ?? "", company: item.company ?? "", location: item.location ?? "", start: formatMonthYear(item.start_date), end: formatExperienceEnd(item.end_date, Boolean(item.is_current)), description: item.description ?? "" })));
+        setEducation((study ?? []).map((item: any) => ({ id: item.id, school: item.school ?? "", degree: item.degree ?? "", field: item.field ?? "", start: formatYear(item.start_date), end: formatEducationEnd(item.end_date) })));
       } catch (cause) {
         if (active) setAccountError(cause instanceof Error ? cause.message : "Could not load your saved profile.");
       } finally { if (active) setAccountLoading(false); }
@@ -192,6 +193,8 @@ export default function ProfileEditor() {
                 })),
               });
               if (saveError) throw saveError;
+              setExperiences((items) => items.map((item) => ({ ...item, start: formatMonthYear(item.start), end: formatExperienceEnd(item.end) })));
+              setEducation((items) => items.map((item) => ({ ...item, start: formatYear(item.start), end: formatEducationEnd(item.end) })));
             } catch (cause) {
               setAccountError(cause instanceof Error ? cause.message : "Could not save your profile.");
               setSaving(false); return;

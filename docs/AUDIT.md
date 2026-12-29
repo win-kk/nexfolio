@@ -29,7 +29,9 @@ Updated on the foundation branch. Items below that are not listed here keep thei
 | H3 unused root middleware | Fixed. Root `middleware.ts` deleted. `src/middleware.ts` keeps `getUser()`. |
 | M5 setup docs / README drift | Partially fixed. Setup doc and README now match the live migration series and CI scripts. |
 | M7 dead `[section]` stub | Fixed. Unknown `/dashboard/*` routes use the Next.js 404. |
-| M12 CI / lockfile | Partially fixed. Lockfile committed; CI runs `npm ci`, lint, typecheck, and build. |
+| H1 `Present` end dates | Fixed in code. New migration accepts `Present`; editor normalizes dates on load. Live save still needs a configured Supabase project. |
+| M4 date round-trip format | Fixed in the editor. Reloaded experience dates show `MM/YYYY`; education dates show `YYYY`. |
+| M12 CI / lockfile | Partially fixed. Lockfile committed; CI runs `npm ci`, lint, typecheck, unit tests, and build. |
 | L10 duplicate middleware files | Fixed with H3. |
 
 ## Findings

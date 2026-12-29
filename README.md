@@ -72,7 +72,8 @@ Never put `SUPABASE_SERVICE_ROLE_KEY` in a `NEXT_PUBLIC_*` variable. The app doe
 npm ci
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
-GitHub Actions runs lint, typecheck, and build on Node 20 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.
+GitHub Actions runs lint, typecheck, unit tests, and build on Node 20 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.

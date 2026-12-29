@@ -26,6 +26,7 @@ In the Supabase SQL editor, apply every file in `supabase/migrations/` in ascend
 4. `20261221030000_portfolio_publications_and_profile_date_handling.sql`
 5. `20261221040000_restrict_public_snapshot_column_access.sql`
 6. `20261221050000_refine_public_snapshot_policies.sql`
+7. `20261229010000_profile_date_present_and_normalization.sql`
 
 If later timestamped migrations are present, apply those next, still in filename order.
 

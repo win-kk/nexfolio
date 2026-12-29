@@ -125,7 +125,7 @@ Empty Supabase URL/key keeps the public demo working and disables account featur
 
 ## CI
 
-`.github/workflows/ci.yml`: Node 20, `npm ci`, `npm run lint`, `npm run typecheck`, and `npm run build` on PRs and `main`.
+`.github/workflows/ci.yml`: Node 20, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` on PRs and `main`.
 
 ## Clients
 
