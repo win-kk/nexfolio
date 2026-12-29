@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, FileText, Globe2, UserRound } from "lucide-react";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Help",
+  description: "Learn how to use the Nexfolio workspace.",
+};
 
 const topics = [
   { title: "Build your master profile", description: "Add your professional identity, education, experience, and skills in one place.", href: "/dashboard/profile", icon: UserRound },

@@ -1,8 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+
 import { createClient } from "@/lib/supabase/server";
 import PrintButton from "@/components/print-button";
 import { ResumeDocument } from "@/components/resume-document";
+
+export const metadata: Metadata = {
+  title: "Print resume",
+  robots: { index: false, follow: false },
+};
 
 type PageProps = { params: Promise<{ id: string }> };
 

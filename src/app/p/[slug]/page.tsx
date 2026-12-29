@@ -1,13 +1,36 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { resolvePublicSlug } from "@/lib/public-slug";
-import { recordPortfolioView } from "@/lib/record-portfolio-view";
-import { createPublicClient } from "@/lib/supabase/public-server";
 import { PortfolioDocument } from "@/components/portfolio-document";
 import { demoPortfolioContent } from "@/lib/demo-content";
+import { getPublicPortfolio, portfolioDisplayName, portfolioHeadline } from "@/lib/public-publications";
+import { recordPortfolioView } from "@/lib/record-portfolio-view";
+import { absoluteUrl, SITE_NAME } from "@/lib/site";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const website = await getPublicPortfolio(slug);
+  if (!website) {
+    return { title: "Portfolio not found", robots: { index: false, follow: false } };
+  }
+
+  const name = portfolioDisplayName(website);
+  const headline = portfolioHeadline(website);
+  const title = headline ? `${name} — ${headline}` : name;
+  const description = headline || `${name} portfolio on ${SITE_NAME}`;
+  const url = absoluteUrl(`/p/${website.slug}`);
+
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, type: "profile" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default async function PublicPortfolioPage({ params }: PageProps) {
   const { slug } = await params;
@@ -21,21 +44,12 @@ export default async function PublicPortfolioPage({ params }: PageProps) {
     );
   }
 
-  const resolved = await resolvePublicSlug("portfolio", slug);
-  if (!resolved) notFound();
-  if (resolved !== slug) redirect(`/p/${resolved}`);
+  const website = await getPublicPortfolio(slug);
+  if (!website) notFound();
+  if (website.slug !== slug) redirect(`/p/${website.slug}`);
 
   try {
-    const supabase = createPublicClient();
-    const { data: website } = await supabase
-      .from("website_publications")
-      .select("title,theme,published_snapshot,visibility")
-      .eq("slug", resolved)
-      .eq("visibility", "public")
-      .maybeSingle();
-
-    if (!website) notFound();
-    await recordPortfolioView(resolved);
+    await recordPortfolioView(website.slug);
     const content: Record<string, any> = website.published_snapshot ?? {};
 
     return (

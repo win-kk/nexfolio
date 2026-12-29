@@ -6,6 +6,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Create account",
+  description: "Create a Nexfolio account to save your profile, resumes, and portfolio.",
+  alternates: { canonical: "/signup" },
+};
 
 type PageProps = { searchParams: Promise<{ error?: string }> };
 

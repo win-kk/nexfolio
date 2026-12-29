@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import { ResumeTailorPanel } from "@/components/ai/resume-tailor-panel";
 import ResumeManager from "@/components/resume-manager";
+
+export const metadata: Metadata = {
+  title: "Resumes",
+  description: "Create and tailor resumes from your Nexfolio profile.",
+};
 
 export default function ResumesPage() {
   return (

@@ -6,6 +6,13 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to your Nexfolio career workspace.",
+  alternates: { canonical: "/login" },
+};
 
 type PageProps = { searchParams: Promise<{ error?: string; message?: string }> };
 
