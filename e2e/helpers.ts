@@ -12,7 +12,11 @@ export async function detectConfiguredDeploy(request: APIRequestContext) {
   if ([301, 302, 303, 307, 308].includes(response.status()) && location.includes("/login")) {
     return true;
   }
-  return false;
+
+  // Next.js may stream the signed-out redirect instead of returning 307.
+  const signup = await request.get("/signup");
+  const html = await signup.text();
+  return !html.includes("Supabase credentials have not been configured");
 }
 
 export async function openDemoWorkspace(page: Page) {

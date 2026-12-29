@@ -28,9 +28,9 @@ test.describe("demo workspace", () => {
   test("print route is unavailable in the unconfigured demo and gated when accounts exist", async ({ page, configuredDeploy }) => {
     await openDemoWorkspace(page);
     await saveDemoProfile(page);
-    const response = await page.goto("/dashboard/resumes/101/print");
+    await page.goto("/dashboard/resumes/101/print");
     if (!configuredDeploy) {
-      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { name: "This page is not here." })).toBeVisible();
       return;
     }
     await expect(page).toHaveURL(/\/login/);

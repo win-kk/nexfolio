@@ -20,7 +20,7 @@ That command builds and starts the app locally when `PLAYWRIGHT_BASE_URL` is uns
 - Demo: create/save profile, unlock resumes, create a resume, open preview
 - Demo website builder preview
 - Signed-out `/dashboard` opens the demo when Supabase env is missing
-- Print route returns 404 in the unconfigured demo (print is account-only)
+- Print route shows the not-found page in the unconfigured demo (print is account-only)
 - axe-core checks on landing, auth, and dashboard home. Auth and dashboard home fail CI on serious/critical violations. Existing landing color-contrast findings are recorded and do not fail CI.
 - axe-core scans of profile, resumes, website, templates, and assistant are recorded under `test-results/a11y-*.json` and do not fail CI
 - Visual smoke screenshots under `test-results/visual/`
@@ -61,9 +61,9 @@ Use [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app) after S
 5. Confirm Resumes and Website unlock.
 6. Create a resume, open preview, then Export PDF / the print route. Confirm the document renders and Download PDF is present.
 7. Publish the resume. Copy `/r/[slug]`. Open that URL in a signed-out window. Confirm the resume renders.
-8. Unpublish the resume. Reload `/r/[slug]` signed out. Confirm 404.
+8. Unpublish the resume. Reload `/r/[slug]` signed out. Confirm the not-found page.
 9. Create or edit the portfolio, save, then publish. Copy `/p/[slug]`. Open it signed out. Confirm the portfolio renders.
-10. Unpublish the portfolio. Reload `/p/[slug]` signed out. Confirm 404.
+10. Unpublish the portfolio. Reload `/p/[slug]` signed out. Confirm the not-found page.
 11. Request a password reset from `/forgot-password` and confirm the success message. Completing the email link is a staging check.
 12. Sign out. Confirm `/dashboard` redirects to login again.
 

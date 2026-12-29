@@ -131,10 +131,10 @@ test.describe("publish and unpublish @env", () => {
 
     const signedOut = await browser.newContext();
     const signedOutPage = await signedOut.newPage();
-    const unpublishedResume = await signedOutPage.goto(resumeHref!);
-    expect(unpublishedResume?.status()).toBe(404);
-    const unpublishedPortfolio = await signedOutPage.goto(portfolioHref!);
-    expect(unpublishedPortfolio?.status()).toBe(404);
+    await signedOutPage.goto(resumeHref!);
+    await expect(signedOutPage.getByRole("heading", { name: "This page is not here." })).toBeVisible();
+    await signedOutPage.goto(portfolioHref!);
+    await expect(signedOutPage.getByRole("heading", { name: "This page is not here." })).toBeVisible();
     await signedOut.close();
   });
 });
