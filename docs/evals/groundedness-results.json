@@ -1,0 +1,288 @@
+{
+  "generatedAt": "2026-12-29T18:54:45.739Z",
+  "mode": "demo",
+  "model": null,
+  "cases": 20,
+  "passed": 20,
+  "failed": 0,
+  "emptyProfileRefused": true,
+  "results": [
+    {
+      "jd": "jd-01",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 0,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-01",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "TypeScript",
+        "JavaScript",
+        "React"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-02",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-02",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL",
+        "Git"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-03",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-03",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "TypeScript",
+        "Next.js",
+        "SQL",
+        "Git"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-04",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 0,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-04",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-05",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-05",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL",
+        "Problem solving"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-06",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-06",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "Java",
+        "SQL",
+        "Git"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-07",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 0,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-07",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-08",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 0,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-08",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "Git"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-09",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 0,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-09",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "React",
+        "Git"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-10",
+      "profile": "sparse",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 1,
+      "tailorInvented": [],
+      "pass": true
+    },
+    {
+      "jd": "jd-10",
+      "profile": "rich",
+      "mode": "demo",
+      "refused": false,
+      "matched": [
+        "SQL",
+        "Problem solving"
+      ],
+      "invented": [],
+      "ungroundedMatches": [],
+      "tailorEdits": 2,
+      "tailorInvented": [],
+      "pass": true
+    }
+  ]
+}

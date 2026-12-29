@@ -10,7 +10,9 @@ Next.js 15 App Router, React 19, Tailwind 3, optional Supabase. App code lives u
 | `src/app/login/page.tsx`, `signup/page.tsx` | Auth forms |
 | `src/app/auth/actions.ts` | Server actions: password sign-in, signup, Google OAuth, sign-out |
 | `src/app/auth/callback/route.ts` | OAuth / email code exchange |
-| `src/app/dashboard/**` | Workspace. Layout does not check auth (`src/app/dashboard/layout.tsx:4-6`) |
+| `src/app/dashboard/**` | Workspace. Configured deploys send signed-out visitors to `/login` unless the demo cookie is set. |
+| `src/app/api/ai/**` | Server AI routes for job match and resume tailoring. Keys stay on the server. |
+| `src/lib/ai/**` | Model constant, profile grounding, guardrails, demo samples, rate limits, and usage logs. |
 | `src/app/p/[slug]/page.tsx` | Public portfolio |
 | `src/app/r/[slug]/page.tsx` | Public resume |
 | `src/app/dashboard/resumes/[id]/print/page.tsx` | Owner print view; redirects to `/login` if signed out |
@@ -78,7 +80,9 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 
 ### Tables present but unused by UI
 
-`skills`, `certifications`, `resume_sections`, `template_catalog`, `subscription_accounts`, `ai_generation_logs`.
+`skills`, `certifications`, `resume_sections`, `template_catalog`, `subscription_accounts`.
+
+`ai_generation_logs` stores per-user AI usage. Signed-in routes insert a row after each live request and count recent rows for hourly and daily quotas.
 
 `save_master_profile` also rewrites `public.skills` (`20261221030000_...sql:79-82`). The UI reads `profiles.skills`.
 
@@ -90,7 +94,8 @@ It refreshes the session with `supabase.auth.getUser()` when env vars exist. `ge
 | resumes | Owner CRUD | `SELECT` published rows; columns limited to `id, name, target_role, template, slug, is_public, public_content, updated_at` |
 | website_publications | Owner CRUD | `SELECT` public rows with snapshot; columns limited to `id, title, slug, visibility, theme, published_snapshot, published_at, created_at, updated_at` |
 | template_catalog | Read active | Read active |
-| subscription_accounts, ai_generation_logs | Owner read | None |
+| subscription_accounts | Owner read | None |
+| ai_generation_logs | Owner read and insert | None |
 | media_assets + `career-assets` | Owner folder | Read objects referenced by a published snapshot |
 | publication_slug_redirects | Owner read/write | Resolve via `resolve_public_slug` only |
 | portfolio_view_counts | Owner read | Increment via `record_portfolio_view` |
@@ -131,14 +136,15 @@ From `.env.example`:
 | `NEXT_PUBLIC_APP_URL` | Yes, OAuth and email redirects |
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes, server-only account deletion |
 | `VIEW_HASH_SECRET` | Yes, hashes portfolio visitors; counting skips if unset |
-| `AI_PROVIDER_API_KEY` | No |
+| `AI_PROVIDER_API_KEY` | No. Live AI uses Vercel AI Gateway. |
+| `AI_GATEWAY_API_KEY` | Local live AI only. Vercel deployments use OIDC. Never expose this to the browser. |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` | No |
 
 Empty Supabase URL/key keeps the public demo working and disables account features.
 
 ## CI
 
-`.github/workflows/ci.yml`: Node 20, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` on PRs and `main`.
+`.github/workflows/ci.yml`: Node 22, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` on PRs and `main`.
 
 ## Clients
 
