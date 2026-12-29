@@ -214,15 +214,15 @@ export async function listPublicSitemapEntries() {
   try {
     const supabase = createPublicClient();
     const [{ data: portfolios }, { data: resumes }] = await Promise.all([
-      supabase.from("website_publications").select("slug,updated_at").eq("visibility", "public"),
-      supabase.from("resumes").select("slug,updated_at").eq("is_public", true),
+      supabase.from("website_publications").select("slug,updated_at,published_snapshot").eq("visibility", "public").not("published_snapshot", "is", null),
+      supabase.from("resumes").select("slug,updated_at,public_content").eq("is_public", true).not("public_content", "is", null),
     ]);
 
     return {
       portfolios: (portfolios ?? []).filter((row) => row.slug).map((row) => ({ slug: row.slug, updated_at: row.updated_at })),
       resumes: (resumes ?? [])
-        .filter((row): row is { slug: string; updated_at: string } => Boolean(row.slug))
-        .map((row) => ({ slug: row.slug, updated_at: row.updated_at })),
+        .filter((row) => Boolean(row.slug))
+        .map((row) => ({ slug: row.slug as string, updated_at: row.updated_at })),
     };
   } catch {
     return { portfolios: [], resumes: [] };

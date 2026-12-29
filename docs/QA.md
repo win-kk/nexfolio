@@ -21,6 +21,7 @@ That command builds and starts the app locally when `PLAYWRIGHT_BASE_URL` is uns
 - Demo website builder preview
 - Signed-out `/dashboard` opens the demo when Supabase env is missing
 - Print route shows the not-found page in the unconfigured demo (print is account-only)
+- Missing `/p/[slug]` and `/r/[slug]` return HTTP 404 and stay out of `sitemap.xml`
 - axe-core checks on landing, auth, and dashboard home. Auth and dashboard home fail CI on serious/critical violations. Existing landing color-contrast findings are recorded and do not fail CI.
 - axe-core scans of profile, resumes, website, templates, and assistant are recorded under `test-results/a11y-*.json` and do not fail CI
 - Visual smoke screenshots under `test-results/visual/`
