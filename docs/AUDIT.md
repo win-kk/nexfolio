@@ -19,6 +19,19 @@ Live site (fetched 2026-12-29): landing renders. `/signup` shows “Supabase cre
 
 Authenticated persistence, RLS, and publishing were **not** exercised end-to-end. Those findings are from code and migrations.
 
+## Status after Phase 1 foundation work
+
+Updated on the foundation branch. Items below that are not listed here keep their original finding text.
+
+| Finding | Status |
+| --- | --- |
+| C2 two migration series | Fixed. `0001`–`0006` removed. Setup docs describe only `20261221*`. |
+| H3 unused root middleware | Fixed. Root `middleware.ts` deleted. `src/middleware.ts` keeps `getUser()`. |
+| M5 setup docs / README drift | Partially fixed. Setup doc and README now match the live migration series and CI scripts. |
+| M7 dead `[section]` stub | Fixed. Unknown `/dashboard/*` routes use the Next.js 404. |
+| M12 CI / lockfile | Partially fixed. Lockfile committed; CI runs `npm ci`, lint, typecheck, and build. |
+| L10 duplicate middleware files | Fixed with H3. |
+
 ## Findings
 
 ### Critical

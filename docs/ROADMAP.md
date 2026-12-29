@@ -16,18 +16,18 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 
 ## Phase 1 — Foundation and cleanup
 
-| ID | Work | Owner | Depends | Done when |
-| --- | --- | --- | --- | --- |
-| 1.1 | Configure Vercel + Supabase env for production and preview. Apply only `20261221000000`–`20261221050000`. | backend | — | Production `/signup` has no missing-credentials banner; a test user can sign in |
-| 1.2 | Archive or delete `0001`–`0006`. Rewrite `docs/supabase-setup.md` to the `20261221*` series only. | backend | 1.1 | Fresh project SQL apply matches `database.types.ts`; setup doc does not mention `websites` as the live table |
-| 1.3 | Delete unused root `middleware.ts`. Keep `src/middleware.ts`. Decide `getUser()` vs `getClaims()` and use one. | backend | — | `next build` middleware name is the remaining file; session cookie still refreshes |
-| 1.4 | Commit a lockfile. Add `typecheck` script. Run lint, typecheck, and build in CI. | backend | — | CI fails if `tsc --noEmit` fails; `npm ci` works |
-| 1.5 | Fix `nexfolio_parse_date` / editor so `Present`, empty, `MM/YYYY`, `YYYY`, and ISO dates save. Normalize dates on load. | backend | 1.1 | Saving a current role with end `Present` succeeds; reload shows one date format |
-| 1.6 | Stop treating a configured deploy as an open demo. Signed-out users on `/dashboard` see sign-in, with an explicit “try demo” path if kept. | frontend | 1.1 | With Supabase env set, signed-out `/dashboard` does not silently edit `localStorage` as if it were the account |
-| 1.7 | Add Sign in / Create account to landing and dashboard chrome. | frontend | 1.6 | From `/` a signed-out user can reach `/login` and `/signup` in one click |
-| 1.8 | Publish smoke test: create profile, resume, portfolio, publish, open public URLs signed out, unpublish. | QA | 1.1, 1.5 | Checklist recorded; unpublish returns 404 |
-| 1.9 | Confirm anon cannot read `content`, `draft_content`, or `password_hash`. | security | 1.1 | REST select of those columns as anon fails |
-| 1.10 | Remove or quarantine dead `[section]` stub and unused root middleware after 1.3. | frontend | 1.3 | Unknown `/dashboard/foo` 404s or redirects; no stub “coming soon” page |
+| ID | Work | Owner | Depends | Status | Done when |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | Configure Vercel + Supabase env for production and preview. Apply only `20261221000000`–`20261221050000`. | backend | — | blocked: needs production credentials | Production `/signup` has no missing-credentials banner; a test user can sign in |
+| 1.2 | Archive or delete `0001`–`0006`. Rewrite `docs/supabase-setup.md` to the `20261221*` series only. | backend | 1.1 | done | Fresh project SQL apply matches `database.types.ts`; setup doc does not mention `websites` as the live table |
+| 1.3 | Delete unused root `middleware.ts`. Keep `src/middleware.ts`. Decide `getUser()` vs `getClaims()` and use one. | backend | — | done | `next build` middleware name is the remaining file; session cookie still refreshes |
+| 1.4 | Commit a lockfile. Add `typecheck` script. Run lint, typecheck, and build in CI. | backend | — | done | CI fails if `tsc --noEmit` fails; `npm ci` works |
+| 1.5 | Fix `nexfolio_parse_date` / editor so `Present`, empty, `MM/YYYY`, `YYYY`, and ISO dates save. Normalize dates on load. | backend | 1.1 | open | Saving a current role with end `Present` succeeds; reload shows one date format |
+| 1.6 | Stop treating a configured deploy as an open demo. Signed-out users on `/dashboard` see sign-in, with an explicit “try demo” path if kept. | frontend | 1.1 | open | With Supabase env set, signed-out `/dashboard` does not silently edit `localStorage` as if it were the account |
+| 1.7 | Add Sign in / Create account to landing and dashboard chrome. | frontend | 1.6 | open | From `/` a signed-out user can reach `/login` and `/signup` in one click |
+| 1.8 | Publish smoke test: create profile, resume, portfolio, publish, open public URLs signed out, unpublish. | QA | 1.1, 1.5 | blocked: needs production credentials | Checklist recorded; unpublish returns 404 |
+| 1.9 | Confirm anon cannot read `content`, `draft_content`, or `password_hash`. | security | 1.1 | open | REST select of those columns as anon fails |
+| 1.10 | Remove or quarantine dead `[section]` stub and unused root middleware after 1.3. | frontend | 1.3 | done | Unknown `/dashboard/foo` 404s or redirects; no stub “coming soon” page |
 
 ## Phase 2 — UI/UX overhaul
 
