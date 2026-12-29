@@ -38,7 +38,7 @@ const themes: Record<PortfolioTheme, {
     media: "bg-[#efe7d8]",
     title: "font-resume",
     heading: "font-resume",
-    footer: "border-[#e4d8c8] text-[#8a8176]",
+    footer: "border-[#e4d8c8] text-[#6b6258]",
   },
   modern: {
     page: "bg-white text-[#171717]",
@@ -50,7 +50,7 @@ const themes: Record<PortfolioTheme, {
     media: "bg-[#f3f1ec]",
     title: "font-sans",
     heading: "font-sans",
-    footer: "border-[#e6e2d8] text-[#8a847a]",
+    footer: "border-[#e6e2d8] text-[#625d55]",
   },
   dark: {
     page: "bg-[#141414] text-[#f4f1ea]",

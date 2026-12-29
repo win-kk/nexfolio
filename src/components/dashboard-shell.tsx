@@ -107,7 +107,7 @@ export default function DashboardShell({ children, configured, demo, email, name
   return (
     <UiTierProvider tier="app">
       <div data-tier="app" className="min-h-screen bg-canvas text-ink">
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-hairline bg-white px-4 py-6 lg:flex">
+        <aside aria-label="Workspace sidebar" className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-hairline bg-white px-4 py-6 lg:flex">
           {sidebar}
         </aside>
 

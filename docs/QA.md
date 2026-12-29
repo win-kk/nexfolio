@@ -22,13 +22,13 @@ That command builds and starts the app locally when `PLAYWRIGHT_BASE_URL` is uns
 - Signed-out `/dashboard` opens the demo when Supabase env is missing
 - Print route shows the not-found page in the unconfigured demo (print is account-only)
 - Missing `/p/[slug]` and `/r/[slug]` return HTTP 404 and stay out of `sitemap.xml`
-- axe-core checks on landing, auth, and dashboard home. Auth and dashboard home fail CI on serious/critical violations. Existing landing color-contrast findings are recorded and do not fail CI.
-- axe-core scans of profile, resumes, website, templates, and assistant are recorded under `test-results/a11y-*.json` and do not fail CI
+- axe-core checks on landing, auth, dashboard home, profile, resumes, website, and templates. These pages fail CI on serious or critical violations.
+- axe-core scan of assistant is recorded under `test-results/a11y-*.json` and does not fail CI
 - Visual smoke screenshots under `test-results/visual/`
 
 ### Env-gated suite (real Supabase)
 
-Auth, signed-out dashboard redirects, print, and publish/unpublish run only when the target deploy has Supabase configured. They are skipped otherwise.
+Auth, signed-out dashboard redirects, print, and publish/unpublish run only when the target deploy has Supabase configured. They are skipped otherwise. The publish check clicks Publish as soon as the website editor allows it and asserts the public portfolio shows the account name, with no demo projects and no email.
 
 Point env-gated runs at a Vercel preview or a local server whose Supabase project is **not** production. Do not run them against [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app), and do not run them against a local `.env.local` that still uses the production Supabase project. As of this writing, this app’s Vercel preview environment shares that production project, so a preview URL is not a safe env-gated target until preview has its own database. Auth and publish specs skip when they detect the production host, a current Nexfolio `*.vercel.app` preview, or the production Supabase project.
 
@@ -116,4 +116,4 @@ Observation: `https://nexfolio-plum.vercel.app/r/publish-tester-professional-44a
 
 ## Accessibility notes (ROADMAP 2.10)
 
-CI fails on serious or critical axe violations for login, signup, forgot-password, and the demo dashboard home. Landing still has accent color-contrast findings; those are written to the CI artifact. Profile, resume studio, website builder, templates, and assistant findings are also artifacts instead of merge blockers.
+CI fails on serious or critical axe violations for landing, login, signup, forgot-password, demo dashboard home, profile, resume studio, website builder, and templates. Assistant findings stay artifacts instead of merge blockers.

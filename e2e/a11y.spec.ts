@@ -23,13 +23,7 @@ async function scan(
 ) {
   const violations = await collectAxeViolations(page);
   recordFinding({ page: pageName, gate, violations });
-  const blocking = seriousOrCritical(violations).filter((violation) => {
-    // Existing landing accent contrast is reported, not gated, so this suite stays green on current main.
-    if (pageName === "landing" && violation.id === "color-contrast") {
-      return false;
-    }
-    return true;
-  });
+  const blocking = seriousOrCritical(violations);
   if (gate === "fail") {
     expect(blocking, `${pageName} has serious or critical accessibility violations`).toEqual([]);
   }
@@ -54,22 +48,26 @@ test.describe("accessibility", () => {
     await scan("dashboard", page, "fail");
   });
 
-  test("workspace editors are scanned and reported", async ({ page }) => {
+  test("workspace editors have no serious or critical violations", async ({ page }) => {
     await openDemoWorkspace(page);
     await saveDemoProfile(page);
 
     await page.goto("/dashboard/profile");
-    await scan("profile", page, "report");
+    await scan("profile", page, "fail");
 
     await page.goto("/dashboard/resumes");
-    await scan("resumes", page, "report");
+    await scan("resumes", page, "fail");
 
     await page.goto("/dashboard/website");
-    await scan("website", page, "report");
+    await scan("website", page, "fail");
 
     await page.goto("/dashboard/templates");
-    await scan("templates", page, "report");
+    await scan("templates", page, "fail");
+  });
 
+  test("assistant is scanned and reported", async ({ page }) => {
+    await openDemoWorkspace(page);
+    await saveDemoProfile(page);
     await page.goto("/dashboard/assistant");
     await scan("assistant", page, "report");
   });

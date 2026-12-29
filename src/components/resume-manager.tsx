@@ -6,7 +6,9 @@ import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
 import { useProfileStatus } from "@/hooks/use-profile-status";
+import { setResumePublication } from "@/app/dashboard/resumes/actions";
 import { makePublicResumeDocument, type ResumeDocument as ResumeSnapshot } from "@/lib/resume-snapshot";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { ArrowUpRight, Check, Copy, Eye, FileText, MoreHorizontal, Plus, Trash2, LockKeyhole } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -116,18 +118,20 @@ function readDemoDocument(sections: string[]) {
 }
 
 export default function ResumeManager() {
+  const configuredAccount = isSupabaseConfigured();
   const [accountMode, setAccountMode] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(true);
+  const demoEnabled = !configuredAccount || (!accountLoading && !accountMode);
   const [profileCreated] = useProfileStatus();
-  const [firstName] = useDemoState("nexfolio-demo-first-name", "Alex", !accountMode);
-  const [lastName] = useDemoState("nexfolio-demo-last-name", "Morgan", !accountMode);
-  const [headline] = useDemoState("nexfolio-demo-headline", "Software Engineering Student | Full-stack Developer", !accountMode);
-  const [summary] = useDemoState("nexfolio-demo-summary", "", !accountMode);
-  const [skills] = useDemoState("nexfolio-demo-skills", "", !accountMode);
-  const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", [
+  const [firstName] = useDemoState("nexfolio-demo-first-name", configuredAccount ? "" : "Alex", demoEnabled);
+  const [lastName] = useDemoState("nexfolio-demo-last-name", configuredAccount ? "" : "Morgan", demoEnabled);
+  const [headline] = useDemoState("nexfolio-demo-headline", configuredAccount ? "" : "Software Engineering Student | Full-stack Developer", demoEnabled);
+  const [summary] = useDemoState("nexfolio-demo-summary", "", demoEnabled);
+  const [skills] = useDemoState("nexfolio-demo-skills", "", demoEnabled);
+  const [resumes, setResumes] = useDemoState<Resume[]>("nexfolio-demo-resumes", configuredAccount ? [] : [
     { id: 101, name: "Software Engineer", role: "Junior Software Engineer", purpose: "Job application", template: "Professional", sections: ["Professional summary","Work experience","Education","Skills","Projects"], updated: "Sample", profileSnapshot: demoResumeDocument.profileSnapshot, document: { ...demoResumeDocument, sections: ["Professional summary","Work experience","Education","Skills","Projects"] } },
     { id: 102, name: "Internship Resume", role: "Software Engineering Intern", purpose: "Internship", template: "Modern", sections: ["Professional summary","Education","Skills","Projects"], updated: "Sample", profileSnapshot: demoResumeDocument.profileSnapshot, document: { ...demoResumeDocument, sections: ["Professional summary","Education","Skills","Projects"] } },
-  ]);
-  const [accountLoading, setAccountLoading] = useState(true);
+  ], demoEnabled);
   const [accountError, setAccountError] = useState("");
   const [creating, setCreating] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
@@ -407,18 +411,12 @@ export default function ResumeManager() {
   }
 
   async function toggleResumePublication(resume: Resume) {
-    if (!accountMode) { setAccountError("Public sharing is available after connecting your account."); return; }
+    if (!accountMode || accountLoading) { setAccountError("Public sharing is available after connecting your account."); return; }
     try {
-      const supabase = createClient();
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error("Your session expired. Sign in again.");
-      const slug = resume.slug || (resume.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) + "-" + crypto.randomUUID().slice(0, 8));
       const nextPublic = !resume.isPublic;
-      const document = { ...(resume.document ?? {}), includeContact: resume.document?.includeContact === true };
-      const publicContent = nextPublic ? makePublicResumeDocument(document as ResumeSnapshot) : null;
-      const { error } = await supabase.from("resumes").update({ slug, is_public: nextPublic, public_content: publicContent, content: document }).eq("id", resume.id).eq("user_id", user.id);
-      if (error) throw error;
-      setResumes((items) => items.map((item) => item.id === resume.id ? { ...item, slug, isPublic: nextPublic, document } : item));
+      const result = await setResumePublication(String(resume.id), nextPublic);
+      if (result.error || !result.slug) throw new Error(result.error || "Could not update sharing settings.");
+      setResumes((items) => items.map((item) => item.id === resume.id ? { ...item, slug: result.slug, isPublic: Boolean(result.isPublic) } : item));
       setNotice(nextPublic ? "Resume published. Contact details stay private unless you opted in." : "Resume unpublished. Its public link no longer displays the resume.");
     } catch (cause) {
       setAccountError(cause instanceof Error ? cause.message : "Could not update sharing settings.");
@@ -462,33 +460,33 @@ export default function ResumeManager() {
     {notice ? <Alert tone="success">{notice}</Alert> : null}
     <section>
       <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Saved resumes</h2><span className="text-sm font-bold text-muted">{resumes.length} saved</span></div>
-      {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="overflow-visible">
-        <button onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}} className="block w-full bg-canvas p-4 text-left">
-          <div className="max-h-56 overflow-hidden rounded-[16px] border border-hairline bg-white">
+      {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="relative overflow-visible">
+        <div className="bg-canvas p-4">
+          <div inert aria-hidden="true" className="pointer-events-none max-h-56 overflow-hidden rounded-[16px] border border-hairline bg-white">
             <ResumeDocument document={resume.document ?? { ...demoResumeDocument, sections: resume.sections, profileSnapshot: resume.profileSnapshot }} template={resume.template} fallbackName={resume.name} fallbackRole={resume.role} compact showContact={false} />
           </div>
           <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold"><Eye size={14}/> Preview {resume.template}</span>
-        </button>
-        <div className="space-y-3 p-4">
+        </div>
+        <div className="relative z-10 space-y-3 p-4">
           <Input label="Resume name" defaultValue={resume.name} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.name) updateResume(resume.id,{name:event.currentTarget.value.trim()});}} />
           <Input label="Target role" defaultValue={resume.role} onBlur={(event)=>{if(event.currentTarget.value.trim()!==resume.role) updateResume(resume.id,{role:event.currentTarget.value.trim()});}} />
           <Select label="Template" value={resume.template} onChange={(event)=>updateResume(resume.id,{template:event.target.value})}>{templates.map((template)=><option key={template.name} value={template.name}>{template.name}</option>)}</Select>
           <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={resume.document?.includeContact === true} onChange={(event)=>updateResume(resume.id,{document:{...(resume.document ?? {}), includeContact: event.target.checked}})} /> Include contact on public resume</label>
           <p className="text-sm text-muted">Updated {resume.updated || "recently"}{resume.isPublic ? " · Public" : ""}</p>
-          <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
-            <Button variant="secondary" size="sm" onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}}>Preview</Button>
-            <div className="relative" data-resume-menu>
-              <Button variant="secondary" size="sm" aria-expanded={menuId===resume.id} aria-haspopup="menu" onClick={()=>setMenuId(menuId===resume.id?null:resume.id)}><MoreHorizontal size={16}/> Actions</Button>
-              {menuId===resume.id ? <div role="menu" className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
-                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
-                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
-                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
-                {accountMode ? <Link role="menuitem" href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Export PDF</Link> : null}
-                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>toggleResumePublication(resume)}>{resume.isPublic ? "Unpublish" : "Publish"}</button>
-                {resume.isPublic && resume.slug ? <Link role="menuitem" href={`/r/${resume.slug}`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Open public link</Link> : null}
-                <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold text-danger hover:bg-canvas" onClick={()=>deleteResume(resume.id)}><Trash2 size={12} className="mr-1 inline"/> Delete</button>
-              </div> : null}
-            </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 border-t border-hairline px-4 pb-4 pt-3">
+          <Button variant="secondary" size="sm" className="after:absolute after:inset-0 after:content-['']" onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}}>Preview</Button>
+          <div className="relative z-10" data-resume-menu>
+            <Button variant="secondary" size="sm" aria-expanded={menuId===resume.id} aria-haspopup="menu" onClick={()=>setMenuId(menuId===resume.id?null:resume.id)}><MoreHorizontal size={16}/> Actions</Button>
+            {menuId===resume.id ? <div role="menu" className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
+              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
+              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
+              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
+              {accountMode ? <Link role="menuitem" href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Export PDF</Link> : null}
+              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>toggleResumePublication(resume)}>{resume.isPublic ? "Unpublish" : "Publish"}</button>
+              {resume.isPublic && resume.slug ? <Link role="menuitem" href={`/r/${resume.slug}`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Open public link</Link> : null}
+              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold text-danger hover:bg-canvas" onClick={()=>deleteResume(resume.id)}><Trash2 size={12} className="mr-1 inline"/> Delete</button>
+            </div> : null}
           </div>
         </div>
       </Card>)}</div> : <Card className="p-10 text-center"><FileText size={26} className="mx-auto text-muted"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-sm text-muted">Create your first tailored resume from a template.</p></Card>}

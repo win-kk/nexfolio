@@ -42,7 +42,7 @@ export function buttonClass({
 } = {}) {
   const app = tier === "app";
   return cn(
-    "inline-flex items-center justify-center gap-2 font-bold transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 font-bold transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-hairline disabled:bg-[#E7E2D8] disabled:text-ink disabled:shadow-none",
     app ? "rounded-[10px]" : "rounded-pill",
     (app ? appVariants : marketingVariants)[variant],
     sizes[size],

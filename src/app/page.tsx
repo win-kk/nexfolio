@@ -31,7 +31,7 @@ export default function Home() {
             <Badge tone="yellow">The connected career workspace</Badge>
             <h1 className="mt-5 font-display text-[clamp(2.4rem,8vw,4.8rem)] font-semibold leading-[0.98] tracking-tight">
               Your career.
-              <span className="mt-1 block text-accent">Your next.</span>
+              <span className="mt-1 block text-accent-ink">Your next.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg font-medium leading-8 text-muted">
               One career profile. Tailored resumes. A portfolio that grows with you.
@@ -56,7 +56,7 @@ export default function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-8">
             <p className="text-label font-bold uppercase tracking-[0.2em] text-muted">Product</p>
             <h2 className="mt-2 max-w-3xl font-display text-[clamp(1.8rem,4vw,3rem)] font-semibold leading-tight">
-              Everything starts with <span className="whitespace-nowrap text-accent">your profile.</span>
+              Everything starts with <span className="whitespace-nowrap text-accent-ink">your profile.</span>
             </h2>
             <div className="mt-8 grid gap-5 md:grid-cols-3">
               {features.map(({ icon: Icon, number, title, body, tone }) => (
@@ -80,7 +80,7 @@ export default function Home() {
             <p className="text-label font-bold uppercase tracking-[0.2em] text-muted">How it works</p>
             <h2 className="mt-3 font-display text-[clamp(1.8rem,4.5vw,2.8rem)] font-semibold leading-tight">
               Write your story once.
-              <span className="mt-1 block text-accent">Take it anywhere.</span>
+              <span className="mt-1 block text-accent-ink">Take it anywhere.</span>
             </h2>
             <p className="mt-5 max-w-lg text-base font-medium leading-7 text-muted">
               Keep your career details in one place. Choose what each resume highlights. Show your best work in a portfolio that feels like you.
