@@ -4,41 +4,40 @@ Current system as implemented, a screen-by-screen critique, and the target langu
 
 ## Current system
 
-Two languages are in the tree.
+The cream/pink brand is now the source of truth for tokens and shared primitives. A few workspace editors still author the old navy/slate classes.
 
-**A. Neo-brutalist career brand** — landing, dashboard home, resume studio, help, dashboard shell.
+**A. Brand tokens and primitives** — landing, auth, dashboard shell.
 
-- Tokens in `src/app/globals.css:5-14`: ink `#171717`, paper `#fbf7ee`, white `#fffdf8`, pink `#f47bb5`, blue `#8cc9f5`, yellow `#f7d96b`, green `#a9d7a2`, purple `#c7b2ef`.
-- Type: Arial / Helvetica (`globals.css:18`). Display class `.nx-display` is weight 900, tracking `-.065em` (`:23`). No webfont.
-- Shape: 2px ink borders, hard offset shadows (`.nx-outline`, `.nx-card`, `.nx-button`), pill buttons.
-- Motion: hover lift, `nx-float`, with `prefers-reduced-motion` override (`:40-42`).
+- Tailwind tokens in `tailwind.config.ts`: ink `#171717`, paper `#FBF7EE`, surface `#FFFDF8`, muted `#625D55`, accent `#F47BB5`, accent-2 `#8CC9F5`, highlight `#F7D96B`, success `#2F6B38`, danger `#9B2C2C`, focus `#7BBCF0`.
+- Type: Source Sans 3, Fraunces for display, Source Serif 4 reserved for resume documents (`src/app/layout.tsx`).
+- Shared components in `src/components/ui/`: `Button`, `ButtonLink`, `Input`, `Textarea`, `Select`, `Card`, `Badge`, `Alert`, `Dialog` (focus trap, Escape, restore focus).
+- Shape: 2px ink borders, hard offset shadows, pill buttons. Focus ring is 3px `#7BBCF0`.
+- Skip link is in the root layout.
 
-**B. Navy SaaS leftover** — login, signup, profile editor, templates, assistant, website editor.
+**B. Navy SaaS leftover** — profile editor, templates, assistant, website editor, settings.
 
-- `tailwind.config.ts`: `ink #101828`, `navy #142D52`, `blue #356AE6`, `mist #F5F7FB`, `shadow-soft`.
+- Those screens still author slate borders and `#142D52` / `#356AE6` class names.
 - Soft slate borders, blue primary buttons, 12–16px radii.
 
-**C. Override layer.** `.nex-app` remaps B’s Tailwind classes to A with `!important` (`globals.css:45-111`). Profile and website still *author* B; the shell paints A on top. That is why those screens feel half-migrated.
+**C. Override layer.** `.nex-app` still remaps leftover navy/slate classes on unmigrated workspace tools. Shell, landing, and auth no longer depend on those remaps. Remove the remaps as each remaining screen moves to primitives.
 
-Spacing is ad hoc Tailwind (`px-5`, `p-5`, `gap-4`). No spacing scale in tokens. Icons: Lucide.
+Legacy utilities `.nx-button`, `.nx-card`, `.nx-chip`, and `.nx-pill-nav` remain for dashboard home, resume studio, and help until those screens adopt the primitives.
 
-Shared primitives that actually exist: `.nx-button`, `.nx-card`, `.nx-chip`, `.nx-pill-nav`, `.nx-sidebar-active`. There is no shared `Button`, `Input`, `Dialog`, or `Toast` component. Editors copy class strings.
-
-Resume print styles: `.resume-document` and four template modifiers (`globals.css:114-154`). Extra `.template-*` rules (`:67-80`) are unused by the four live layouts.
+Resume print styles: `.resume-document` and four template modifiers. Extra `.template-*` rules are unused by the four live layouts.
 
 ## Screen critique
 
 ### Landing (`src/app/page.tsx`)
 
-Strongest screen. Clear headline, product story, profile → resume → site. Issues: nav links disappear below `md` with no menu (`:18`); primary CTA skips auth and opens `/dashboard` (`:23`); `whitespace-nowrap` on the H1 and tagline (`:30-31`) will clip on small screens; hero persona (Alex Kim) does not match the workspace demo (Alex Morgan); no sign-in, pricing, or footer links beyond copyright.
+Brand front door. Mobile menu, wrapping headlines, Sign in / Create account, labeled demo path, product preview for profile → resume → site, how-it-works, and footer links. Persona is Alex Morgan, matching the workspace demo.
 
-### Auth (`login`, `signup`)
+### Auth (`login`, `signup`, `forgot-password`, `update-password`)
 
-Still language B. Fine as forms: labels, errors, disabled state when Supabase is missing. Visual break from the landing page. No password reset. Signup has no Google button. Production currently shows the unconfigured banner.
+Uses brand tokens and shared inputs/buttons. Password reset request and update pages are in place. Google is on login and signup. Unconfigured deploys still show the missing-credentials banner and keep the demo path.
 
 ### Dashboard shell (`dashboard-shell.tsx`)
 
-Desktop sidebar is clear. Mobile uses a horizontal primary nav plus a `<details>` menu for Templates, Assistant, Settings, Help. No user identity, no sign-in, no sign-out in the chrome. Locked items are visible but not links. Focus styles exist globally (`globals.css:21`).
+Desktop sidebar includes every destination. Mobile menu lists Home, Profile, Resumes, Website, Templates, Assistant, Settings, and Help. Chrome shows a Demo or Account badge plus Sign in or Sign out. Locked items explain the profile gate.
 
 ### Dashboard home (`dashboard/page.tsx`)
 
@@ -75,9 +74,9 @@ Help is three links plus a demo note. Settings is sign-out or local reset. No ac
 ## Accessibility and mobile
 
 - Global `:focus-visible` outline is present.
-- Landing: no mobile nav; nowrap headlines; hero cards are large tap targets.
-- Dashboard: mobile primary nav exists; secondary destinations hide in `<details>`.
-- Dialogs: no focus trap, no `Escape` documented.
+- Landing: mobile menu is in place; headlines wrap.
+- Dashboard: mobile menu reaches every destination.
+- Shared `Dialog` traps focus, closes on Escape, and restores focus. Resume preview still uses its own modal until Phase 2b.
 - Type: widespread 10–11px labels.
 - Motion: reduced-motion query exists.
 - Contrast: pink `#e85e9e` on cream and muted `#8a5d8f` labels need a measured check.
@@ -147,4 +146,4 @@ Put these in Tailwind `theme.extend` and stop using `!important` remaps.
 - Website: split editor/preview on desktop; preview uses the public renderer.
 - Public pages: owner name in title, optional Nexfolio footer, contact only if opted in.
 
-Frontend work after this doc should replace language B screen by screen, starting with auth and the profile editor.
+Phase 2a shipped tokens, primitives, auth, landing, and the dashboard shell. Next frontend work should replace language B on the profile editor, resume renderer, portfolio renderer, and public pages.

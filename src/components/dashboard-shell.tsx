@@ -1,11 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useProfileStatus } from "@/hooks/use-profile-status";
+import { signOut } from "@/app/auth/actions";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
 import {
   BriefcaseBusiness, CircleHelp, FileText, Globe2, Settings2,
-  UserRound, WandSparkles, LayoutGrid, ChevronRight,
+  UserRound, WandSparkles, Menu, X, LockKeyhole,
 } from "lucide-react";
 
 const primaryNavigation = [
@@ -15,67 +19,141 @@ const primaryNavigation = [
 ];
 const secondaryNavigation = [
   { label: "Templates", href: "/dashboard/templates", icon: BriefcaseBusiness },
-  { label: "AI Assistant", href: "/dashboard/assistant", icon: WandSparkles },
+  { label: "Assistant", href: "/dashboard/assistant", icon: WandSparkles },
   { label: "Settings", href: "/dashboard/settings", icon: Settings2 },
   { label: "Help", href: "/dashboard/help", icon: CircleHelp },
 ];
 
-export default function DashboardShell({ children }: { children: React.ReactNode }) {
+export type DashboardShellProps = {
+  children: React.ReactNode;
+  configured: boolean;
+  demo: boolean;
+  email?: string | null;
+  name?: string | null;
+};
+
+export default function DashboardShell({ children, configured, demo, email, name }: DashboardShellProps) {
   const pathname = usePathname();
   const [profileCreated] = useProfileStatus();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isActive = (href: string) => pathname.startsWith(href);
-  const isLocked = (href: string) => href !== "/dashboard/profile" && !profileCreated;
-  const linkClass = (active: boolean, locked: boolean) =>
-    `flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-[13px] font-bold transition ${active ? "nx-sidebar-active" : locked ? "cursor-not-allowed border-transparent text-slate-300 opacity-55" : "border-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900"}`;
+  const isLocked = (href: string) => (href === "/dashboard/resumes" || href === "/dashboard/website") && !profileCreated;
+  const accountLabel = name || email || (demo ? "Demo workspace" : "Workspace");
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const navLink = (href: string, label: string, Icon: typeof UserRound, locked: boolean) => {
+    const active = isActive(href);
+    if (locked) {
+      return (
+        <div key={href} aria-disabled="true" title="Complete your profile to unlock" className="flex min-h-10 items-center gap-3 rounded-[16px] border-2 border-transparent px-3 py-2.5 text-sm font-bold text-muted opacity-70">
+          <Icon size={18} />
+          {label}
+          <span className="ml-auto inline-flex items-center gap-1 text-label">
+            <LockKeyhole size={12} /> Locked
+          </span>
+        </div>
+      );
+    }
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`flex min-h-10 items-center gap-3 rounded-[16px] border-2 px-3 py-2.5 text-sm font-bold transition ${active ? "border-ink bg-highlight shadow-hard" : "border-transparent text-ink hover:bg-paper"}`}
+      >
+        <Icon size={18} />
+        {label}
+      </Link>
+    );
+  };
+
+  const sidebar = (
+    <>
+      <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
+        <span className="grid h-9 w-9 place-items-center rounded-[10px] border-2 border-ink bg-accent text-lg font-bold text-ink shadow-hard">N</span>
+        <span className="font-display text-xl font-semibold tracking-tight text-ink">NEXFOLIO<span className="text-accent">.</span></span>
+      </Link>
+      <p className="mb-2 mt-8 px-3 text-label font-bold uppercase tracking-[.15em] text-muted">Your workspace</p>
+      <nav aria-label="Main navigation" className="space-y-1">
+        {primaryNavigation.map(({ label, href, icon }) => navLink(href, label, icon, isLocked(href)))}
+      </nav>
+      <p className="mb-2 mt-6 px-3 text-label font-bold uppercase tracking-[.15em] text-muted">More</p>
+      <nav aria-label="Secondary navigation" className="space-y-1">
+        {secondaryNavigation.map(({ label, href, icon }) => navLink(href, label, icon, false))}
+      </nav>
+      <div className="mt-auto rounded-[22px] border-2 border-ink bg-highlight p-4 shadow-hard">
+        <p className="text-sm font-bold text-ink">{profileCreated ? "Your career, connected." : "Start with your profile."}</p>
+        <p className="mt-2 text-sm leading-6 text-ink/80">{profileCreated ? "Your profile is the source for your resumes and portfolio." : "Add the essentials once. Resumes and website unlock when you're ready."}</p>
+        <Link href="/dashboard/profile" className="mt-3 inline-flex text-sm font-bold underline decoration-2 underline-offset-4">
+          {profileCreated ? "Edit profile" : "Create profile"}
+        </Link>
+      </div>
+    </>
+  );
 
   return (
-    <div className="nex-app min-h-screen bg-[#FBF7EE] text-slate-900">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[236px] flex-col border-r-2 border-[#171717] bg-white px-4 py-6 lg:flex">
-        <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-[#171717] bg-[#F47BB5] text-lg font-black text-[#171717] shadow-[2px_2px_0_#171717]">N</span>
-          <span className="text-xl font-black tracking-tight text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></span>
-        </Link>
-        <p className="mb-2 mt-10 px-3 text-[10px] font-black uppercase tracking-[.15em] text-slate-400">Your workspace</p>
-        <nav aria-label="Main navigation" className="space-y-2">
-          {primaryNavigation.map(({ label, href, icon: Icon }) => {
-            const locked = isLocked(href);
-            return locked
-              ? <div key={href} aria-disabled="true" title="Complete your profile to unlock" className={linkClass(false, true)}><Icon size={18}/>{label}<span className="ml-auto text-[10px]">LOCKED</span></div>
-              : <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={linkClass(isActive(href), false)}><Icon size={18}/>{label}</Link>;
-          })}
-        </nav>
-        <div className="mt-auto rounded-2xl border-2 border-[#171717] bg-[#F7D96B] p-4 shadow-[3px_3px_0_#171717]">
-          <p className="text-xs font-black text-[#171717]">{profileCreated ? "Your career, connected." : "Start with your profile."}</p>
-          <p className="mt-2 text-[11px] leading-5 text-slate-700">{profileCreated ? "Your profile is the source for your resumes and portfolio." : "Add the essentials once. Your resumes and website unlock when you're ready."}</p>
-          <Link href="/dashboard/profile" className="mt-3 inline-flex items-center text-[11px] font-black text-blue-800">{profileCreated ? "Edit profile" : "Create profile"} <ChevronRight size={13}/></Link>
-        </div>
+    <div className="nex-app min-h-screen bg-paper text-ink">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r-2 border-ink bg-surface px-4 py-6 lg:flex">
+        {sidebar}
       </aside>
 
-      <div className="lg:pl-[236px]">
-        <header className="sticky top-0 z-20 border-b-2 border-[#171717] bg-[#FBF7EE]/95 px-4 py-3 backdrop-blur-xl sm:px-7 lg:px-9">
+      <div className="lg:pl-[248px]">
+        <header className="sticky top-0 z-20 border-b-2 border-ink bg-paper/95 px-4 py-3 backdrop-blur-xl sm:px-7 lg:px-9">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/dashboard" className="flex items-center gap-2 lg:hidden"><span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-[#171717] bg-[#F47BB5] text-sm font-black text-[#171717]">N</span><span className="text-lg font-black tracking-tight text-[#171717]">NEXFOLIO<span className="text-[#e85e9e]">.</span></span></Link>
-            <div className="hidden text-xs font-bold text-slate-500 lg:block">{primaryNavigation.find(item => isActive(item.href))?.label ?? (pathname === "/dashboard" ? "Your career workspace" : secondaryNavigation.find(item => isActive(item.href))?.label ?? "Workspace")}</div>
-            <div className="ml-auto flex items-center gap-3">
-              <details className="relative">
-                <summary aria-label="Open workspace menu" className="grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full border-2 border-[#171717] bg-[#F47BB5] text-[#171717] shadow-[2px_2px_0_#171717] hover:translate-y-px hover:shadow-none"><LayoutGrid size={17}/></summary>
-                <div className="absolute right-0 top-12 z-50 w-56 rounded-2xl border-2 border-[#171717] bg-[#fffdf8] p-2 shadow-[4px_4px_0_#171717]">
-                  <p className="px-3 pb-2 pt-1 text-[9px] font-black uppercase tracking-[.15em] text-slate-400">More from Nexfolio</p>
-                  {secondaryNavigation.map(({label,href,icon:Icon})=><Link key={href} href={href} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-xs font-bold ${isActive(href) ? "bg-[#F7D96B] text-[#171717]" : "text-slate-700 hover:bg-slate-100"}`}><Icon size={16}/>{label}<ChevronRight size={13} className="ml-auto text-slate-400"/></Link>)}
-                </div>
-              </details>
+            <Link href="/dashboard" className="flex min-w-0 items-center gap-2 lg:hidden" aria-label="Nexfolio workspace">
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] border-2 border-ink bg-accent text-sm font-bold text-ink">N</span>
+              <span className="hidden truncate font-display text-lg font-semibold tracking-tight text-ink min-[420px]:inline">NEXFOLIO<span className="text-accent">.</span></span>
+            </Link>
+            <div className="hidden min-w-0 text-sm font-bold text-muted lg:block">
+              {primaryNavigation.find((item) => isActive(item.href))?.label ?? (pathname === "/dashboard" ? "Your career workspace" : secondaryNavigation.find((item) => isActive(item.href))?.label ?? "Workspace")}
+            </div>
+            <div className="ml-auto flex items-center gap-2">
+              {demo ? <Badge tone="yellow">Demo</Badge> : <Badge tone="green">Account</Badge>}
+              <span className="hidden max-w-[160px] truncate text-sm font-bold sm:inline">{accountLabel}</span>
+              {configured && !demo ? (
+                <form action={signOut}>
+                  <Button variant="secondary" size="sm" type="submit">Sign out</Button>
+                </form>
+              ) : (
+                <ButtonLink href="/login" variant="secondary" size="sm">Sign in</ButtonLink>
+              )}
+              <button
+                type="button"
+                className="grid h-10 w-10 place-items-center rounded-pill border-2 border-ink bg-accent text-ink shadow-hard lg:hidden"
+                aria-expanded={menuOpen}
+                aria-controls="workspace-menu"
+                aria-label={menuOpen ? "Close workspace menu" : "Open workspace menu"}
+                onClick={() => setMenuOpen((value) => !value)}
+              >
+                {menuOpen ? <X size={17} /> : <Menu size={17} />}
+              </button>
             </div>
           </div>
-          <nav aria-label="Main navigation" className="mt-3 flex items-center gap-2 overflow-x-auto pb-0.5 lg:hidden">
-            {primaryNavigation.map(({label,href,icon:Icon}) => {
-              const locked = isLocked(href);
-              return locked
-                ? <span key={href} aria-disabled="true" title="Complete your profile to unlock" className="flex shrink-0 items-center gap-1.5 rounded-full border-2 border-transparent px-3 py-2 text-[11px] font-bold text-slate-300 opacity-60"><Icon size={14}/>{label}</span>
-                : <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className={`flex shrink-0 items-center gap-1.5 rounded-full border-2 px-3 py-2 text-[11px] font-bold ${isActive(href) ? "border-[#171717] bg-[#f7d96b] text-[#171717] shadow-[2px_2px_0_#171717]" : "border-transparent text-slate-500"}`}><Icon size={14}/>{label}</Link>;
-            })}
-          </nav>
         </header>
-        <main className="mx-auto max-w-[1320px] px-4 py-6 sm:px-7 sm:py-8 lg:px-9 lg:py-9">{children}</main>
+
+        {menuOpen ? (
+          <div id="workspace-menu" className="border-b-2 border-ink bg-surface px-4 py-4 lg:hidden">
+            <nav aria-label="Workspace menu" className="space-y-1">
+              <Link href="/dashboard" className={`flex min-h-10 items-center rounded-[16px] px-3 py-2.5 text-sm font-bold ${pathname === "/dashboard" ? "bg-highlight" : ""}`}>Home</Link>
+              {primaryNavigation.map(({ label, href, icon }) => navLink(href, label, icon, isLocked(href)))}
+              {secondaryNavigation.map(({ label, href, icon }) => navLink(href, label, icon, false))}
+            </nav>
+          </div>
+        ) : null}
+
+        <main id="main" className="mx-auto max-w-[1320px] px-4 py-6 sm:px-7 sm:py-8 lg:px-9 lg:py-9">{children}</main>
       </div>
     </div>
   );
