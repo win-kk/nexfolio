@@ -89,7 +89,7 @@ export function ResumeDocument({
   const avatar = publishedImageSrc(content.avatar_path || profile.avatar_path);
 
   return (
-    <article className={`resume-document ${templateClass[template] ?? templateClass.Professional} bg-white text-[#243044] ${compact ? "p-6" : "px-7 py-9 sm:px-14 sm:py-12"}`}>
+    <article className={`resume-document ${templateClass[template] ?? templateClass.Professional} bg-white text-[#243044] ${compact ? "resume-document-compact p-6" : "px-7 py-9 sm:px-14 sm:py-12"}`}>
       <header className="border-b-2 pb-5">
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element

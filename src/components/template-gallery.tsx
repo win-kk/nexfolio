@@ -48,7 +48,7 @@ export default function TemplateGallery() {
       <aside className="space-y-4 xl:sticky xl:top-28 xl:self-start">
         <Card className="p-5">
           <div className="flex items-center justify-between"><p className="text-sm font-bold">Selected template</p><span className="text-sm font-bold">PREVIEW</span></div>
-          <div className="mt-4 max-h-80 overflow-hidden rounded-[16px] bg-canvas p-3"><ResumeDocument document={demoResumeDocument} template={current.name} compact showContact={false} /></div>
+          <div className="mt-4 max-h-[28rem] overflow-auto rounded-[16px] bg-canvas p-3"><ResumeDocument document={demoResumeDocument} template={current.name} compact showContact={false} /></div>
           <h3 className="mt-4 text-lg font-semibold">{current.name}</h3>
           <p className="mt-1 text-sm text-muted">{current.category} · Free</p>
           <p className="mt-3 text-sm leading-6 text-muted">{current.description}</p>

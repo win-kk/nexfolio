@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 import { useDemoState } from "@/hooks/use-demo-state";
@@ -142,6 +142,30 @@ export default function ResumeManager() {
   const [draftIncludeContact, setDraftIncludeContact] = useState(false);
   const [menuId, setMenuId] = useState<string | number | null>(null);
   const [notice, setNotice] = useState("");
+  const pickerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!creating) return;
+    pickerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [creating]);
+
+  useEffect(() => {
+    if (menuId == null) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuId(null);
+    }
+    function onPointer(event: MouseEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest("[data-resume-menu]")) return;
+      setMenuId(null);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [menuId]);
 
   useEffect(() => {
     const requestedTemplate = new URLSearchParams(window.location.search).get("template");
@@ -438,7 +462,7 @@ export default function ResumeManager() {
     {notice ? <Alert tone="success">{notice}</Alert> : null}
     <section>
       <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Saved resumes</h2><span className="text-sm font-bold text-muted">{resumes.length} saved</span></div>
-      {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="overflow-hidden">
+      {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="overflow-visible">
         <button onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}} className="block w-full bg-canvas p-4 text-left">
           <div className="max-h-56 overflow-hidden rounded-[16px] border border-hairline bg-white">
             <ResumeDocument document={resume.document ?? { ...demoResumeDocument, sections: resume.sections, profileSnapshot: resume.profileSnapshot }} template={resume.template} fallbackName={resume.name} fallbackRole={resume.role} compact showContact={false} />
@@ -453,9 +477,9 @@ export default function ResumeManager() {
           <p className="text-sm text-muted">Updated {resume.updated || "recently"}{resume.isPublic ? " · Public" : ""}</p>
           <div className="flex items-center justify-between gap-2 border-t border-hairline pt-3">
             <Button variant="secondary" size="sm" onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}}>Preview</Button>
-            <div className="relative">
+            <div className="relative" data-resume-menu>
               <Button variant="secondary" size="sm" aria-expanded={menuId===resume.id} aria-haspopup="menu" onClick={()=>setMenuId(menuId===resume.id?null:resume.id)}><MoreHorizontal size={16}/> Actions</Button>
-              {menuId===resume.id ? <div role="menu" className="absolute right-0 z-20 mt-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
+              {menuId===resume.id ? <div role="menu" className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
                 <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
                 <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
                 <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
@@ -469,7 +493,7 @@ export default function ResumeManager() {
         </div>
       </Card>)}</div> : <Card className="p-10 text-center"><FileText size={26} className="mx-auto text-muted"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-sm text-muted">Create your first tailored resume from a template.</p></Card>}
     </section>
-    {creating ? <Card className="p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-label font-bold uppercase tracking-[.14em] text-muted">New resume</p><h2 className="mt-1 text-lg font-semibold">Choose a template first.</h2><p className="mt-1 text-sm text-muted">Preview a design, then create a resume seeded with your master profile.</p></div><Button variant="ghost" size="sm" onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}}>Close</Button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-[16px] border border-hairline bg-white p-3 text-left "><p className="text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold"><Eye size={12}/> Preview</span></button>)}</div></Card> : null}
+    {creating ? <div ref={pickerRef}><Card className="p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-label font-bold uppercase tracking-[.14em] text-muted">New resume</p><h2 className="mt-1 text-lg font-semibold">Choose a template first.</h2><p className="mt-1 text-sm text-muted">Preview a design, then create a resume seeded with your master profile.</p></div><Button variant="ghost" size="sm" onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}}>Close</Button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-[16px] border border-hairline bg-white p-3 text-left "><p className="text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold"><Eye size={12}/> Preview</span></button>)}</div></Card></div> : null}
     <Alert>Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume.</Alert>
     <Dialog open={dialogOpen} onClose={closeDialog} title={editingContent ? "Edit resume content" : `${preview ?? "Resume"} preview`} className="max-w-3xl">
       <div className="max-h-[65vh] overflow-y-auto rounded-[16px] bg-canvas p-4">

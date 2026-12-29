@@ -180,14 +180,12 @@ export function PortfolioDocument({
                 const image = publishedImageSrc(project.image_url || project.image_path);
                 return (
                   <article key={project.id ?? index} className={`overflow-hidden rounded-[12px] border ${palette.card}`}>
-                    <div className={`relative h-40 overflow-hidden ${palette.media}`}>
-                      {image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
+                    {image ? (
+                      <div className={`relative h-40 overflow-hidden ${palette.media}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={image} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className={`absolute bottom-4 left-4 text-[0.8125rem] uppercase tracking-[0.14em] ${palette.muted}`}>Project media</span>
-                      )}
-                    </div>
+                      </div>
+                    ) : null}
                     <div className="p-5">
                       <h3 className={`text-xl font-semibold ${palette.heading}`}>{project.title}</h3>
                       {project.description ? <p className={`mt-2 text-sm leading-6 ${palette.muted}`}>{project.description}</p> : null}

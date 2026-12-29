@@ -8,6 +8,7 @@
   --nx-paper: #fbf7ee;
   --nx-white: #fffdf8;
   --nx-pink: #f47bb5;
+  --nx-focus-app: #9b2c6b;
   --nx-blue: #8cc9f5;
   --nx-yellow: #f7d96b;
   --nx-green: #a9d7a2;
@@ -39,7 +40,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 [data-tier="app"] textarea:focus-visible,
 [data-tier="app"] select:focus-visible,
 [data-tier="app"] summary:focus-visible {
-  outline-color: var(--nx-pink);
+  outline-color: var(--nx-focus-app);
 }
 
 .nx-display { font-family: var(--font-display), "Iowan Old Style", serif; font-weight: 600; letter-spacing: -.04em; }
@@ -98,6 +99,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   column-gap: 2rem;
   row-gap: 1.5rem;
   align-content: start;
+}
+.resume-document-compact.resume-template-executive {
+  grid-template-columns: minmax(0, 1fr);
 }
 .resume-template-executive > header { grid-column: 1 / -1; }
 .resume-template-executive > section { margin-top: 0 !important; }
