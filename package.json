@@ -9,7 +9,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "eval:ai": "tsx scripts/eval-ai-groundedness.ts"
+    "eval:ai": "tsx scripts/eval-ai-groundedness.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:env": "playwright test --grep @env"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
@@ -22,6 +24,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.10.5",
     "@types/react": "^19.0.3",
     "@types/react-dom": "^19.0.2",

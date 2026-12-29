@@ -457,7 +457,7 @@ export default function ResumeManager() {
   const dialogOpen = Boolean(preview);
 
   return <div className="space-y-7">
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Resume studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Your resumes</h1><p className="mt-2 text-sm text-muted">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=resumes" variant="secondary"><Eye size={14}/> Career assistant</ButtonLink><Button onClick={()=>{setCreating(true);setNotice("");}}><Plus size={15}/> Create a resume</Button></div></header>
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Resume studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Your resumes</h1><p className="mt-2 text-sm text-muted">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=resumes" variant="secondary"><Eye size={14}/> Career assistant</ButtonLink><Button data-testid="resume-create" onClick={()=>{setCreating(true);setNotice("");}}><Plus size={15}/> Create a resume</Button></div></header>
     {accountError ? <Alert tone="danger">{accountError}</Alert> : null}
     {notice ? <Alert tone="success">{notice}</Alert> : null}
     <section>

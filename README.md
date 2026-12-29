@@ -17,6 +17,7 @@ Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app
 | [docs/AUDIT.md](docs/AUDIT.md) | Ranked findings and lint/typecheck/build results |
 | [docs/perf.md](docs/perf.md) | Lighthouse method and scores |
 | [docs/supabase-setup.md](docs/supabase-setup.md) | Environment variables, `20261221*` migrations, auth redirects, privacy |
+| [docs/QA.md](docs/QA.md) | Playwright suite, env-gated preview runs, production smoke checklist |
 
 ## What works today
 
@@ -73,6 +74,7 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run test:e2e
 ```
 
-GitHub Actions runs lint, typecheck, tests, and build on Node 22 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.
+GitHub Actions runs lint, typecheck, unit tests, build, and the Playwright demo suite on Node 22 with `npm ci`. Auth, RLS, and publishing browser tests need a configured Supabase project; see [docs/QA.md](docs/QA.md).

@@ -286,7 +286,7 @@ export default function ProfileEditor() {
 
           <Card className="flex flex-col items-start justify-between gap-3 p-4 sm:flex-row sm:items-center">
             <div className="text-sm text-muted">{saved ? <span className="inline-flex items-center font-bold text-success"><CheckCircle2 size={14} className="mr-1.5"/> {accountMode ? "Profile saved to your account." : "Profile saved in this browser."} Resumes and Website are now unlocked.</span> : "Your profile is private until you choose to publish it."}</div>
-            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage ? <p role="alert" className="max-w-md text-sm font-bold text-danger">{validationMessage}</p> : null}<Button type="submit" disabled={saving || accountLoading}><Save size={14}/> {saving ? "Saving…" : profileCreated ? "Save profile" : "Save and unlock workspace"}</Button></div>
+            <div className="flex flex-col items-start gap-2 sm:items-end">{validationMessage ? <p role="alert" className="max-w-md text-sm font-bold text-danger">{validationMessage}</p> : null}<Button type="submit" data-testid="profile-save" disabled={saving || accountLoading}><Save size={14}/> {saving ? "Saving…" : profileCreated ? "Save profile" : "Save and unlock workspace"}</Button></div>
           </Card>
         </form>
 
