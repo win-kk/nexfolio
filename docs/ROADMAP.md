@@ -18,6 +18,12 @@ Do not start Phase 3 AI or Phase 4 growth until Phase 1 P0 items that affect pro
 | 2.6 | done | Shared portfolio renderer covers editor preview and `/p/[slug]`. |
 | 2.7 | done | Resume card actions are in a menu. Preview and edit use the shared focus-trapped Dialog. |
 | 2.8 | done | Public resume contact is opt-in and off by default. Publish still uses `makePublicResumeDocument`. |
+| 3.1 | done | Server routes under `/api/ai` call Vercel AI Gateway. The model id is `google/gemini-3.5-flash-lite`. Usage is logged to `ai_generation_logs`. |
+| 3.2 | done | Job match streams matched and missing skills with profile citations. The UI still says the result is not a hiring score. |
+| 3.3 | done | Resume tailoring returns per-edit diffs. Accept writes only that resume document. |
+| 3.4 | done | Zod output plus post-filters drop invented employers, degrees, dates, and metrics. Empty profiles are refused. |
+| 3.5 | done | Signed-in users have hourly and daily quotas. Signed-out demo uses canned sample responses and never calls the provider. |
+| 3.6 | done | `docs/evals/` stores the 10 JD × sparse/rich groundedness run. |
 | 4.2 | done in code | Media uploads to `career-assets`. Apply `20261229030000` before live uploads. |
 | 4.3 | done in code | Vanity slugs redirect old public URLs. Apply `20261229040000`. Custom domains stay out of scope. |
 | 4.4 | done in code | Account export and delete. Delete needs `SUPABASE_SERVICE_ROLE_KEY`. |

@@ -14,7 +14,8 @@ The live schema is the `20261221*` migration series in `supabase/migrations/`. A
 6. Add `NEXT_PUBLIC_APP_URL` with the deployed Nexfolio URL (for example, your Vercel production URL); signup and Google OAuth use it for callback redirects.
 7. Add `SUPABASE_SERVICE_ROLE_KEY` as a server-only Vercel variable. Account deletion fails closed without it.
 8. Add `VIEW_HASH_SECRET` as a server-only Vercel variable. Portfolio view counting skips until it is set.
-9. Add the same values to `.env.local` only if you later run the project locally, using `http://localhost:3000` for `NEXT_PUBLIC_APP_URL` there.
+9. For local live AI, add `AI_GATEWAY_API_KEY` to `.env.local`. Vercel deployments use OIDC and do not need that key.
+10. Add the same values to `.env.local` only if you later run the project locally, using `http://localhost:3000` for `NEXT_PUBLIC_APP_URL` there.
 
 The public anon key is designed for browser applications. Row Level Security (RLS) is mandatory. Never put a service-role key in client code or a `NEXT_PUBLIC_*` variable.
 
@@ -33,6 +34,7 @@ In the Supabase SQL editor, apply every file in `supabase/migrations/` in ascend
 9. `20261229030000_media_uploads_and_published_asset_reads.sql`
 10. `20261229040000_vanity_slugs_and_redirects.sql`
 11. `20261229050000_portfolio_view_counts.sql`
+12. `20261229190000_ai_usage_insert_policy.sql`
 
 If later timestamped migrations are present, apply those next, still in filename order.
 

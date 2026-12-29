@@ -24,13 +24,12 @@ Live deploy: [https://nexfolio-plum.vercel.app](https://nexfolio-plum.vercel.app
 - **Resume studio:** create, duplicate, tailor, and refresh resumes from four layouts. With Supabase, resumes can be published and printed.
 - **Template gallery:** four resume layouts that open the studio with that template selected.
 - **Portfolio website:** edit a one-page site, pick an accent theme, preview, and publish when Supabase is configured.
-- **Career assistant prototype:** local keyword match against a fixed skill list. It is not an AI model.
+- **Career assistant:** signed-in users get profile-grounded job match and resume tailoring through server routes. The signed-out demo uses sample responses and never calls an AI provider.
 
 The current production deploy has been observed without Supabase credentials, so it runs as the browser demo. Public `/p/[slug]` and `/r/[slug]` pages need a configured project.
 
 ## Not implemented yet
 
-- AI-provider integration
 - Custom domains, multi-page sites
 - Payments (skipped until a paid feature exists)
 
@@ -42,7 +41,7 @@ The current production deploy has been observed without Supabase credentials, so
 
 ## Local setup
 
-Requirements: Node.js 20+ and npm.
+Requirements: Node.js 22+ and npm.
 
 ```bash
 npm ci
@@ -63,7 +62,7 @@ Open [http://localhost:3000](http://localhost:3000). Leave the Supabase variable
 5. In Supabase Auth URL settings, set the Site URL to `NEXT_PUBLIC_APP_URL` and allow `/auth/callback`.
 6. Restart `npm run dev`, then sign up at `/signup`.
 
-Never put `SUPABASE_SERVICE_ROLE_KEY` or `VIEW_HASH_SECRET` in a `NEXT_PUBLIC_*` variable. Account deletion needs the service role key. Portfolio view counting needs `VIEW_HASH_SECRET`. The app does not use the AI or Stripe keys yet.
+Never put `SUPABASE_SERVICE_ROLE_KEY`, `VIEW_HASH_SECRET`, or `AI_GATEWAY_API_KEY` in a `NEXT_PUBLIC_*` variable. Account deletion needs the service role key. Portfolio view counting needs `VIEW_HASH_SECRET`. Live AI uses Vercel AI Gateway. Local live calls need `AI_GATEWAY_API_KEY`. The demo works without any AI key.
 
 ## Quality checks
 
@@ -75,4 +74,4 @@ npm test
 npm run build
 ```
 
-GitHub Actions runs lint, typecheck, unit tests, and build on Node 20 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.
+GitHub Actions runs lint, typecheck, tests, and build on Node 22 with `npm ci`. There is no browser test suite yet. Auth, RLS, and publishing still need a configured Supabase project.
