@@ -1,4 +1,5 @@
 import { DEMO_SAMPLE_PROFILE, normalizeProfile, normalizeResume } from "@/lib/ai/profile";
+import { demoResumeDocument as sampleResumeDocument } from "@/lib/demo-content";
 import type { CareerProfile, ResumeDocument } from "@/lib/ai/types";
 
 function readJson<T>(key: string, fallback: T): T {
@@ -37,8 +38,8 @@ export type DemoResume = {
 export function readDemoResumes(): DemoResume[] {
   if (typeof window === "undefined") return [];
   return readJson<DemoResume[]>("nexfolio-demo-resumes", [
-    { id: 101, name: "Software Engineer", role: "Junior Software Engineer" },
-    { id: 102, name: "Internship Resume", role: "Software Engineering Intern" },
+    { id: 101, name: "Software Engineer", role: "Junior Software Engineer", document: sampleResumeDocument, profileSnapshot: sampleResumeDocument.profileSnapshot },
+    { id: 102, name: "Internship Resume", role: "Software Engineering Intern", document: { ...sampleResumeDocument, sections: ["Professional summary", "Education", "Skills", "Projects"] }, profileSnapshot: sampleResumeDocument.profileSnapshot },
   ]);
 }
 

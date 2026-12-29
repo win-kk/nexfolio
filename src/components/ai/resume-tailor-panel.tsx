@@ -127,14 +127,20 @@ export function ResumeTailorPanel() {
         if (!user) throw new Error("Your session expired. Sign in again.");
         const current = selected.raw && typeof selected.raw === "object" ? selected.raw as Record<string, unknown> : {};
         const profile = current.profile && typeof current.profile === "object" ? current.profile as Record<string, unknown> : {};
+        const currentExperiences = Array.isArray(current.experiences) ? current.experiences as Record<string, unknown>[] : [];
+        const currentProjects = Array.isArray(current.projects) ? current.projects as Record<string, unknown>[] : [];
         const nextContent = {
           ...current,
           profile: { ...profile, summary: nextDocument.summary },
-          experiences: nextDocument.experiences.map((item) => ({
+          experiences: nextDocument.experiences.map((item, index) => ({
+            ...(currentExperiences[index] ?? {}),
             role: item.role, company: item.company, location: item.location,
             start_date: item.startDate, end_date: item.endDate, description: item.description,
           })),
-          projects: nextDocument.projects.map((item) => ({ title: item.title, description: item.description })),
+          projects: nextDocument.projects.map((item, index) => ({
+            ...(currentProjects[index] ?? {}),
+            title: item.title, description: item.description,
+          })),
         };
         const { error: saveError } = await supabase.from("resumes").update({ content: nextContent }).eq("id", selected.id).eq("user_id", user.id);
         if (saveError) throw saveError;
@@ -150,8 +156,20 @@ export function ResumeTailorPanel() {
             document: {
               ...current,
               profile: { ...profile, summary: nextDocument.summary },
-              experiences: nextDocument.experiences,
-              projects: nextDocument.projects,
+              experiences: nextDocument.experiences.map((experience, index) => ({
+                ...((Array.isArray(current.experiences) ? current.experiences[index] : {}) as Record<string, unknown>),
+                role: experience.role,
+                company: experience.company,
+                location: experience.location,
+                start_date: experience.startDate,
+                end_date: experience.endDate,
+                description: experience.description,
+              })),
+              projects: nextDocument.projects.map((project, index) => ({
+                ...((Array.isArray(current.projects) ? current.projects[index] : {}) as Record<string, unknown>),
+                title: project.title,
+                description: project.description,
+              })),
             },
           };
         });
@@ -193,7 +211,7 @@ export function ResumeTailorPanel() {
         {result && !result.refused && result.edits.length === 0 ? <p className="mt-4 text-sm text-muted">No grounded edits were suggested for this resume.</p> : null}
         <div className="mt-4 space-y-4">
           {result?.edits.map((edit) => (
-            <article key={edit.id} className="rounded-[16px] border-[1.5px] border-ink p-4">
+            <article key={edit.id} className="rounded-[10px] border border-hairline bg-white p-4">
               <p className="text-label font-bold uppercase tracking-[0.12em] text-muted">{edit.target}</p>
               <p className="mt-2 text-sm leading-6"><span className="font-bold">Current: </span>{edit.original}</p>
               <p className="mt-2 text-sm leading-6"><span className="font-bold">Suggested: </span>{edit.suggested}</p>
