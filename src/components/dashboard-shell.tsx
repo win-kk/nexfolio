@@ -62,7 +62,7 @@ export default function DashboardShell({ children, configured, demo, email, name
     const active = isActive(href, exact);
     if (locked) {
       return (
-        <div key={href} aria-disabled="true" title="Complete your profile to unlock" className="flex min-h-9 items-center gap-3 rounded-md px-2.5 py-2 text-sm text-muted">
+        <div key={href} aria-disabled="true" title="Complete your profile to unlock" className="flex min-h-11 items-center gap-3 rounded-md px-2.5 py-2 text-sm text-muted">
           <Icon size={16} />
           {label}
           <span className="ml-auto inline-flex items-center gap-1 rounded-pill border border-hairline bg-paper px-2 py-0.5 text-label">
@@ -76,7 +76,7 @@ export default function DashboardShell({ children, configured, demo, email, name
         key={href}
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-9 items-center gap-3 rounded-md px-2.5 py-2 text-sm transition ${active ? "bg-surface font-medium text-ink shadow-[inset_2px_0_0_#B4502F,0_0_0_1px_#D9D1C3]" : "text-ink-2 hover:bg-paper-2"}`}
+        className={`flex min-h-11 items-center gap-3 rounded-md px-2.5 py-2 text-sm transition-colors duration-150 ${active ? "bg-surface font-medium text-ink shadow-[inset_2px_0_0_#B4502F,0_0_0_1px_#D9D1C3]" : "text-ink-2 hover:bg-paper-2"}`}
       >
         <Icon size={16} className={active ? "text-accent" : "text-muted"} />
         {label}
@@ -144,7 +144,7 @@ export default function DashboardShell({ children, configured, demo, email, name
                 )}
                 <button
                   type="button"
-                  className="grid h-10 w-10 place-items-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
+                  className="grid h-11 w-11 place-items-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
                   aria-expanded={menuOpen}
                   aria-controls="workspace-menu"
                   aria-label={menuOpen ? "Close workspace menu" : "Open workspace menu"}

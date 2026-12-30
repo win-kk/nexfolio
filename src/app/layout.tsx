@@ -19,15 +19,6 @@ const display = Instrument_Serif({
   preload: true,
 });
 
-const resume = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-resume",
-  display: "swap",
-  preload: false,
-});
-
 const mono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
@@ -75,7 +66,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} ${resume.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
       <body className="bg-paper font-sans text-ink antialiased">
         <a className="skip-link" href="#main">Skip to content</a>
         {children}

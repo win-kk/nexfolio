@@ -3,6 +3,17 @@
 @tailwind utilities;
 
 :root {
+  /* Shared layout rhythm: keep editorial pages spacious and workspace controls predictable. */
+  --nx-space-1: 0.25rem;
+  --nx-space-2: 0.5rem;
+  --nx-space-3: 0.75rem;
+  --nx-space-4: 1rem;
+  --nx-space-6: 1.5rem;
+  --nx-space-8: 2rem;
+  --font-resume: var(--font-display);
+  --nx-border-width: 1px;
+  --nx-radius-control: 4px;
+  --nx-radius-pill: 999px;
   color-scheme: light;
   --nx-ink: #1b1916;
   --nx-ink-2: #45403a;
@@ -21,7 +32,15 @@
   --nx-rule-strong: #1b1916;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { min-width: 320px; }
+img, video, canvas, svg { max-width: 100%; }
+a { text-underline-offset: 0.18em; }
+:where(h1,h2,h3,p,li,dd,dt) { overflow-wrap: anywhere; }
+:where(input,textarea,select,button) { font: inherit; }
+:where(input,textarea,select) { accent-color: var(--nx-accent-ink); }
+:where(textarea) { resize: vertical; }
+:where([id]) { scroll-margin-top: 5.5rem; }
 body {
   margin: 0;
   background: var(--nx-paper);
@@ -52,6 +71,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   box-shadow: 10px 10px 0 var(--nx-paper-2), 10px 10px 0 1px var(--nx-hairline);
 }
 
+@media (max-width: 640px) {
+  /* Comfortable touch targets without changing the established desktop geometry. */
+  :where(button,[role="button"],summary) { min-height: 44px; }
+  :where(input,select) { min-height: 44px; }
+  :where(textarea) { min-height: 104px; }
+  .folio { letter-spacing: 0.11em; }
+  .nx-plate { max-width: calc(100% - 6px); }
+}
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
