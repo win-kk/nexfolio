@@ -26,11 +26,11 @@ export default async function UpdatePasswordPage({ searchParams }: PageProps) {
       title="Choose a new password."
       body="After you save it, you’ll land back in your career workspace."
     >
-      <Link href="/login" className="inline-flex items-center text-sm font-bold text-muted hover:text-ink">
+      <Link href="/login" className="inline-flex items-center text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft size={14} className="mr-2" /> Back to sign in
       </Link>
       <div className="mt-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Update password</h2>
+        <h2 className="font-display text-3xl tracking-tight text-ink">Update password</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Use at least 8 characters.</p>
       </div>
       <div className="mt-5 space-y-3">

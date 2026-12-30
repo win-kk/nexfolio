@@ -34,7 +34,7 @@ export default async function PrivateResumePrintPage({ params }: PageProps) {
   return (
     <main id="main" className="min-h-screen bg-canvas px-4 py-8 print:bg-white print:px-0 print:py-0">
       <div className="mx-auto max-w-[850px] print:hidden"><PrintButton /></div>
-      <div className="mx-auto max-w-[850px] overflow-hidden rounded-[8px] border border-hairline bg-white print:max-w-none print:rounded-none print:border-0">
+      <div className="mx-auto max-w-[850px] overflow-hidden border border-ink bg-surface print:max-w-none print:border-0">
         <ResumeDocument
           document={content}
           template={resume.template || "Professional"}

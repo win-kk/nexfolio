@@ -8,7 +8,7 @@ export default function PrintButton() {
       type="button"
       data-testid="print-download"
       onClick={() => window.print()}
-      className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-[10px] border border-[#e6e2d8] bg-white px-4 py-2 text-sm font-medium text-[#171717] print:hidden"
+      className="mb-6 inline-flex min-h-10 items-center gap-2 rounded-pill border border-ink bg-transparent px-4 py-2 text-sm font-medium text-ink print:hidden"
     >
       <Printer size={14} /> Download PDF
     </button>

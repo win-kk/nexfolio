@@ -89,14 +89,14 @@ export function ResumeDocument({
   const avatar = publishedImageSrc(content.avatar_path || profile.avatar_path);
 
   return (
-    <article className={`resume-document ${templateClass[template] ?? templateClass.Professional} bg-white text-[#243044] ${compact ? "resume-document-compact p-6" : "px-7 py-9 sm:px-14 sm:py-12"}`}>
-      <header className="border-b-2 pb-5">
+    <article className={`resume-document ${templateClass[template] ?? templateClass.Professional} bg-surface text-ink ${compact ? "resume-document-compact p-6" : "px-7 py-9 sm:px-14 sm:py-12"}`}>
+      <header className="border-b pb-5">
         {avatar ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={avatar} alt="" className={`mb-4 rounded-full object-cover ${compact ? "h-12 w-12" : "h-16 w-16"}`} />
         ) : null}
-        <h1 className={`font-resume font-semibold tracking-tight ${compact ? "text-2xl" : "text-3xl sm:text-4xl"}`}>{fullName}</h1>
-        {headline ? <p className="mt-2 text-sm font-semibold text-muted">{headline}</p> : null}
+        <h1 className={`font-resume tracking-tight ${compact ? "text-2xl" : "text-3xl sm:text-4xl"}`}>{fullName}</h1>
+        {headline ? <p className="mt-2 text-sm text-muted">{headline}</p> : null}
         {includeContact ? (
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
             {profile.email ? <span>{profile.email}</span> : null}
@@ -108,19 +108,19 @@ export function ResumeDocument({
 
       {(sections.includes("Professional summary") || sections.includes("Profile")) && summary ? (
         <section className="mt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.16em]">Profile</h2>
+          <h2 className="folio text-accent-ink">Profile</h2>
           <p className="mt-3 whitespace-pre-line text-sm leading-7">{summary}</p>
         </section>
       ) : null}
 
       {sections.some((section) => ["Experience", "Work experience"].includes(section)) && experiences.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.16em]">Experience</h2>
+          <h2 className="folio text-accent-ink">Experience</h2>
           <div className="mt-3 space-y-4">
             {experiences.map((item, index) => (
               <div key={item.id ?? index}>
                 <div className="flex flex-wrap justify-between gap-2">
-                  <h3 className="text-sm font-bold">{item.role}</h3>
+                  <h3 className="text-sm font-medium">{item.role}</h3>
                   <span className="text-xs text-muted">{[item.start_date, item.end_date].filter(Boolean).join(" – ")}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{item.company}{item.location ? ` · ${item.location}` : ""}</p>
@@ -133,12 +133,12 @@ export function ResumeDocument({
 
       {sections.includes("Education") && education.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.16em]">Education</h2>
+          <h2 className="folio text-accent-ink">Education</h2>
           <div className="mt-3 space-y-3">
             {education.map((item, index) => (
               <div key={item.id ?? index}>
                 <div className="flex flex-wrap justify-between gap-2">
-                  <h3 className="text-sm font-bold">{item.school}</h3>
+                  <h3 className="text-sm font-medium">{item.school}</h3>
                   <span className="text-xs text-muted">{[item.start_date, item.end_date].filter(Boolean).join(" – ")}</span>
                 </div>
                 <p className="mt-1 text-sm text-muted">{[item.degree, item.field].filter(Boolean).join(" · ")}</p>
@@ -150,14 +150,14 @@ export function ResumeDocument({
 
       {sections.includes("Skills") && skills.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.16em]">Skills</h2>
+          <h2 className="folio text-accent-ink">Skills</h2>
           <p className="mt-3 text-sm leading-6">{skills.join(" · ")}</p>
         </section>
       ) : null}
 
       {sections.includes("Projects") && projects.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.16em]">Projects</h2>
+          <h2 className="folio text-accent-ink">Projects</h2>
           <div className="mt-3 space-y-3">
             {projects.map((item, index) => {
               const href = safeExternalUrl(item.project_url);
@@ -168,7 +168,7 @@ export function ResumeDocument({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={image} alt="" className="mb-2 h-28 w-full max-w-sm rounded object-cover" />
                   ) : null}
-                  <h3 className="text-sm font-bold">{item.title}</h3>
+                  <h3 className="text-sm font-medium">{item.title}</h3>
                   {item.description ? <p className="mt-1 text-sm leading-6">{item.description}</p> : null}
                   {href ? <a href={href} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-sm underline">View project</a> : null}
                 </div>

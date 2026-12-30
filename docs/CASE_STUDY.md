@@ -22,13 +22,13 @@ Recruiters, teams, and hiring workflows are out of scope. The public demo person
 - Career data is private by default. Public pages may read only published snapshots.
 - AI must stay grounded in the saved profile. Invented employers, degrees, dates, or metrics are refused.
 - No custom SMTP at launch, so confirmation email could not be the signup gate.
-- Recruiter-facing pages stay visually quiet. Marketing can stay loud.
+- The product keeps one visual identity. Public pages stay readable for recruiters without looking like a different brand.
 
 ## Key decisions and tradeoffs
 
 **Snapshot publishing.** Editors write private `resumes.content` and `website_publications.draft_content`. Publish copies a sanitized snapshot to `public_content` or `published_snapshot`. A database trigger rewrites resume snapshots so the browser cannot publish unsanitized JSON. Unpublish clears the public row. Tradeoff: public pages can lag the editor until publish, except portfolio profile fields, which a later trigger syncs into the live snapshot.
 
-**Three-tier design system.** Marketing (`/`, auth) uses cream paper, serif display type, and hard shadows. The workspace uses hairline borders and quiet chrome. Public `/p` and `/r` pages are recruiter-neutral, with Minimal, Modern, and Dark themes. Tradeoff: three visual languages to maintain, in exchange for a workspace that does not look like a landing page.
+**Refined Editorial design system.** Three directions were explored: a louder marketing refresh, a denser product UI, and Refined Editorial. Editorial won because it is memorable but serious: paper, ink, hairline rules, Instrument Serif headlines, and a single terracotta accent. Marketing, the workspace, and public `/p` `/r` pages share that identity. Public themes are Editorial (default), Modern sans, and Dark ink. Tradeoff: less neon distinctiveness than the earlier cream/hot-pink marketing tier, in exchange for one system a recruiter and a signed-in user both recognize.
 
 **Vercel AI Gateway.** Live job match and resume tailoring run on the server through Gateway (`google/gemini-3.5-flash-lite`). The browser talks only to `/api/ai/*`. Local live calls need `AI_GATEWAY_API_KEY`; Vercel uses OIDC. The signed-out demo returns canned responses and never calls a provider. Tradeoff: Gateway ties live AI to Vercel, which is acceptable for this deploy.
 
@@ -45,7 +45,7 @@ The fix sequence:
 1. One schema series, one middleware file, lockfile, typecheck, and CI.
 2. Date-safe profile save and publication privacy: contact opt-in, column grants, portfolio sync.
 3. Auth entry points, `/demo` cookie, and a dashboard that is no longer an open demo on configured deploys.
-4. Three-tier UI, shared resume and portfolio renderers, SEO, security headers.
+4. Shared resume and portfolio renderers, SEO, security headers. A later pass replaced the three-tier UI with Refined Editorial.
 5. Grounded AI on Gateway, with quotas and a stored eval.
 6. Media, vanity slugs, export/delete, view counts, Playwright, and Lighthouse baselines.
 
@@ -61,7 +61,7 @@ Lighthouse 12.8.2 on a local production build with no Supabase credentials (`doc
 | `/p/demo` | 98 | 95 | 100 | 100 |
 | `/r/demo` | 97 | 95 | 100 | 100 |
 
-Shared First Load JS is 103 kB. Accessibility stays at 95 because of brand-pink contrast and public-page date color.
+Shared First Load JS is 103 kB. The earlier Lighthouse accessibility score of 95 reflected brand-pink contrast; the Editorial tokens use accent-ink for small terracotta text so those pairs meet WCAG AA.
 
 Automated checks on `main`:
 
@@ -76,5 +76,5 @@ CI runs lint, typecheck, unit tests, build, and the Playwright demo suite on Nod
 - Public career pages should read snapshots, not live profile tables. RLS plus column grants is the real boundary.
 - A configured deploy and a demo deploy need different dashboard rules. A labeled `/demo` path keeps both honest.
 - AI that can invent a metric is worse than no AI. Schema validation, post-filters, empty-profile refusal, and a stored eval made the assistant shippable.
-- Design tiers kept the marketing site distinctive without forcing neo-brutalist chrome onto a recruiter’s resume view.
+- A single editorial system kept the product memorable without forcing a loud marketing skin onto the workspace or a recruiter’s resume view.
 - Docs drift quickly. README, roadmap, and setup notes have to be updated in the same change as the product, or a reviewer cannot tell what is true.

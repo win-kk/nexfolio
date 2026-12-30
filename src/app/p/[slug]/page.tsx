@@ -39,7 +39,7 @@ export default async function PublicPortfolioPage({ params }: PageProps) {
     if (slug !== "demo") notFound();
     return (
       <main id="main" className="min-h-screen">
-        <PortfolioDocument content={demoPortfolioContent} theme="modern" />
+        <PortfolioDocument content={demoPortfolioContent} theme="editorial" />
       </main>
     );
   }

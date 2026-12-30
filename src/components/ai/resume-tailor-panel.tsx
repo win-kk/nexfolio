@@ -217,8 +217,8 @@ export function ResumeTailorPanel() {
         {result && !result.refused && result.edits.length === 0 ? <p className="mt-4 text-sm text-muted">No grounded edits were suggested for this resume.</p> : null}
         <div className="mt-4 space-y-4">
           {result?.edits.map((edit) => (
-            <article key={edit.id} className="rounded-[10px] border border-hairline bg-white p-4">
-              <p className="text-label font-bold uppercase tracking-[0.12em] text-muted">{edit.target}</p>
+            <article key={edit.id} className="rounded-sheet border border-hairline bg-surface p-4">
+              <p className="folio text-muted tracking-[0.12em] text-muted">{edit.target}</p>
               <p className="mt-2 text-sm leading-6"><span className="font-bold">Current: </span>{edit.original}</p>
               <p className="mt-2 text-sm leading-6"><span className="font-bold">Suggested: </span>{edit.suggested}</p>
               <p className="mt-2 text-sm text-muted">{edit.reason}</p>

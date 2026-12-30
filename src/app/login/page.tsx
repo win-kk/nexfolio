@@ -26,11 +26,11 @@ export default async function LoginPage({ searchParams }: PageProps) {
       title="Everything you’ve built. Ready for what’s next."
       body="One career profile, multiple tailored resumes, and a portfolio that grows with you."
     >
-      <Link href="/" className="inline-flex items-center text-sm font-bold text-muted hover:text-ink">
+      <Link href="/" className="inline-flex items-center text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft size={14} className="mr-2" /> Back to home
       </Link>
       <div className="mt-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Welcome back</h2>
+        <h2 className="font-display text-3xl tracking-tight text-ink">Welcome back</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Sign in to continue building your career.</p>
       </div>
       <div className="mt-5 space-y-3">
@@ -46,7 +46,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
         <Input label="Email address" name="email" type="email" autoComplete="email" required placeholder="you@example.com" disabled={!configured} />
         <Input label="Password" name="password" type="password" autoComplete="current-password" required placeholder="Your password" disabled={!configured} />
         <div className="flex justify-end">
-          <Link href="/forgot-password" className="text-sm font-bold text-ink underline decoration-2 underline-offset-4">
+          <Link href="/forgot-password" className="text-sm font-medium text-ink underline decoration-1 underline-offset-4">
             Forgot password?
           </Link>
         </div>
@@ -55,8 +55,8 @@ export default async function LoginPage({ searchParams }: PageProps) {
         </Button>
       </form>
       <div className="relative my-5 text-center">
-        <span className="relative z-10 bg-surface px-3 text-label font-bold uppercase tracking-wider text-muted">or</span>
-        <div className="absolute inset-x-0 top-1/2 border-t border-ink/15" />
+        <span className="folio relative z-10 bg-surface px-3 text-muted">or</span>
+        <div className="absolute inset-x-0 top-1/2 border-t border-hairline" />
       </div>
       <form action={signInWithGoogle}>
         <Button variant="secondary" disabled={!configured} className="w-full">
@@ -65,7 +65,7 @@ export default async function LoginPage({ searchParams }: PageProps) {
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         New to Nexfolio?{" "}
-        <Link href="/signup" className="font-bold text-ink underline decoration-2 underline-offset-4">
+        <Link href="/signup" className="font-medium text-ink underline decoration-1 underline-offset-4">
           Create an account
         </Link>
       </p>

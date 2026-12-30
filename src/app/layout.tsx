@@ -1,25 +1,37 @@
 import type { Metadata } from "next";
-import { Fraunces, Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, getAppUrl } from "@/lib/site";
 import "./globals.css";
 
-const sans = Source_Sans_3({
+const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
   preload: true,
 });
 
-const display = Fraunces({
+const display = Instrument_Serif({
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-display",
   display: "swap",
   preload: true,
 });
 
-const resume = Source_Serif_4({
+const resume = Instrument_Serif({
   subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-resume",
+  display: "swap",
+  preload: false,
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
   display: "swap",
   preload: false,
 });
@@ -63,7 +75,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} ${resume.variable}`}>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${resume.variable} ${mono.variable}`}>
       <body className="bg-paper font-sans text-ink antialiased">
         <a className="skip-link" href="#main">Skip to content</a>
         {children}

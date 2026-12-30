@@ -26,11 +26,11 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps) {
       title="We’ll send a reset link to your email."
       body="Use the link to choose a new password. Your career data stays in your account."
     >
-      <Link href="/login" className="inline-flex items-center text-sm font-bold text-muted hover:text-ink">
+      <Link href="/login" className="inline-flex items-center text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft size={14} className="mr-2" /> Back to sign in
       </Link>
       <div className="mt-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Reset your password</h2>
+        <h2 className="font-display text-3xl tracking-tight text-ink">Reset your password</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Enter the email you use for Nexfolio.</p>
       </div>
       <div className="mt-5 space-y-3">

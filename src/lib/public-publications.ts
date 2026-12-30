@@ -23,7 +23,7 @@ export type PublicResumeRecord = {
 
 const DEMO_PORTFOLIO: PublicPortfolioRecord = {
   title: "Alex Morgan",
-  theme: "modern",
+  theme: "editorial",
   visibility: "public",
   slug: "demo",
   updated_at: "2026-12-21T00:00:00.000Z",
@@ -32,7 +32,7 @@ const DEMO_PORTFOLIO: PublicPortfolioRecord = {
     headline: "Software Engineering Student & Full-stack Developer",
     about:
       "I build useful web products for students and small teams. My work sits across frontend and backend: typed React interfaces, SQL-backed APIs, and pages that stay readable on a phone.",
-    theme: "modern",
+    theme: "editorial",
     enabled: ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"],
     showFooter: true,
     projects: [

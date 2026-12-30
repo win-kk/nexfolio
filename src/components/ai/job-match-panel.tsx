@@ -105,7 +105,7 @@ export function JobMatchPanel() {
                 <h3 className="text-sm font-bold">Matched skills</h3>
                 <div className="mt-2 space-y-2">
                   {(view.matchedSkills ?? []).length ? (view.matchedSkills ?? []).map((item) => (
-                    <div key={item.skill} className="rounded-[10px] border border-hairline bg-white px-3 py-2">
+                    <div key={item.skill} className="rounded-sheet border border-hairline bg-surface px-3 py-2">
                       <p className="text-sm font-bold">{item.skill}</p>
                       <p className="mt-1 text-sm text-muted">{item.evidence}</p>
                     </div>

@@ -4,7 +4,6 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { useUiTier } from "@/components/ui/tier";
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -25,8 +24,6 @@ export function Dialog({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
-  const tier = useUiTier();
-  const app = tier === "app";
 
   useEffect(() => {
     if (!open) return;
@@ -83,19 +80,18 @@ export function Dialog({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto bg-white p-5 outline-none",
-          app ? "rounded-[12px] border border-hairline shadow-overlay" : "rounded-[22px] border-2 border-ink bg-surface shadow-hard-lg",
+          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-sheet border border-hairline bg-surface p-5 shadow-overlay outline-none",
           className,
         )}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className={cn("font-semibold tracking-tight text-ink", app ? "text-lg" : "font-display text-2xl")}>
+          <h2 id={titleId} className="font-display text-2xl tracking-tight text-ink">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className={cn("grid h-10 w-10 place-items-center text-ink", app ? "rounded-[10px] border border-hairline bg-white" : "rounded-pill border-2 border-ink bg-surface")}
+            className="grid h-10 w-10 place-items-center rounded-pill border border-hairline bg-paper text-ink"
             aria-label="Close"
           >
             <X size={16} />
