@@ -43,4 +43,22 @@ test.describe("landing", () => {
     await mobileNav.getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/login/);
   });
+
+  test("stays usable without horizontal overflow on narrow phones", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "mobile", "Narrow-phone checks run in the mobile project.");
+    for (const width of [320, 360, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto("/");
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+      }));
+      expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport);
+      await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
+      await page.getByRole("button", { name: "Close menu" }).click();
+    }
+  });
+
 });
