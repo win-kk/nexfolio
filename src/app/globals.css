@@ -10,6 +10,7 @@
   --nx-space-4: 1rem;
   --nx-space-6: 1.5rem;
   --nx-space-8: 2rem;
+  --font-resume: var(--font-display);
   --nx-border-width: 1px;
   --nx-radius-control: 4px;
   --nx-radius-pill: 999px;
