@@ -144,7 +144,7 @@ export default function DashboardShell({ children, configured, demo, email, name
                 )}
                 <button
                   type="button"
-                  className="grid h-10 w-10 place-items-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
+                  className="grid h-11 w-11 place-items-center rounded-md border border-hairline bg-surface text-ink lg:hidden"
                   aria-expanded={menuOpen}
                   aria-controls="workspace-menu"
                   aria-label={menuOpen ? "Close workspace menu" : "Open workspace menu"}
