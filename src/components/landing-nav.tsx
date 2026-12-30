@@ -60,7 +60,7 @@ export function LandingNav() {
           </ButtonLink>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-pill border border-hairline bg-surface"
+            className="grid h-11 w-11 place-items-center rounded-pill border border-hairline bg-surface"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -76,7 +76,7 @@ export function LandingNav() {
                 <a
                   key={link.href}
                   href={link.href}
-                  className="rounded-sheet px-3 py-3 text-sm font-medium hover:bg-paper"
+                  className="min-h-11 rounded-sheet px-3 py-3 text-sm font-medium hover:bg-paper"
                   onClick={() => setOpen(false)}
                 >
                   {link.label}
