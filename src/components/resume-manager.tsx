@@ -449,20 +449,20 @@ export default function ResumeManager() {
   }
 
   if (accountLoading) return <Alert>Loading your saved resumes…</Alert>;
-  if (!profileCreated) return <Card className="mx-auto max-w-2xl p-7 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-[16px] border border-hairline bg-canvas"><LockKeyhole size={21}/></span><h1 className="mt-4 font-display text-3xl font-semibold">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><ButtonLink href="/dashboard/profile" className="mt-5">Complete your profile <ArrowUpRight size={14}/></ButtonLink></Card>;
+  if (!profileCreated) return <Card className="mx-auto max-w-2xl p-7 text-center"><span className="mx-auto grid h-12 w-12 place-items-center rounded-sheet border border-hairline bg-paper"><LockKeyhole size={21}/></span><h1 className="mt-4 font-display text-3xl">Your resumes are next.</h1><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">Complete the essential details in your master profile first. Then you can create multiple tailored resumes from it.</p><ButtonLink href="/dashboard/profile" className="mt-5">Complete your profile <ArrowUpRight size={14}/></ButtonLink></Card>;
 
   const selectedResume = resumes.find((item) => item.id === selectedResumeId);
   const dialogOpen = Boolean(preview);
 
   return <div className="space-y-7">
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-label font-bold uppercase tracking-[.16em] text-muted">Resume studio</p><h1 className="mt-2 font-display text-4xl font-semibold">Your resumes</h1><p className="mt-2 text-sm text-muted">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=resumes" variant="secondary"><Eye size={14}/> Career assistant</ButtonLink><Button data-testid="resume-create" onClick={()=>{setCreating(true);setNotice("");}}><Plus size={15}/> Create a resume</Button></div></header>
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="folio text-muted tracking-[.16em] text-muted">Resume studio</p><h1 className="mt-2 font-display text-4xl">Your resumes</h1><p className="mt-2 text-sm text-muted">Keep a tailored resume for every opportunity. Each one stays independent from your master profile.</p></div><div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/assistant?from=resumes" variant="secondary"><Eye size={14}/> Career assistant</ButtonLink><Button data-testid="resume-create" onClick={()=>{setCreating(true);setNotice("");}}><Plus size={15}/> Create a resume</Button></div></header>
     {accountError ? <Alert tone="danger">{accountError}</Alert> : null}
     {notice ? <Alert tone="success">{notice}</Alert> : null}
     <section>
       <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Saved resumes</h2><span className="text-sm font-bold text-muted">{resumes.length} saved</span></div>
       {resumes.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{resumes.map((resume)=><Card key={resume.id} className="relative overflow-visible">
-        <div className="bg-canvas p-4">
-          <div inert aria-hidden="true" className="pointer-events-none max-h-56 overflow-hidden rounded-[16px] border border-hairline bg-white">
+        <div className="bg-paper p-4">
+          <div inert aria-hidden="true" className="pointer-events-none max-h-56 overflow-hidden rounded-sheet border border-hairline bg-surface">
             <ResumeDocument document={resume.document ?? { ...demoResumeDocument, sections: resume.sections, profileSnapshot: resume.profileSnapshot }} template={resume.template} fallbackName={resume.name} fallbackRole={resume.role} compact showContact={false} />
           </div>
           <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold"><Eye size={14}/> Preview {resume.template}</span>
@@ -478,27 +478,27 @@ export default function ResumeManager() {
           <Button variant="secondary" size="sm" className="after:absolute after:inset-0 after:content-['']" onClick={()=>{setSelectedResumeId(resume.id);setPreview(resume.template);}}>Preview</Button>
           <div className="relative z-10" data-resume-menu>
             <Button variant="secondary" size="sm" aria-expanded={menuId===resume.id} aria-haspopup="menu" onClick={()=>setMenuId(menuId===resume.id?null:resume.id)}><MoreHorizontal size={16}/> Actions</Button>
-            {menuId===resume.id ? <div role="menu" className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-[12px] border border-hairline bg-white p-2 shadow-overlay">
-              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
-              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
-              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
-              {accountMode ? <Link role="menuitem" href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Export PDF</Link> : null}
-              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold hover:bg-canvas" onClick={()=>toggleResumePublication(resume)}>{resume.isPublic ? "Unpublish" : "Publish"}</button>
-              {resume.isPublic && resume.slug ? <Link role="menuitem" href={`/r/${resume.slug}`} target="_blank" className="block rounded-[10px] px-3 py-2 text-sm font-bold hover:bg-canvas">Open public link</Link> : null}
-              <button role="menuitem" className="block w-full rounded-[10px] px-3 py-2 text-left text-sm font-bold text-danger hover:bg-canvas" onClick={()=>deleteResume(resume.id)}><Trash2 size={12} className="mr-1 inline"/> Delete</button>
+            {menuId===resume.id ? <div role="menu" className="absolute bottom-full right-0 z-30 mb-2 w-52 rounded-sheet border border-hairline bg-surface p-2 shadow-overlay">
+              <button role="menuitem" className="block w-full rounded-sheet px-3 py-2 text-left text-sm font-bold hover:bg-paper" onClick={()=>beginResumeContentEdit(resume)}>Edit content</button>
+              <button role="menuitem" className="block w-full rounded-sheet px-3 py-2 text-left text-sm font-bold hover:bg-paper" onClick={()=>duplicateResume(resume)}><Copy size={12} className="mr-1 inline"/> Duplicate</button>
+              <button role="menuitem" className="block w-full rounded-sheet px-3 py-2 text-left text-sm font-bold hover:bg-paper" onClick={()=>updateFromProfile(resume.id)}>Update from profile</button>
+              {accountMode ? <Link role="menuitem" href={`/dashboard/resumes/${resume.id}/print`} target="_blank" className="block rounded-sheet px-3 py-2 text-sm font-bold hover:bg-paper">Export PDF</Link> : null}
+              <button role="menuitem" className="block w-full rounded-sheet px-3 py-2 text-left text-sm font-bold hover:bg-paper" onClick={()=>toggleResumePublication(resume)}>{resume.isPublic ? "Unpublish" : "Publish"}</button>
+              {resume.isPublic && resume.slug ? <Link role="menuitem" href={`/r/${resume.slug}`} target="_blank" className="block rounded-sheet px-3 py-2 text-sm font-bold hover:bg-paper">Open public link</Link> : null}
+              <button role="menuitem" className="block w-full rounded-sheet px-3 py-2 text-left text-sm font-bold text-danger hover:bg-paper" onClick={()=>deleteResume(resume.id)}><Trash2 size={12} className="mr-1 inline"/> Delete</button>
             </div> : null}
           </div>
         </div>
       </Card>)}</div> : <Card className="p-10 text-center"><FileText size={26} className="mx-auto text-muted"/><p className="mt-3 text-sm font-bold">No resumes yet</p><p className="mt-1 text-sm text-muted">Create your first tailored resume from a template.</p></Card>}
     </section>
-    {creating ? <div ref={pickerRef}><Card className="p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="text-label font-bold uppercase tracking-[.14em] text-muted">New resume</p><h2 className="mt-1 text-lg font-semibold">Choose a template first.</h2><p className="mt-1 text-sm text-muted">Preview a design, then create a resume seeded with your master profile.</p></div><Button variant="ghost" size="sm" onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}}>Close</Button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-[16px] border border-hairline bg-white p-3 text-left "><p className="text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold"><Eye size={12}/> Preview</span></button>)}</div></Card></div> : null}
+    {creating ? <div ref={pickerRef}><Card className="p-5 sm:p-6"><div className="flex items-start justify-between gap-3"><div><p className="folio text-muted tracking-[.14em] text-muted">New resume</p><h2 className="mt-1 text-lg font-semibold">Choose a template first.</h2><p className="mt-1 text-sm text-muted">Preview a design, then create a resume seeded with your master profile.</p></div><Button variant="ghost" size="sm" onClick={()=>{setCreating(false);setPreview(null);setSelectedResumeId(null);}}>Close</Button></div><div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{templates.map((template)=><button key={template.name} onClick={()=>{setSelectedResumeId(null);setPreview(template.name);}} className="rounded-sheet border border-hairline bg-surface p-3 text-left "><p className="text-sm font-bold">{template.name}</p><p className="mt-1 text-sm leading-5 text-muted">{template.desc}</p><span className="mt-2 inline-flex items-center gap-1 text-sm font-bold"><Eye size={12}/> Preview</span></button>)}</div></Card></div> : null}
     <Alert>Profile edits never silently overwrite saved resumes. Use the profile as a starting point when creating a new resume.</Alert>
     <Dialog open={dialogOpen} onClose={closeDialog} title={editingContent ? "Edit resume content" : `${preview ?? "Resume"} preview`} className="max-w-3xl">
-      <div className="max-h-[65vh] overflow-y-auto rounded-[16px] bg-canvas p-4">
+      <div className="max-h-[65vh] overflow-y-auto rounded-sheet bg-paper p-4">
         {editingContent ? <div className="space-y-4">
           <section>
             <h3 className="text-sm font-bold">Sections in this resume</h3>
-            <div className="mt-3 flex flex-wrap gap-2">{resumeSectionOptions.map(({label,keys})=><label key={label} className="inline-flex items-center gap-2 rounded-[10px] border border-hairline px-3 py-2 text-sm font-bold"><input type="checkbox" checked={keys.some((key)=>draftSections.includes(key))} onChange={(event)=>{const checked=event.target.checked;setDraftSections((current)=>checked?[...current.filter((key)=>!keys.includes(key)),keys[0]]:current.filter((key)=>!keys.includes(key)));}} />{label}</label>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{resumeSectionOptions.map(({label,keys})=><label key={label} className="inline-flex items-center gap-2 rounded-sheet border border-hairline px-3 py-2 text-sm font-bold"><input type="checkbox" checked={keys.some((key)=>draftSections.includes(key))} onChange={(event)=>{const checked=event.target.checked;setDraftSections((current)=>checked?[...current.filter((key)=>!keys.includes(key)),keys[0]]:current.filter((key)=>!keys.includes(key)));}} />{label}</label>)}</div>
           </section>
           <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={draftIncludeContact} onChange={(event)=>setDraftIncludeContact(event.target.checked)} /> Include email, location, and website on the public resume</label>
           <Textarea label="Tailored professional summary" value={draftSummary} onChange={(event)=>setDraftSummary(event.target.value)} />

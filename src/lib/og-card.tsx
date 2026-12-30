@@ -13,40 +13,37 @@ export function OgCard({ eyebrow, title, subtitle }: OgCardProps) {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#FBF7EE",
-        color: "#171717",
+        background: "#F4EFE6",
+        color: "#1B1916",
         padding: "72px",
-        border: "16px solid #171717",
+        border: "1px solid #1B1916",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", fontSize: 28, fontWeight: 700, letterSpacing: -1 }}>
-          NEXFOLIO
-          <span style={{ color: "#F47BB5" }}>.</span>
+        <div style={{ display: "flex", fontSize: 36, fontWeight: 400, letterSpacing: -0.5 }}>
+          Nexfolio
         </div>
         <div
           style={{
             display: "flex",
-            background: "#F7D96B",
-            border: "3px solid #171717",
-            borderRadius: 999,
-            padding: "8px 18px",
-            fontSize: 22,
-            fontWeight: 700,
+            fontSize: 18,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: "#6B645C",
           }}
         >
           {eyebrow}
         </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ display: "flex", fontSize: 72, fontWeight: 650, lineHeight: 1.05, letterSpacing: -2 }}>
+        <div style={{ display: "flex", fontSize: 72, fontWeight: 400, lineHeight: 1.05, letterSpacing: -2 }}>
           {title}
         </div>
         {subtitle ? (
-          <div style={{ display: "flex", fontSize: 32, color: "#625D55", lineHeight: 1.3 }}>{subtitle}</div>
+          <div style={{ display: "flex", fontSize: 28, color: "#45403A", lineHeight: 1.3 }}>{subtitle}</div>
         ) : null}
       </div>
-      <div style={{ display: "flex", height: 10, width: 120, background: "#F47BB5", borderRadius: 999 }} />
+      <div style={{ display: "flex", height: 2, width: 80, background: "#B4502F" }} />
     </div>
   );
 }

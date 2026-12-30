@@ -9,19 +9,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "sm";
 
 const marketingVariants: Record<Variant, string> = {
-  primary:
-    "border-2 border-ink bg-accent text-ink shadow-hard hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_#171717]",
-  secondary:
-    "border-2 border-ink bg-surface text-ink shadow-hard hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_#171717]",
-  ghost: "border-2 border-transparent bg-transparent text-ink hover:bg-surface",
-  danger: "border-2 border-transparent bg-transparent text-danger hover:bg-[#f8e8e8]",
+  primary: "border border-transparent bg-accent text-surface hover:bg-accent-ink",
+  secondary: "border border-ink bg-transparent text-ink hover:bg-paper-2",
+  ghost: "border border-transparent bg-transparent text-ink-2 hover:bg-paper-2",
+  danger: "border border-transparent bg-transparent text-danger hover:bg-accent-tint",
 };
 
 const appVariants: Record<Variant, string> = {
-  primary: "border border-transparent bg-accent text-ink hover:bg-[#ee6aa8]",
-  secondary: "border border-hairline bg-white text-ink hover:bg-canvas",
-  ghost: "border border-transparent bg-transparent text-ink hover:bg-canvas",
-  danger: "border border-transparent bg-transparent text-danger hover:bg-[#f8e8e8]",
+  primary: "border border-transparent bg-ink text-paper hover:bg-ink-2",
+  secondary: "border border-ink bg-transparent text-ink hover:bg-paper-2",
+  ghost: "border border-transparent bg-transparent text-ink hover:bg-paper-2",
+  danger: "border border-transparent bg-transparent text-danger hover:bg-accent-tint",
 };
 
 const sizes: Record<Size, string> = {
@@ -42,8 +40,7 @@ export function buttonClass({
 } = {}) {
   const app = tier === "app";
   return cn(
-    "inline-flex items-center justify-center gap-2 font-bold transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-hairline disabled:bg-[#E7E2D8] disabled:text-ink disabled:shadow-none",
-    app ? "rounded-[10px]" : "rounded-pill",
+    "inline-flex items-center justify-center gap-2 rounded-pill font-medium transition disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-hairline disabled:bg-paper-2 disabled:text-ink disabled:shadow-none",
     (app ? appVariants : marketingVariants)[variant],
     sizes[size],
     className,

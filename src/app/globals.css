@@ -4,21 +4,21 @@
 
 :root {
   color-scheme: light;
-  --nx-ink: #171717;
-  --nx-paper: #fbf7ee;
-  --nx-white: #fffdf8;
-  --nx-pink: #f47bb5;
-  --nx-focus-app: #9b2c6b;
-  --nx-blue: #8cc9f5;
-  --nx-yellow: #f7d96b;
-  --nx-green: #a9d7a2;
-  --nx-purple: #c7b2ef;
-  --nx-muted: #625d55;
-  --nx-success: #2f6b38;
+  --nx-ink: #1b1916;
+  --nx-ink-2: #45403a;
+  --nx-paper: #f4efe6;
+  --nx-paper-2: #ebe4d7;
+  --nx-white: #fbf8f2;
+  --nx-accent: #b4502f;
+  --nx-accent-ink: #8e3d22;
+  --nx-accent-tint: #f3e2d8;
+  --nx-muted: #6b645c;
+  --nx-success: #3f6b45;
   --nx-danger: #9b2c2c;
-  --nx-focus: #7bbcf0;
-  --nx-hairline: #e6e2d8;
-  --nx-canvas: #f7f5f1;
+  --nx-focus: #8e3d22;
+  --nx-hairline: #d9d1c3;
+  --nx-canvas: #f4efe6;
+  --nx-rule-strong: #1b1916;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -27,39 +27,31 @@ body {
   background: var(--nx-paper);
   color: var(--nx-ink);
   font-family: var(--font-sans), "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
 }
-::selection { background: var(--nx-pink); color: var(--nx-ink); }
+::selection { background: var(--nx-accent-tint); color: var(--nx-ink); }
 button, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
-  outline: 3px solid var(--nx-focus);
+  outline: 2px solid var(--nx-focus);
   outline-offset: 3px;
 }
-[data-tier="app"] button:focus-visible,
-[data-tier="app"] a:focus-visible,
-[data-tier="app"] input:focus-visible,
-[data-tier="app"] textarea:focus-visible,
-[data-tier="app"] select:focus-visible,
-[data-tier="app"] summary:focus-visible {
-  outline-color: var(--nx-focus-app);
+
+.font-display { font-weight: 400; letter-spacing: -0.02em; }
+.nx-display { font-family: var(--font-display), "Times New Roman", serif; font-weight: 400; letter-spacing: -.02em; }
+.folio {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.nx-rule { border-color: var(--nx-hairline); }
+.nx-plate {
+  background: var(--nx-white);
+  border: 1px solid var(--nx-ink);
+  box-shadow: 10px 10px 0 var(--nx-paper-2), 10px 10px 0 1px var(--nx-hairline);
 }
 
-.nx-display { font-family: var(--font-display), "Iowan Old Style", serif; font-weight: 600; letter-spacing: -.04em; }
-.nx-outline { border: 2px solid var(--nx-ink); box-shadow: 5px 5px 0 var(--nx-ink); }
-.nx-outline-sm { border: 2px solid var(--nx-ink); box-shadow: 3px 3px 0 var(--nx-ink); }
-.nx-hover { transition: transform .18s ease, box-shadow .18s ease; }
-.nx-hover:hover { transform: translate(-2px,-3px); box-shadow: 8px 8px 0 var(--nx-ink); }
-.nx-button { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; border:2px solid var(--nx-ink); border-radius:999px; background:var(--nx-pink); color:var(--nx-ink); padding:.8rem 1.25rem; font-size:.82rem; font-weight:800; box-shadow:3px 3px 0 var(--nx-ink); transition:transform .18s ease,box-shadow .18s ease; }
-.nx-button:hover { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--nx-ink); }
-.nx-pill-nav { border:2px solid var(--nx-ink); border-radius:999px; background:var(--nx-white); box-shadow:3px 3px 0 var(--nx-ink); }
-.nx-card { border:2px solid var(--nx-ink); border-radius:22px; background:var(--nx-white); box-shadow:3px 3px 0 var(--nx-ink); }
-.nx-card-pink { background:var(--nx-pink); }
-.nx-card-blue { background:var(--nx-blue); }
-.nx-card-yellow { background:var(--nx-yellow); }
-.nx-card-green { background:var(--nx-green); }
-.nx-card-purple { background:var(--nx-purple); }
-.nx-chip { display:inline-flex; align-items:center; border:1.5px solid var(--nx-ink); border-radius:999px; padding:.35rem .7rem; background:var(--nx-white); font-size:.75rem; font-weight:800; }
-.nx-float { animation:nx-float 4s ease-in-out infinite; }
-@keyframes nx-float { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-7px) rotate(1deg)} }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
@@ -69,29 +61,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   left: 1rem;
   top: -3rem;
   z-index: 80;
-  border: 2px solid var(--nx-ink);
+  border: 1px solid var(--nx-ink);
   border-radius: 999px;
   background: var(--nx-white);
   padding: .6rem 1rem;
   font-size: .85rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 .skip-link:focus { top: 1rem; }
 
-.resume-document { border-top: 7px solid #243b53; font-family: var(--font-resume), Georgia, serif; }
-.resume-document > header { border-color: #243b53; }
-.resume-template-modern { border-top-color: #527b9b; }
-.resume-template-modern > header { border-color: #527b9b; }
-.resume-template-minimal { border-top: 2px solid #777; }
-.resume-template-minimal > header { border-color: #d5d5d5; }
-.resume-template-executive { border-top-color: #8b6b45; }
-.resume-template-executive > header { border-color: #8b6b45; }
+.resume-document { border-top: 1px solid var(--nx-ink); font-family: var(--font-resume), "Times New Roman", serif; color: var(--nx-ink); }
+.resume-document > header { border-color: var(--nx-ink); }
+.resume-template-modern { border-top-color: var(--nx-accent); font-family: var(--font-sans), "Segoe UI", sans-serif; }
+.resume-template-modern > header { border-color: var(--nx-hairline); }
+.resume-template-minimal { border-top: 1px solid var(--nx-hairline); }
+.resume-template-minimal > header { border-color: var(--nx-hairline); }
+.resume-template-executive { border-top-color: var(--nx-ink); }
+.resume-template-executive > header { border-color: var(--nx-ink); }
 @media print {
   .resume-document { break-inside: auto; }
   .resume-document section, .resume-document header { break-inside: avoid; }
 }
 
-.template-executive { border-top:7px solid #8b6b45; border-left:5px solid #e8dfd2; }
+.template-executive { border-top: 1px solid var(--nx-ink); }
 
 .resume-template-executive {
   display: grid;
@@ -108,4 +100,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 640px) {
   .resume-template-executive { grid-template-columns: minmax(0, 1fr); }
   .resume-template-executive > header { grid-column: auto; }
+  .nx-plate { box-shadow: 6px 6px 0 var(--nx-paper-2), 6px 6px 0 1px var(--nx-hairline); }
 }

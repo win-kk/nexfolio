@@ -26,11 +26,11 @@ export default async function SignupPage({ searchParams }: PageProps) {
       title="Your next opportunity starts here."
       body="Bring your experience, education, skills, and projects together. Then shape them for every opportunity."
     >
-      <Link href="/" className="inline-flex items-center text-sm font-bold text-muted hover:text-ink">
+      <Link href="/" className="inline-flex items-center text-sm font-medium text-muted hover:text-ink">
         <ArrowLeft size={14} className="mr-2" /> Back to home
       </Link>
       <div className="mt-6">
-        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Create your account</h2>
+        <h2 className="font-display text-3xl tracking-tight text-ink">Create your account</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Your career workspace starts with you.</p>
       </div>
       <div className="mt-5 space-y-3">
@@ -53,8 +53,8 @@ export default async function SignupPage({ searchParams }: PageProps) {
         </Button>
       </form>
       <div className="relative my-5 text-center">
-        <span className="relative z-10 bg-surface px-3 text-label font-bold uppercase tracking-wider text-muted">or</span>
-        <div className="absolute inset-x-0 top-1/2 border-t border-ink/15" />
+        <span className="folio relative z-10 bg-surface px-3 text-muted">or</span>
+        <div className="absolute inset-x-0 top-1/2 border-t border-hairline" />
       </div>
       <form action={signInWithGoogle}>
         <Button variant="secondary" disabled={!configured} className="w-full">
@@ -63,7 +63,7 @@ export default async function SignupPage({ searchParams }: PageProps) {
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         Already have an account?{" "}
-        <Link href="/login" className="font-bold text-ink underline decoration-2 underline-offset-4">
+        <Link href="/login" className="font-medium text-ink underline decoration-1 underline-offset-4">
           Sign in
         </Link>
       </p>

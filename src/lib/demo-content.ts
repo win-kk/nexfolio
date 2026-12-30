@@ -90,7 +90,7 @@ export const demoPortfolioContent = {
   headline: "Software Engineering Student & Full-stack Developer",
   about:
     "I build useful web products for students and small teams. My work sits across frontend and backend: typed React interfaces, SQL-backed APIs, and pages that stay readable on a phone. I care about accessible flows, maintainable code, and writing that a teammate can follow.",
-  theme: "modern",
+  theme: "editorial",
   enabled: ["About me", "Experience", "Education", "Skills", "Selected projects", "Certifications", "Contact"],
   showFooter: true,
   profile: {

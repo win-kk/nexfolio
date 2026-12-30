@@ -20,11 +20,11 @@ Captured with Playwright against the local app in demo mode.
 | --- | --- |
 | ![Resume preview](docs/screenshots/resume-preview.png) | ![Career assistant job match](docs/screenshots/assistant.png) |
 
-| Public portfolio, Modern | Dark theme preview |
+| Public portfolio, Editorial | Dark ink preview |
 | --- | --- |
-| ![Public portfolio in the Modern theme](docs/screenshots/portfolio-modern.png) | ![Portfolio visitor preview in the Dark theme](docs/screenshots/portfolio-dark.png) |
+| ![Public portfolio in the Editorial theme](docs/screenshots/portfolio-modern.png) | ![Portfolio visitor preview in the Dark ink theme](docs/screenshots/portfolio-dark.png) |
 
-![Portfolio theme picker with Minimal, Modern, and Dark](docs/screenshots/portfolio-themes.png)
+![Portfolio theme picker with Editorial, Modern, and Dark ink](docs/screenshots/portfolio-themes.png)
 
 ## Try it in 60 seconds
 
@@ -39,7 +39,7 @@ Demo edits stay in the browser (`localStorage`). They never write to the shared 
 
 - Master profile: experience, education, skills, projects, certifications, languages, links
 - Resume studio: four layouts, independent snapshots, print view, publish / unpublish
-- One-page portfolio: Minimal, Modern, and Dark themes, media, vanity slugs
+- One-page portfolio: Editorial, Modern, and Dark ink themes, media, vanity slugs
 - Public pages read published snapshots only. Resume contact is opt-in and off by default
 - Career assistant: profile-grounded job match and resume edits. Demo mode never calls a model
 - Account export, delete, password reset, Google sign-in
@@ -135,7 +135,7 @@ Never put `SUPABASE_SERVICE_ROLE_KEY`, `VIEW_HASH_SECRET`, or `AI_GATEWAY_API_KE
 | --- | --- |
 | [docs/CASE_STUDY.md](docs/CASE_STUDY.md) | Problem, decisions, audit-to-fix story, results |
 | [docs/PRD.md](docs/PRD.md) | Product requirements |
-| [docs/DESIGN.md](docs/DESIGN.md) | Three-tier visual system |
+| [docs/DESIGN.md](docs/DESIGN.md) | Refined Editorial visual system |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Data flow, RLS, publishing, AI routes |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Status and remaining work |
 | [docs/AUDIT.md](docs/AUDIT.md) | Original ranked findings |

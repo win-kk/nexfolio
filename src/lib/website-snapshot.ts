@@ -42,7 +42,7 @@ export function buildPublishedPortfolioSnapshot(input: {
     about: enabled.includes("About me")
       ? (aboutLinked ? asString(profile.summary) : asString(draft.about))
       : "",
-    theme: asString(draft.theme) || "modern",
+    theme: asString(draft.theme) || "editorial",
     visibility: "Public",
     enabled,
     showFooter: draft.showFooter !== false,

@@ -1,111 +1,123 @@
-# Nexfolio design
+# Nexfolio design v2 — Refined Editorial
 
-Nexfolio uses three visual tiers. Marketing can stay loud. The workspace stays calm. Public pages stay recruiter-neutral.
+Nexfolio uses one visual identity across marketing, the signed-in workspace, and public documents. Paper, ink, hairline rules, and a single terracotta accent replace the earlier three-tier system (cream/hot-pink marketing, calm workspace, recruiter-neutral public pages).
 
-## Tiers
+v1.0.0 on `release/v1` is the previous snapshot.
 
-### Tier 1 — Marketing
+## Direction
 
-Surfaces: `/`, `/login`, `/signup`, `/forgot-password`, `/update-password`.
-
-Bold editorial brand. Serif display type, cream paper, pink accent, 2px ink borders, hard offset shadows, pill CTAs.
-
-### Tier 2 — In-app workspace
-
-Surfaces: `/dashboard`, profile editor, resumes, website builder, templates, settings, help. The assistant page is owned separately and is not restyled here.
-
-Calm, precise, closer to Linear / Read.cv / Notion. 1px warm hairline borders, no hard offset shadows, more whitespace, neutral surfaces. Pink is reserved for the primary action and focus. Pastel fills appear only as small status chips. Serif is used only for page titles. UI text is sans and at least 13px.
-
-### Tier 3 — Public documents
-
-Surfaces: `/p/[slug]`, `/r/[slug]`.
-
-What recruiters see. Neutral and refined, not Nexfolio-branded. Portfolio themes: Minimal serif, Modern sans, Dark. Optional tiny “Made with Nexfolio” footer. Project cards render an optional image from `image_url` or uploaded `image_path`. A profile `avatar_path` shows when present. Empty media slots stay hidden.
+Three directions were explored: a louder marketing refresh, a denser product UI, and Refined Editorial. Editorial won because it is memorable without looking unserious: a masthead, roman-numeral chapters, figure captions, and printed-page whitespace read as a career publication rather than a generic SaaS shell.
 
 ## Tokens
 
-Shared brand colors still live in `tailwind.config.ts`. Each tier uses a subset.
-
-### Marketing
+Shared tokens live in `tailwind.config.ts` and `:root` CSS variables. Fonts load through `next/font`: Instrument Serif (display), Inter (UI), JetBrains Mono (folios and small labels).
 
 ```
-color.ink        #171717
-color.paper      #FBF7EE
-color.surface    #FFFDF8
-color.muted      #625D55
-color.line       #171717
-color.accent     #F47BB5
-color.accent-2   #8CC9F5
-color.highlight  #F7D96B
-color.focus      #7BBCF0
+color.paper        #F4EFE6   page
+color.paper-2      #EBE4D7   bands, chips, plate offset
+color.surface      #FBF8F2   cards, sheets
+color.ink          #1B1916   text, strong rules
+color.ink-2        #45403A   secondary text
+color.muted        #6B645C   tertiary text (darkened from mockup #756E64 for AA)
+color.rule         #D9D1C3   hairlines
+color.rule-strong  #1B1916   editorial ink rules
+color.accent       #B4502F   terracotta fills, large italic emphasis
+color.accent-ink   #8E3D22   terracotta text and focus
+color.accent-tint  #F3E2D8   terracotta wash
+color.success      #3F6B45
+color.danger       #9B2C2C
 
-font.display     Fraunces
-font.sans        Source Sans 3
-radius           16–22px cards, pill buttons
-border           2px ink
-shadow           3px 3px 0 #171717
+font.display       Instrument Serif 400 + italic
+font.sans          Inter 400/500/600
+font.mono          JetBrains Mono 400/500
+radius             4px cards, pill buttons
+border             1px hairline; 1px ink on plates
+shadow             none on cards; plate offset 10px 10px 0 paper-2
 ```
 
-### Workspace
+## Type scale
 
-```
-color.ink        #171717
-color.canvas     #F7F5F1
-color.surface    #FFFFFF
-color.muted      #625D55
-color.hairline   #E6E2D8
-color.accent     #F47BB5   /* primary action and focus only */
-color.success    #2F6B38
-color.danger     #9B2C2C
+| Role | Face | Size |
+| --- | --- | --- |
+| Landing display | Instrument Serif | clamp(3.5rem, 8vw, 7rem), leading 0.92 |
+| Page title | Instrument Serif | 2.5–3.4rem |
+| Section title | Instrument Serif | 1.75–2.9rem |
+| Body / UI | Inter | 15px / 1.5 |
+| Folio / label | JetBrains Mono | 11px, 0.14em tracking, uppercase |
+| Caption | Instrument Serif italic | 16px |
 
-font.sans        Source Sans 3   /* UI */
-font.display     Fraunces        /* page titles only */
-radius           10–12px
-border           1px hairline
-shadow           none on cards; overlay 0 8px 24px rgba(23,23,23,.08)
-text.min         13px
-```
+Display type stays regular weight. Italic is reserved for emphasis, captions, and roman-numeral markers.
 
-Workspace primitives read `UiTierProvider tier="app"` from the dashboard shell. Marketing pages keep the default marketing primitives.
+## Surfaces
 
-### Public
+- Marketing: `/`, `/login`, `/signup`, `/forgot-password`, `/update-password`, error, 404, OG image.
+- Workspace: `/dashboard` and every editor, including assistant, templates, settings, dialogs, toasts, empty states.
+- Public: `/p/[slug]`, `/r/[slug]`.
 
-```
-minimal   warm paper #F7F4EE, Source Serif 4, hairline #E4D8C8
-modern    white, Source Sans 3, hairline #E6E2D8
-dark      #141414 page, #F4F1EA type, hairline #2C2C2C
-footer    12px muted “Made with Nexfolio”, optional
-```
+The workspace still mounts `UiTierProvider tier="app"` so primitives can keep slightly quieter chrome (ink primary buttons, 4px cards). Marketing primary actions use terracotta.
 
-Legacy theme ids (`ink`, `studio`, `editorial`, `navy`, `blue`, `forest`, `plum`) map onto these three themes.
+## Dark-ink sections
+
+Landing uses one full-bleed ink band (`#1B1916`) for the “Everything starts with your profile” fold. Type on that band is paper `#F4EFE6`, secondary `#C9C1B4`, folios `#A39B8E`, and italic emphasis `#E08A66`. Those pairs meet WCAG AA. Do not place muted `#6B645C` or accent `#B4502F` on ink.
+
+The Dark ink public theme uses the same ink page with paper type.
 
 ## Components
 
-| Component | Marketing | Workspace |
-| --- | --- | --- |
-| Button | Pink pill, 2px ink, hard shadow | Pink fill for primary only; hairline secondary; 10px radius; no hard shadow |
-| Input / Textarea / Select | 1.5px ink, 16px radius | 1px hairline, 10px radius, 16px font on small screens |
-| Card | Surface, 2px ink, hard shadow; pastel tones allowed | White, 1px hairline, no pastel full-card fills |
-| Badge | Ink outline, saturated fill | Small status chip, hairline, muted pastel |
-| Dialog | 2px ink, hard shadow | Hairline, soft overlay shadow, sans title |
-| Resume document | Shared renderer for preview, print, `/r/[slug]` | Same renderer |
-| Portfolio document | Shared renderer for editor preview and `/p/[slug]` | Same renderer |
+| Component | Treatment |
+| --- | --- |
+| Button | Pill. Marketing primary: terracotta fill, surface text. Workspace primary: ink fill, paper text. Secondary: 1px ink outline. Ghost: ink-2. No hard offset shadow. |
+| Input / Textarea / Select | 1px hairline, 4px radius, 16px font, surface fill |
+| Card | Surface, 1px hairline, 4px radius, no pastel full-card fills |
+| Badge | Hairline chip, paper-2 or accent-tint |
+| Dialog | Surface, 1px hairline, serif title, overlay `rgba(27,25,22,.4)` |
+| Resume document | Shared renderer for preview, print, `/r/[slug]` |
+| Portfolio document | Shared renderer for editor preview and `/p/[slug]` |
+
+Public portfolio themes:
+
+```
+editorial   paper, Instrument Serif, terracotta italic, hairline rules   (default)
+modern      paper/surface, Inter, hairline rules
+dark        ink page, paper type, terracotta italic
+footer      12px muted “Made with Nexfolio”
+```
+
+Legacy theme ids map into this family: `minimal`, `editorial`, `forest` → Editorial; `ink`, `studio`, `navy`, `blue` → Modern; `plum` → Dark.
+
+## Do / don’t
+
+Do:
+- Use 1px rules, generous whitespace, roman-numeral section markers, and figure captions.
+- Keep terracotta for primary marketing actions, italic headline emphasis, and focus.
+- Use accent-ink `#8E3D22` whenever terracotta is body or label text.
+- Keep skip links, dialog focus traps, and `data-testid` hooks.
+
+Don’t:
+- Reintroduce hot pink, hard offset shadows, 2px ink borders, or pastel marketing cards.
+- Use terracotta `#B4502F` for small text on paper (4.44:1).
+- Use mockup muted `#756E64` for small text on paper (4.40:1).
+- Invent a second accent.
+
+## Accessibility
+
+- Ink on paper is 15.3:1. Ink-2 on paper is 9.0:1.
+- Muted `#6B645C` on paper is 5.1:1; on surface 5.5:1.
+- Accent-ink `#8E3D22` on paper is 6.5:1. Surface text on terracotta is 4.8:1.
+- Accent `#B4502F` on paper is 4.44:1, so it is limited to large italic display type (AA large-text threshold 3:1) and non-text fills.
+- Focus outline is accent-ink, 2px, 3px offset.
+- Shared `Dialog` traps focus, closes on Escape, and restores focus.
+- Labels stay 13px or larger in the workspace.
+- Reduced-motion query is present.
+- Public resume executive grid collapses at 640px.
+- Placeholder text uses muted, not a lighter grey.
 
 ## Screen notes
 
-- Landing and auth keep the editorial brand, mobile menu, wrapping headlines, and password reset.
+- Landing keeps the masthead, mobile menu, wrapping headlines, and password reset.
 - Dashboard shell uses hairline chrome, quiet nav, Demo/Account badge, and Sign in or Sign out.
-- Dashboard home uses neutral cards. Locked and open states are small chips.
 - Profile editor: chip skills, mobile section nav, date hints. Date parsing is unchanged.
 - Resumes: live `ResumeDocument` preview, action menu, focus-trapped Dialog, public contact opt-in default off.
 - Website builder preview uses `PortfolioDocument` and the three public themes.
 - Public resume contact appears only when opted in.
-- Skip link is in the root layout. `.nex-app` `!important` remaps are gone.
-
-## Accessibility
-
-- Global `:focus-visible` outline. Workspace focus uses the pink accent.
-- Shared `Dialog` traps focus, closes on Escape, and restores focus.
-- Labels are 13px or larger in the workspace.
-- Reduced-motion query is present.
-- Public resume executive grid collapses at 640px.
+- Skip link is in the root layout.
