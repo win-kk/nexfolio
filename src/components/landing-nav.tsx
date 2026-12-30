@@ -55,7 +55,7 @@ export function LandingNav() {
           <ButtonLink href="/login" variant="ghost" size="sm" className="hidden min-[420px]:inline-flex">
             Sign in
           </ButtonLink>
-          <ButtonLink href="/signup" variant="secondary" size="sm" className="!border-transparent !bg-ink !text-paper whitespace-nowrap">
+          <ButtonLink href="/signup" variant="secondary" size="sm" className="!border-transparent !bg-ink !text-paper whitespace-nowrap hidden min-[360px]:inline-flex">
             Create account
           </ButtonLink>
           <button
